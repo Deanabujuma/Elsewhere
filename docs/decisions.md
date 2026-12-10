@@ -1337,3 +1337,34 @@ navigation bar**. That earlier message never reached Claude's session; the clari
   test was tightened to match headings.
   - Final: **186 tests OK**, Ruff clean, `makemigrations --check` clean, `check` clean, coverage **97%** (trips 95–97%).
 - **Browser checks:** Phase 2 rows 2.4–2.22 are **Not run**.
+
+### D-impl-4 — Phase 3 OpenTripMap import (2026-12-10)
+- **Branch:** `phase-3-import`, branched from `phase-2-trips`. Its PR is opened after the Phase 2 PR is merged.
+- **No API key was available.** The test fixtures (`importer/tests/fixtures.py`) are **synthesized from `openapi.en.json`**
+  and labeled that way, not recorded from live traffic. The live checklist in `docs/research/opentripmap.md` is **still
+  pending**. Until it runs, these spec assumptions are unconfirmed: the 401/403/429 behavior, whether `address` exists, and the
+  real `kinds` values.
+- **Built as designed in D7:**
+  - `opentripmap.py` is the only module importing `requests`, with `timeout=5`, a status → exception mapping, and safe
+    `user_message`s (never the key or URL). It drops unnamed and malformed radius items.
+  - `mapping.py` holds the kinds tables, precedence, field mapping, and an `ImportRejected` error with a reason.
+  - `importing.py` does the cached search (600 s, errors not cached) and `import_place`: a duplicate check before the API
+    call, `full_clean`, an atomic save, and an IntegrityError treated as a duplicate.
+- **Implementation choices:**
+  - Coordinates are rounded to 6 decimal places to fit the model.
+  - Country is the **2-letter code** from geoname (e.g. "IS"); the admin should write the full name during review, along with
+    region.
+  - Imported images get a pre-filled credit, "Image via OpenTripMap preview. Verify the license before publishing." (D12).
+  - The Import button swaps only its table cell (`hx-target="closest td"`).
+  - Search pushes the URL, so results survive reload and Back.
+  - A blank `xid` → 400 with no API call.
+- **The static isolation check** parses real `import` statements with `ast`. A text search flagged a docstring that mentions
+  requests, a false positive, so it was replaced.
+- **Cut:** the management-command mirror (optional in D2). The live smoke test (#28) exists but is skipped unless
+  `OPENTRIPMAP_LIVE_TESTS=1` and a key is set.
+- **Test results:**
+  - 44 new importer tests, written first; the first run failed with import errors because the code didn't exist yet.
+  - Two test bugs were fixed: the race test recursed into its own patched `save`, and the static check had the docstring false
+    positive.
+  - Final: **230 tests OK, 1 skipped (live)**. Ruff clean, migrations check clean, `check` clean, coverage **97%**.
+- **Browser checks:** rows 3.1–3.12 are **Not run**. 3.3–3.7 and 3.11 need a real API key.

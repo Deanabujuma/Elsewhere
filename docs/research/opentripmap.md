@@ -136,3 +136,9 @@ has no `rate`. **The spec may not match the live API exactly.**
 - [ ] Check that `rate=2` returns enough results for each category; adjust if needed
 - [ ] Check that every kind in the tables above appears in at least one real result
 - [ ] Update this file with what was observed
+
+## Status (2026-12-10, Phase 3)
+- Implemented against this research. **No live calls have been made**, because no key was available. Test fixtures are
+  synthesized from the spec.
+- Every live checklist item above is still **unchecked**. Run it once a key is in `.env`, then replace the fixtures with
+  scrubbed recordings (remove `apikey` from any URL).

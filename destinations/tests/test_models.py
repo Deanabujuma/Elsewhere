@@ -103,14 +103,17 @@ class OtmXidTests(TestCase):
         self.assertIsNone(make_destination(otm_xid="").otm_xid)
 
 
-class AspectClassTests(TestCase):
-    def test_deterministic_and_varied(self):
-        places = [make_destination() for _ in range(6)]
-        classes = {p.aspect_class for p in places}
-        self.assertEqual(classes, {"el-ratio-tall", "el-ratio-square", "el-ratio-portrait"})
-        for p in places:
-            again = Destination.objects.get(pk=p.pk)
-            self.assertEqual(again.aspect_class, p.aspect_class)
+class ClimateTests(TestCase):
+    """Climate drives the Somewhere Warm / Somewhere Cold collections (D19)."""
+
+    def test_climate_optional_and_validated(self):
+        self.assertEqual(make_destination().climate, "")
+        self.assertEqual(make_destination(climate="warm").climate, "warm")
+        with self.assertRaises(ValidationError):
+            make_destination(climate="tropical-ish")
+
+    def test_choices(self):
+        self.assertEqual(set(Destination.Climate.values), {"warm", "cold", "mild"})
 
 
 class SavedDestinationModelTests(TestCase):

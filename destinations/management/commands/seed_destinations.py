@@ -17,7 +17,7 @@ from destinations.models import Destination
 
 DEFAULT_FILE = Path(settings.BASE_DIR) / "destinations" / "seed" / "destinations.json"
 REQUIRED = ["slug", "name", "category", "country", "description", "latitude", "longitude"]
-OPTIONAL = ["region", "image_url", "image_credit", "external_url"]
+OPTIONAL = ["region", "climate", "image_url", "image_credit", "external_url"]
 FIELDS = REQUIRED[1:] + OPTIONAL  # everything except the identity key
 
 

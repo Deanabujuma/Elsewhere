@@ -28,6 +28,13 @@ class Destination(models.Model):
         LANDMARK = "landmark", "Landmark"
         OTHER = "other", "Other"
 
+    class Climate(models.TextChoices):
+        """Feeds the Somewhere Warm / Somewhere Cold home collections (D19)."""
+
+        WARM = "warm", "Warm"
+        COLD = "cold", "Cold"
+        MILD = "mild", "Mild"
+
     class Source(models.TextChoices):
         SEED = "seed", "Curated seed"
         OPENTRIPMAP = "opentripmap", "OpenTripMap import"
@@ -37,6 +44,12 @@ class Destination(models.Model):
     category = models.CharField(max_length=20, choices=Category.choices, default=Category.OTHER)
     country = models.CharField(max_length=100)
     region = models.CharField(max_length=100, blank=True)
+    climate = models.CharField(
+        max_length=10,
+        choices=Climate.choices,
+        blank=True,
+        help_text="Typical feel of a visit; places it in Somewhere Warm or Somewhere Cold.",
+    )
     description = models.TextField(
         blank=True,
         help_text="Required before publishing. Say what makes this place worth the detour.",
@@ -107,11 +120,6 @@ class Destination(models.Model):
         while Destination.objects.filter(slug=slug).exclude(pk=self.pk).exists():
             slug, n = f"{base}-{n}", n + 1
         return slug
-
-    @property
-    def aspect_class(self):
-        """Deterministic masonry card height (D18): same place, same shape, every visit."""
-        return ("el-ratio-tall", "el-ratio-square", "el-ratio-portrait")[(self.pk or 0) % 3]
 
     @property
     def is_imported(self):

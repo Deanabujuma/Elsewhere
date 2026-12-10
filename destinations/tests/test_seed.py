@@ -30,12 +30,19 @@ def record(slug="zion", **overrides):
         "image_url": "https://upload.wikimedia.org/a.jpg",
         "image_credit": "Photo: A · CC BY-SA 3.0 · via Wikimedia Commons",
         "external_url": "https://en.wikipedia.org/wiki/Zion_National_Park",
+        "climate": "warm",
     }
     data.update(overrides)
     return data
 
 
 class SeedCommandTests(TestCase):
+    def test_climate_is_loaded_and_validated(self):
+        self.run_seed([record()])
+        self.assertEqual(Destination.objects.get(slug="zion").climate, "warm")
+        with self.assertRaises(CommandError):
+            self.run_seed([record("bad", climate="balmy")])
+
     def run_seed(self, records, *args):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
             f.write(records if isinstance(records, str) else json.dumps(records))
@@ -148,6 +155,10 @@ class RealSeedFileTests(TestCase):
             self.assertTrue(d.image_url.startswith("https://"), d.slug)
             self.assertTrue(d.image_credit.strip(), d.slug)
             self.assertTrue(d.description.strip(), d.slug)
+            self.assertIn(d.climate, Destination.Climate.values, d.slug)
+        # Every home collection has enough seed places to fill a row (D19).
+        self.assertGreaterEqual(qs.filter(climate="warm").count(), 5)
+        self.assertGreaterEqual(qs.filter(climate="cold").count(), 5)
 
     def test_real_seed_file_contains_no_secrets_or_accounts(self):
         text = REAL_SEED.read_text(encoding="utf-8").lower()

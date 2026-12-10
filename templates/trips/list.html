@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Trips{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="mb-0">My Trips</h1>
+    <a class="btn btn-primary" href="{% url 'trips:create' %}">New trip</a>
+  </div>
+  {% if trips %}
+    <div class="el-grid">
+      {% for trip in trips %}
+        <article class="el-panel el-trip-card">
+          <h2 class="h5"><a class="stretched-link" href="{{ trip.get_absolute_url }}">{{ trip.title }}</a></h2>
+          <p class="el-muted mb-1">{% include "trips/partials/dates.html" %}</p>
+          <p class="mb-0 small">{{ trip.stop_count }} stop{{ trip.stop_count|pluralize }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="el-panel text-center">
+      <p class="fw-semibold mb-1">No trips yet.</p>
+      <p class="mb-0"><a href="{% url 'trips:create' %}">Start a trip</a>, then add stops from any destination page.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

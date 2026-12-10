@@ -155,6 +155,8 @@ def detail(request, slug):
             "destination": destination,
             "saved_ids": _saved_ids(request.user),
             "next_url": request.get_full_path(),
+            # Only the user's own trips are offered (D4); trips app owns the add-stop rules.
+            "user_trips": request.user.itineraries.all() if request.user.is_authenticated else [],
         },
     )
 

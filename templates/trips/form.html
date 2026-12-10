@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{% if is_new %}New trip{% else %}Edit {{ trip.title }}{% endif %}{% endblock %}
+{% block content %}
+<div class="container py-5 el-narrow">
+  <div class="el-panel">
+    <h1 class="h2">{% if is_new %}Plan a new trip{% else %}Edit trip{% endif %}</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="el-muted fw-normal">(optional)</span>{% endif %}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small mt-1" id="{{ field.id_for_label }}-errors" role="alert">{% for e in field.errors %}{{ e }} {% endfor %}</div>{% endif %}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      {% if not is_new %}<p class="small el-muted">Shortening the dates moves stops that no longer fit to <strong>Unscheduled</strong>. Nothing is deleted.</p>{% endif %}
+      <button class="btn btn-primary" type="submit">{% if is_new %}Create trip{% else %}Save changes{% endif %}</button>
+      <a class="btn btn-link" href="{% if is_new %}{% url 'trips:list' %}{% else %}{{ trip.get_absolute_url }}{% endif %}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

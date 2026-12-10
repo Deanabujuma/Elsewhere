@@ -1,0 +1,1 @@
+{% if trip.start_date and trip.end_date %}{{ trip.start_date|date:"M j, Y" }} – {{ trip.end_date|date:"M j, Y" }} · {{ trip.length }} day{{ trip.length|pluralize }}{% elif trip.start_date %}Starts {{ trip.start_date|date:"M j, Y" }}{% elif trip.end_date %}Ends {{ trip.end_date|date:"M j, Y" }}{% else %}No dates yet{% endif %}

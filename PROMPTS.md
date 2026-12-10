@@ -921,3 +921,13 @@ or permissions changed. Row 3.2a stays pending the developer's browser confirmat
 
 **Summary (Claude):** row 3.2a recorded as **Pass (User browser verification)**; the earlier "generic page" observation and the
 stale-server cause stay in the row's history. No code changed.
+
+### Prompt 43 — Final Phase 0 checks
+> 0.7 — PASS. Verified the mobile layout at exactly 375px, the hamburger menu opens and displays its links, and there is no page-wide horizontal scrolling.
+>
+> 0.8 — PASS. Verified that HTMX loads from http://127.0.0.1:8000/static/vendor/htmx.min.js with status 200 OK. Filtering the Network panel for cdn returned no requests.
+>
+> Please record the final verification results and prepare Phase 0 for merging PR #1.
+
+**Summary (Claude):** 0.7 and 0.8 recorded as **Pass (User)**; their earlier Partial notes are kept as history. All Phase 0 rows
+are now Pass (User). Checked PR #1 for merge readiness; the developer merges it.

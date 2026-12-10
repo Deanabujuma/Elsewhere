@@ -720,3 +720,33 @@ copy of this prompt arrived without the instructions attached, and Claude asked 
 - **Done now (docs only):** research questions and the prototype's "decision informed" note, the PRD scope-changes section,
   and the README map of deliverables.
 - **Code fixes F1 (declare M2M) and F2 (demo accounts; changes D14)** wait for the developer's approval.
+
+### Prompt 32 — Approve F1, F2, F6; then stop adding features
+> I approve F1, F2, and F6 on the phase-4-submission branch.
+>
+> F1 — Declare both many-to-many relationships using ManyToManyField through the existing junction models. Preserve all existing data, constraints, ownership rules, and functionality. Add appropriate tests and verify the migration.
+>
+> F2 — Create the separate create_demo_accounts management command. I approve the change to D14. Keep seed_destinations independent of account creation.
+>
+> Provide a regular demonstration account with saved destinations and a sample itinerary, as well as a staff demonstration account for evaluating the importer. Ensure the command is idempotent and restricted to local development. Do not create publicly documented credentials in production or overwrite existing user accounts.
+>
+> Document the demo credentials and setup instructions in README.md.
+>
+> F6 — Create REFLECTION.md with the four exact question headings and instructions from Dr. Dana's assignment. Leave the answers blank because I will write them myself.
+>
+> Record these decisions in decisions.md, PROMPTS.md, and the submission audit. Run the full test suite, formatting checks, lint checks, and migration checks after implementation.
+>
+> Commit the changes locally and preserve the agreed GitHub workflow.
+>
+> Once these three changes are complete, stop adding features. Guide me through browser verification, API configuration, GitHub merges, and final submission.
+
+**Summary (Claude):**
+- **Tests first:** 10 new tests; 7 failed before the code. Of the 3 that passed early, 2 were existing rules (junction
+  constraints, seed creating no users) and 1 only because the command didn't exist yet. All pass after the code.
+- **F1:** declared both M2M fields. The generated SQLite migration would have **rebuilt** both tables, so Claude changed it to
+  **state-only**. `sqlmigrate` now shows no SQL, and the local DB row counts and constraints were identical before and after
+  `migrate`.
+- **F2:** `create_demo_accounts` refuses unless DEBUG is on, never touches existing usernames, and is idempotent. Recorded as
+  **D20** (amends D14).
+- **F6:** REFLECTION.md has Dr. Dana's headings and instructions; the answers are blank.
+- **No further features** after this, per the developer.

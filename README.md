@@ -26,10 +26,10 @@ CIDM 3312.
 
 ## Try it (demo walkthrough)
 
-1. Sign up (e.g. `alice`), open **Explore**, and **Save** a few places; check **My Saved**.
+1. Log in as `demo` (or sign up), open **Explore**, and **Save** a few places; check **My Saved**.
 2. Under **My Trips → New trip**, create "Iceland" for Jun 1–5. On a destination page, use **Add to trip** with a day.
 3. On the trip page, use ↑/↓, change a stop's day, then edit the trip to fewer days and read the message.
-4. As the superuser, open **Import** (this needs `OPENTRIPMAP_API_KEY`), search "Reykjavik", and import a place. In
+4. As `demo-staff` (or the superuser), open **Import** (this needs `OPENTRIPMAP_API_KEY`), search "Reykjavik", and import a place. In
    `/admin/`, add a description, region, and verified image credit, then tick **Is published**.
 
 ## Setup (fresh clone)
@@ -67,8 +67,25 @@ Then set up the database and run the server:
 uv run --env-file .env manage.py migrate
 uv run --env-file .env manage.py createsuperuser
 uv run --env-file .env manage.py seed_destinations
+uv run --env-file .env manage.py create_demo_accounts   # optional: local demo logins (below)
 uv run --env-file .env manage.py runserver
 ```
+
+### Demonstration accounts (local only)
+
+`create_demo_accounts` creates two logins on **your local database**:
+
+| Username | Password | Role | What it has |
+|---|---|---|---|
+| `demo` | `Explore-Demo-2026!` | Regular user | 5 saved destinations and a 3-day sample trip, "Iceland Ring Road (demo)" |
+| `demo-staff` | `Import-Staff-2026!` | Staff (not superuser) | **Import** page access, and admin permission to review and publish destinations |
+
+- **These are demo credentials for local evaluation only.** The command refuses to run unless `DJANGO_DEBUG=True`, so they
+  can't be created on a production deployment.
+- It never overwrites an existing account. If a username already exists it's left unchanged, so re-running is safe.
+- Run `seed_destinations` first, because the sample trip uses seeded places.
+- The importer also needs `OPENTRIPMAP_API_KEY` in `.env`.
+- `createsuperuser` is still the way to get full admin access.
 
 Open http://127.0.0.1:8000/.
 

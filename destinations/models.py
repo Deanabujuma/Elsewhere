@@ -76,6 +76,14 @@ class Destination(models.Model):
     otm_xid = models.CharField(
         "OpenTripMap xid", max_length=50, unique=True, null=True, blank=True, editable=False
     )
+    # Many-to-many declared through the SavedDestination junction model (D4); saving still goes
+    # through toggle_save so the published-only rule (D11) applies.
+    saved_by = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        through="SavedDestination",
+        related_name="saved_places",
+        blank=True,
+    )
     is_published = models.BooleanField(
         default=True,
         help_text="Only published destinations appear on Explore. Imports start unpublished; "

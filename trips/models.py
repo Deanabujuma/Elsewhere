@@ -18,6 +18,11 @@ class Itinerary(models.Model):
     start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
     notes = models.TextField(blank=True)
+    # Many-to-many declared through the junction model (D4). Stops are still created through
+    # ItineraryItem and trips.services, so its constraints and day rules always apply.
+    destinations = models.ManyToManyField(
+        Destination, through="ItineraryItem", related_name="itineraries", blank=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -1373,3 +1373,34 @@ navigation bar**. That earlier message never reached Claude's session; the clari
 - README updated: features, demo walkthrough, document links (D1–D19), and image attribution. `docs/deployment.md` added
   (production settings, what real hosting would need, known limitations, and cuts).
 - No code changes in Phase 4. The fresh-clone run-through (browser rows 4.1–4.2) is for the developer to perform.
+
+
+## D20 — Demonstration accounts (amends D14; approved by the developer 2026-12-10)
+**Why:** Dr. Dana's instructions require "demonstration account access" in the README. D14 said seeding never creates users.
+**Decision (developer-approved):** a **separate, opt-in** command, `create_demo_accounts`. `seed_destinations` still never
+creates users.
+- **Accounts:**
+  - `demo` (regular): 5 saved destinations and a 3-day sample trip starting 30 days after the run date, with stops on Days 1–2
+    and one Unscheduled. Stops are added through `trips.services.add_stop`, so the normal validation applies.
+  - `demo-staff`: `is_staff`, **not** superuser. It has only `add/change/view_destination`, enough to import and to review and
+    publish in the admin.
+- **Safety:**
+  - Refuses to run unless `DEBUG` is true, so the documented credentials can't be created in production.
+  - Never modifies an existing username (password, data, and flags untouched).
+  - Idempotent, atomic, and fails before creating anything if the seed data is missing.
+- **Credentials** are documented in the README as local-only demo logins: `Explore-Demo-2026!` and `Import-Staff-2026!`. They
+  aren't real secrets, and `.env` and real keys stay out of the repo.
+- **Tests:** `accounts/tests/test_demo_accounts.py` (creation, sample data, idempotency, no overwrite, needs seed, refuses
+  when DEBUG is off, seed still creates no users).
+
+### D-impl-6 — Declared many-to-many relationships (F1, 2026-12-10)
+- `Itinerary.destinations = ManyToManyField(Destination, through="ItineraryItem", related_name="itineraries")` and
+  `Destination.saved_by = ManyToManyField(User, through="SavedDestination", related_name="saved_places")`.
+- **Why:** the core requirement asks for a many-to-many relationship. The junction models already implemented two; declaring
+  them makes that explicit and queryable (`trip.destinations`, `user.saved_places`).
+- **Migrations** `destinations/0003` and `trips/0002` are **state-only** (`SeparateDatabaseAndState`, no database
+  operations). On SQLite, the generated migration would have rebuilt both tables even though no column is added.
+  - Verified: `sqlmigrate` emits no SQL, `makemigrations --check` is clean, and the local DB row counts and CHECK/UNIQUE
+    constraints are identical before and after `migrate`.
+- **Unchanged:** all rows are still created through the junction models (via services and views), so uniqueness, the day
+  rules, the published-only rules, and ownership checks are unchanged. Tests: `trips/tests/test_relationships.py`.

@@ -46,9 +46,9 @@ them and didn't perform them. Where the report covered only part of a step, the 
 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
-| 1.1 | Home page | Hero, prominent search, category chips, a "Fresh inspiration" masonry block of real destinations, "Explore all" | Not run | | |
-| 1.2 | Click **Explore** in the navbar | The masonry feed shows **immediately** (no search needed); varied card heights; each card has a photo, name, country, Save | Not run | | |
-| 1.3 | Resize the window, or check at 1200px+, ~800px, and 375px | 4 / 3 / 2 columns; no horizontal scroll at 375px | Not run | | |
+| 1.1 | Home page | Green navbar unchanged (not transparent); hero heading, description, and search bar stay put; chips; **five collections** in order: Somewhere Warm, Somewhere Cold, By the Water, Views Worth the Trip, Somewhere Extraordinary; "Explore all" (D19) | Not run | |  |
+| 1.2 | Click **Explore** in the navbar | Results show **immediately** (no search needed) as a grid of landscape cards; each card has a photo, name, country, Save (D19) | Not run | |  |
+| 1.3 | Resize the window, or check at 1200px+, ~1000px, ~600px, and 375px | Collections show about 4 / 3 / 2 / 1.2 cards across; the Explore grid reflows; no page-wide horizontal scroll at 375px | Not run | |  |
 | 1.4 | Click **Load more** | 12 more cards appear below **without a reload** (Network: XHR with `HX-Request`); cards already on screen don't move; **URL unchanged** | Not run | | |
 | 1.5 | Keep clicking Load more to the end | An end message replaces the button | Not run | | |
 | 1.6 | **No JS:** DevTools → Settings → Debugger → *Disable JavaScript*, reload Explore, click Load more | Page 2 loads as a full page with **Previous / Page 2 of N / Next** links | Not run | | Re-enable JS afterward |
@@ -58,11 +58,17 @@ them and didn't perform them. Where the report covered only part of a step, the 
 | 1.10 | Search "zzzz" | Friendly empty-state message | Not run | | |
 | 1.11 | Click a card (anywhere except Save) | Opens the detail page: large image, description, location, image credit, external link | Not run | | |
 | 1.12 | **Image failure:** in admin, set one destination's image URL to `https://upload.wikimedia.org/does-not-exist.jpg`; view it on Explore and its detail page | **Local placeholder**, no broken-image icon | Not run | | |
-| 1.13 | **Host blocked:** DevTools → Network request blocking → add `upload.wikimedia.org`, reload Home | Hero still shows (local); cards show placeholders | Not run | | |
+| 1.13 | **Host blocked:** DevTools → Network request blocking → add `upload.wikimedia.org`, reload Home | Hero falls back to a neutral dark background with readable text and a working search; cards show placeholders (D19) | Not run | | |
 | 1.14 | Logged out, click **Save** on a card | Goes to log in; after logging in, returns to the page | Not run | | |
 | 1.15 | As `alice`, click **Save** on a card, then open **My Saved**, then click Save again there | Heart fills **without a reload** and the URL doesn't change; the card appears in My Saved; unsaving removes it | Not run | | |
 | 1.16 | Keyboard-only on Explore | Tab: chip → … → card link → Save → next card; Enter opens the card; Space/Enter toggles Save; Load more works; focus visible | Not run | | |
 | 1.17 | As a non-staff user, visit an unpublished destination URL | 404 page | Not run | | |
+| 1.18 | **Hero slideshow:** watch the home hero for ~20 s | Photos of varied scenery **crossfade every ~5 s** (no abrupt cuts) and slowly pan/zoom; **no green tint**; heading, description, and search bar don't move; the caption shows the place and photo credit | Not run | |  |
+| 1.19 | Read the hero text over several photos | White text stays readable on every photo (neutral dark overlay) | Not run | |  |
+| 1.20 | Tab to the round **pause** button (bottom-right of the hero), press Enter, then press it again | Visible focus; it pauses (motion and rotation stop; icon becomes ▶), then resumes | Not run | |  |
+| 1.21 | **Reduced motion:** turn on *Reduce motion* (Windows: Settings → Accessibility → Visual effects → Animation effects **Off**), reload Home | Hero starts **paused** with no zoom; pressing play crossfades without pan/zoom | Not run | | Turn the setting back on afterward |
+| 1.22 | **Collection arrows:** in two different rows, click ›, then ‹ | Only that row scrolls; ‹ is disabled at the start, › at the end; keyboard Tab and Enter work on the arrows | Not run | |  |
+| 1.23 | Use the hero search: type "falls" and press Search | Explore opens with `?q=falls` and the matching results | Not run | |  |
 
 ## Phase 2 — Trips
 

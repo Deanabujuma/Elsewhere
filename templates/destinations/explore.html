@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Explore{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex align-items-baseline justify-content-between flex-wrap gap-2">
+    <h1 class="mb-0">Explore</h1>
+    <span id="feed-loading" class="htmx-indicator el-muted small" role="status">Loading…</span>
+  </div>
+  <p class="el-muted">Wander through places worth the detour.</p>
+
+  <details class="el-tools"{% if tools_open %} open{% endif %}>
+    <summary>Search &amp; sort</summary>
+    <form class="row g-3 mt-1" role="search" method="get" action="{% url 'destinations:explore' %}"
+          hx-get="{% url 'destinations:explore' %}" hx-target="#feed" hx-push-url="true" hx-indicator="#feed-loading"
+          hx-trigger="input changed delay:300ms from:#explore-q, change from:#explore-sort, submit">
+      <input type="hidden" name="category" id="filter-category" value="{{ category }}">
+      <div class="col-md-8">
+        <label class="form-label fw-semibold" for="explore-q">Search</label>
+        <input class="form-control" type="search" id="explore-q" name="q" value="{{ q }}" placeholder="Name, region, country…">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold" for="explore-sort">Sort</label>
+        <select class="form-select" id="explore-sort" name="sort">
+          {% for value, label in sorts %}<option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">Apply</button></div>
+    </form>
+  </details>
+
+  <div id="feed">{% include "destinations/partials/feed.html" %}</div>
+</div>
+{% endblock %}

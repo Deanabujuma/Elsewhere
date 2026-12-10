@@ -1,0 +1,19 @@
+{% comment %}One page of the feed + the next Load more control (D18). Returned alone for HTMX Load more.{% endcomment %}{% if page_obj.object_list %}
+  {% if page_obj.number > 1 %}<hr class="el-block-sep" aria-hidden="true">{% endif %}
+  {% include "destinations/partials/grid.html" with destinations=page_obj.object_list %}
+  <p class="visually-hidden" role="status">Showing {{ page_obj.end_index }} of {{ page_obj.paginator.count }} destinations.</p>
+  {% if page_obj.has_next %}
+    <div class="text-center my-4">
+      <a id="load-more" class="btn btn-outline-primary px-4" href="{{ page_prefix }}{{ page_obj.next_page_number }}"
+         hx-get="{{ page_prefix }}{{ page_obj.next_page_number }}" hx-target="this" hx-swap="outerHTML" hx-push-url="false"
+         hx-indicator="#feed-loading">Load more</a>
+    </div>
+  {% else %}
+    <p class="text-center el-muted my-4">You've seen everything here. Try another category.</p>
+  {% endif %}
+{% else %}
+  <div class="el-panel text-center my-4">
+    <p class="mb-1 fw-semibold">No destinations match your search.</p>
+    <p class="mb-0 el-muted">Try a different word or <a href="{% url 'destinations:explore' %}">explore everything</a>.</p>
+  </div>
+{% endif %}

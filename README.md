@@ -43,6 +43,7 @@ Then set up the database and run the server:
 ```bash
 uv run --env-file .env manage.py migrate
 uv run --env-file .env manage.py createsuperuser
+uv run --env-file .env manage.py seed_destinations
 uv run --env-file .env manage.py runserver
 ```
 
@@ -52,7 +53,7 @@ Open http://127.0.0.1:8000/.
 
 ```bash
 uv run --env-file .env manage.py test
-uv run --env-file .env coverage run manage.py test && uv run coverage report
+uv run --env-file .env python -m coverage run manage.py test && uv run python -m coverage report
 uv run ruff check . && uv run ruff format --check .
 ```
 

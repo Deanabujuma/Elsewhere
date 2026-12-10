@@ -482,3 +482,160 @@ It asked for approvals.
 > For Phase 0, I will report the remaining browser-verification results. Record only checks I actually performed, and do not merge PR #1 until I approve it.
 
 **Summary (Claude):** Marked D18 as approved in `docs/decisions.md`. No browser results recorded (none reported yet). PR #1 stays open, unmerged.
+
+### Prompt 23 — Seed image research
+> Yes, please begin researching and verifying the photographs for our initial 20–25 destinations while I complete Phase 0 browser verification.
+>
+> Prioritize visually striking destinations, including hidden gems, waterfalls, beaches, caves, hot springs, mountains, and unusual natural landmarks.
+>
+> I want Elsewhere's Explore feed to feel like Pinterest, so image quality and visual variety are especially important.
+>
+> Use trustworthy image sources with verified reuse permissions. Record the photographer, source URL, license, required attribution, and destination information in docs/research/seed-images.md.
+>
+> Do not assume that an image is freely reusable just because it's publicly accessible.
+>
+> Please prepare the seed-data research without implementing Phase 1 application code or making unapproved changes to PR #1.
+>
+> Keep PR #1 open until I finish the remaining browser checks and approve the merge.
+
+**Summary (Claude):**
+- Direct scripted requests to the Wikipedia and Commons APIs returned **HTTP 429** (robot policy). Claude didn't add personal
+  details to the request header to get past it. It batched the queries (2 requests) and read them through the web-fetch tool.
+- License, author, and credit for every candidate were copied from Commons metadata.
+- 25 destinations were selected (9 US, 16 international, ≥3 per category). Rejected: Salar de Uyuni (FAL license, 856 px),
+  Eisriesenwelt (no author), Waitomo (1902 photo), Carlsbad (800 px), Kirkjufellsfoss/Benagil/Marble Caves (no article).
+  Kaieteur Falls ("own work assumed") and Blue Grotto (small) are backups.
+- Thumbnail downloads were blocked after 6. **Only 4 selected images were actually viewed by Claude**; 21 are marked
+  **Pending**. Claude made a browser review page so the developer can look at all 25.
+
+### Prompt 24 — Don't let images delay implementation
+> If Wikimedia continues returning HTTP 429 errors, do not repeatedly retry or attempt to bypass its restrictions.
+>
+> Use alternative sources with verified reusable image licenses where necessary. Prioritize visually appealing destinations that fit the Pinterest-style Explore feed.
+>
+> Keep the image source, author, license, and attribution documented. Use the local placeholder for images that cannot be retrieved or verified.
+>
+> Do not let image research delay the remaining implementation phases. Prioritize working functionality, business rules, automated tests, and the required project features.
+>
+> Keep any unverified images marked as pending rather than claiming they have been reviewed.
+
+**Summary (Claude), Phase 1 implementation:**
+- Recorded the image rules in `seed-images.md`; no further Wikimedia requests were made.
+- Started Phase 1 on `phase-1-explore`, branched from `phase-0-foundation`. Its PR waits until PR #1 is merged.
+- **Test-first:** 79 new tests (models, Explore feed, Load more, non-JS pagination, chips, search/sort, detail, image fallback,
+  saving, My Saved unavailable state, seed command, real seed file). The first full run had **9 errors**: the real seed file was
+  rejected by the new validator (JSON floats → long decimals). After fixing the command: **114 tests pass**.
+- **Ruff:** 17 issues (long lines, Django model method order), fixed and re-run clean. `makemigrations --check` is clean.
+- **Coverage:** 97% (via `python -m coverage`; Windows Application Control blocks `coverage.exe` on this machine).
+- **Server correction:** switching branches in the project folder changed what the developer's own `runserver` on port 8000
+  serves. Claude didn't stop the developer's server. It moved the Phase 0 verification server to a separate worktree on **port 8002**.
+- Browser verification for Phase 1: **not yet performed**.
+
+### Prompt 25 — Commit Phase 1 locally
+> Yes, make small, logical local commits for Phase 1. Do not push or open its pull request until PR #1 has been merged.
+>
+> Preserve the test results, implementation decisions, corrections, and known limitations in the documentation.
+>
+> I will personally verify the browser functionality and visual design. Do not mark any browser checks as passed until I confirm them.
+
+**Summary (Claude):**
+- Recorded the test results and known limitations in D-impl-2.
+- Made 5 local commits on `phase-1-explore`: image research, models, Explore/detail/saving, seed command, and docs.
+- Nothing was pushed, and no PR was opened.
+- Browser rows 1.1–1.17 stay **Not run**.
+
+### Prompt 26 — Hero clarification (design redirection, part 1)
+> To clarify my previous design request, I am specifically referring to the large green hero section behind the “Find your elsewhere” heading, description, and search bar on the homepage.
+>
+> Keep the existing top navigation bar exactly as it is, including its green background, Elsewhere logo, Explore, Log in, and Sign up buttons. Do not make the navigation transparent.
+>
+> For the hero section:
+>
+> - Completely remove the existing solid-green background and green gradient.
+> - Replace it with full-width, edge-to-edge photographs of beautiful travel destinations.
+> - Automatically transition between photographs every five seconds in a continuous loop.
+> - Add a subtle, continuous cinematic pan and zoom effect, similar to the Ken Burns effect, so the background feels alive even between image transitions.
+> - Use smooth crossfades rather than abrupt image changes.
+> - Keep the existing “Find your elsewhere” heading, description, and search bar stationary while the background moves independently behind them.
+> - Use a subtle neutral dark overlay where necessary for text readability, but do not tint the photographs green.
+> - Include a discreet pause/play control and respect reduced-motion preferences.
+> - Maintain the existing hero dimensions and responsive layout.
+> - Use verified, properly attributed destination photographs.
+>
+> I want the background to cycle through visually diverse scenery, including tropical beaches, snowy mountains, colorful lakes, waterfalls, forests, and unusual natural landscapes.
+>
+> The cream-colored section underneath should contain the horizontal destination collections with independent left and right arrows, as previously requested.
+>
+> The goal is to make Elsewhere feel colorful, cinematic, dynamic, and visually engaging without changing the existing navigation or disrupting the search functionality.
+>
+> This clarification supersedes my previous suggestion about transparent navigation. Record it as part of the Phase 1 design redirection.
+
+**Note (Claude):** the "previous design request" (horizontal collections, transparent navigation) never reached this
+session. A search of the session transcript found only this clarification. Prompt 27 gave the full specification.
+
+### Prompt 27 — Phase 1 design redirection (part 2)
+> Before proceeding to Phase 2, please implement my latest Phase 1 design redirection.
+>
+> Keep the six existing commits as part of the development history. Make additional commits for the redesigned interface rather than deleting or rewriting the previous work.
+>
+> The required changes are:
+>
+> 1. Replace the vertical masonry feed with horizontal destination collections organized by climate, geography, and travel experience:
+>    - Somewhere Warm
+>    - Somewhere Cold
+>    - By the Water
+>    - Views Worth the Trip
+>    - Somewhere Extraordinary
+>
+> 2. Give each collection independent left and right navigation arrows, with multiple landscape-oriented destination cards visible across the page.
+>
+> 3. Replace the green hero background behind “Find your elsewhere” and the search bar with continuously rotating destination photography. Images should change every five seconds, with smooth crossfades and subtle continuous pan and zoom animations.
+>
+> 4. Keep the existing green navigation banner, Elsewhere logo, navigation links, heading, description, and search bar. Only the hero background should move.
+>
+> 5. Preserve the cream-colored background beneath the hero, existing backend functionality, database rules, authentication, saving functionality, and required search, sorting, filtering, and pagination.
+>
+> Document this as a meaningful design redirection resulting from my personal visual review of Phase 1.
+>
+> Update the prototype, PRD, implementation plan, decisions, PROMPTS.md, and relevant automated tests.
+>
+> Run the automated checks again after implementation and provide the updated local website for my browser verification.
+>
+> Do not start Phase 2 until these changes are implemented and I have reviewed the updated design. Keep PR #1 open until I approve its merge.
+>
+> Since the project is due today, prioritize efficient implementation and avoid unnecessary backend rewrites.
+
+**Summary (Claude):**
+- Recorded as **D19**. It supersedes D18's masonry layout and the transparent-navigation idea.
+- **Hero:** 8 attributed seed photos crossfade every 5 s with a Ken Burns drift behind the unchanged text and search. Neutral
+  overlay, pause/play button, reduced-motion support, credit caption. The navbar is untouched.
+- **Home:** five horizontal collections with independent arrows and landscape cards.
+- **Explore and My Saved:** a landscape grid. Search, sort, filter, Load more, and pagination are unchanged.
+- **Backend:** one additive optional field, `climate` (migration 0002), plus seed data. No other backend changes.
+- **Tests first:** 14 new or changed tests failed, then all **124 pass**. Ruff clean, migrations check clean, coverage 97%.
+- **History:** the six earlier commits were kept; the redesign was added as new commits.
+- Phase 2 was **not** started. Browser rows 1.1–1.23 remain **Not run** until the developer reports.
+
+### Prompt 28 — D19 design approved; proceed to Phase 2
+> I have personally reviewed the updated D19 homepage design, and I am very satisfied with it. The overall aesthetic is exactly what I wanted. I approve the visual direction and do not want any further major design changes.
+>
+> Record my design approval in decisions.md and PROMPTS.md. Do not automatically mark individual functional browser tests as passed unless I have explicitly verified them.
+>
+> Guide me through any remaining essential Phase 0 and Phase 1 verification and pull request merges so we can proceed efficiently.
+>
+> I approve proceeding with Phase 2 — Trip Planning, following our existing phased implementation plan and branch workflow.
+>
+> Implement the previously agreed itinerary models, trip creation, editing and deletion, destination additions and removals, optional travel dates, day-by-day organization, itinerary reordering, ownership permissions, and validation rules.
+>
+> Maintain the existing Elsewhere aesthetic and preserve all Phase 1 functionality.
+>
+> Write the business-rule tests before implementation, run all automated checks afterward, document the results, and provide the local website for my manual verification.
+>
+> Given today's submission deadline, prioritize the required functionality and avoid unnecessary additional features.
+
+**Summary (Claude):**
+- **Before this prompt:** the developer saw the Phase 0 page. Claude checked branch, processes, migrations, and static files.
+  Port 8000 was serving D19 correctly; the old page came from the Phase 0 verification server on 8002.
+- **Design:** D19 marked visually approved in `decisions.md`. Browser rows 1.1–1.23 stay Not run.
+- **Phase 2:** started on `phase-2-trips`, branched from `phase-1-explore`. PRs for Phases 1 and 2 are opened only after the
+  previous PR is merged.

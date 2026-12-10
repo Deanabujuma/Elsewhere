@@ -1,0 +1,7 @@
+<nav class="el-chips" aria-label="Categories">
+  <a class="el-chip" href="{% url 'destinations:explore' %}{% if chip_prefix != '?' %}{{ chip_prefix|slice:':-1' }}{% endif %}"
+     {% if not category %}aria-current="page"{% endif %}>All</a>
+  {% for value, label in categories %}
+    <a class="el-chip" href="{{ chip_prefix }}category={{ value }}"{% if category == value %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

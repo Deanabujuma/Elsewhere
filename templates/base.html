@@ -21,7 +21,7 @@
         </button>
         <div class="collapse navbar-collapse" id="main-nav">
           <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
-            <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Browse</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'destinations:explore' %}">Explore</a></li>
             {% if user.is_authenticated %}
               <li class="nav-item"><a class="nav-link" href="{% url 'destinations:saved' %}">My Saved</a></li>
               <li class="nav-item"><a class="nav-link" href="{% url 'trips:list' %}">My Trips</a></li>
@@ -71,5 +71,6 @@
 
   <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'vendor/htmx.min.js' %}"></script>
+  <script src="{% static 'js/elsewhere.js' %}" defer></script>
 </body>
 </html>

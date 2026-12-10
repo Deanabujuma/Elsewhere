@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ destination.name }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  {% if not destination.is_published %}
+    <div class="alert alert-warning" role="status">Draft: not visible to the public. Review and publish it in the admin.</div>
+  {% endif %}
+  <div class="el-detail-image">{% include "destinations/partials/destination_image.html" %}</div>
+  {% if destination.image_credit %}<p class="el-credit">{{ destination.image_credit }}</p>{% endif %}
+  <div class="row g-4 mt-1">
+    <div class="col-lg-8">
+      <span class="badge el-badge">{{ destination.get_category_display }}</span>
+      <h1 class="mt-2">{{ destination.name }}</h1>
+      <p class="el-muted">{% if destination.region %}{{ destination.region }}, {% endif %}{{ destination.country }}</p>
+      <p class="fs-5">{{ destination.description|linebreaksbr }}</p>
+      {% if destination.external_url %}<p><a href="{{ destination.external_url }}" rel="noopener">Learn more<span class="visually-hidden"> about {{ destination.name }}</span> ↗</a></p>{% endif %}
+      {% if destination.is_imported %}
+        <p class="small el-muted">Place data from OpenTripMap · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL).</p>
+      {% endif %}
+    </div>
+    <aside class="col-lg-4" aria-label="Actions">
+      <div class="el-panel">
+        <h2 class="h5">Keep it for later</h2>
+        {% include "destinations/partials/save_button.html" %}
+        <p class="small el-muted mt-3 mb-0">{{ destination.latitude }}, {{ destination.longitude }}</p>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

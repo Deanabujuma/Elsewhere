@@ -1,0 +1,6 @@
+{% comment %}Save toggle (D4, D11, D18). Signed in: HTMX form swapping itself. Signed out: login link.{% endcomment %}{% if user.is_authenticated %}<form class="el-save-form" method="post" action="{% url 'destinations:toggle_save' destination.pk %}"
+      hx-post="{% url 'destinations:toggle_save' destination.pk %}" hx-target="this" hx-swap="outerHTML">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
+  {% if destination.pk in saved_ids %}<button type="submit" class="btn btn-sm btn-primary el-save" aria-pressed="true" aria-label="Remove {{ destination.name }} from saved"><span aria-hidden="true">♥</span> Saved</button>
+  {% else %}<button type="submit" class="btn btn-sm btn-outline-primary el-save" aria-pressed="false" aria-label="Save {{ destination.name }}"><span aria-hidden="true">♡</span> Save</button>{% endif %}
+</form>{% else %}<a class="btn btn-sm btn-outline-primary el-save" href="{% url 'accounts:login' %}?next={{ next_url|urlencode }}" aria-label="Log in to save {{ destination.name }}"><span aria-hidden="true">♡</span> Save</a>{% endif %}

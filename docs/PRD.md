@@ -37,11 +37,16 @@ Staff status is granted only in Django admin or with `createsuperuser` (D3).
 
 ### 4.2 Destinations and discovery (D5, D12, D14)
 - FR-D1: A destination has a name, unique slug, one of 9 categories (National Park, Beach, Waterfall, Hot Spring, Mountain,
-  Lake, Cave, Landmark, Other), country, optional region, description, coordinates, image URL, image credit,
+  Lake, Cave, Landmark, Other), country, optional region, optional climate (warm/cold/mild, D19), description, coordinates, image URL, image credit,
   external URL, source (seed or opentripmap), OpenTripMap `xid` (unique), and a published flag.
 - FR-D2: Only **published** destinations are visible to non-staff. Publishing requires a non-blank description.
-- FR-D3 (**revised by D18**): **Explore** (`/explore/`) opens directly into a **Pinterest-style masonry feed** of published
-  destinations (newest first; 2/3/4 columns; varied image heights). **Category chips** let users explore by category.
+- FR-D0 (**D19**): **Home** has a cinematic hero: destination photos crossfade every 5 s with a slow pan/zoom, behind the
+  unchanged heading, description, and search bar. It has a neutral overlay, a pause/play button, respects reduced motion, and
+  shows a photo credit. The green navbar is unchanged. Below, on cream, there are five **horizontal collections**: Somewhere
+  Warm, Somewhere Cold, By the Water, Views Worth the Trip, and Somewhere Extraordinary. Each row has independent left/right
+  arrows and landscape cards.
+- FR-D3 (**revised by D18, layout revised by D19**): **Explore** (`/explore/`) opens directly into a feed of published
+  destinations (newest first) shown as a **landscape card grid** (the D18 masonry was replaced by D19). **Category chips** let users explore by category.
   Search (name, region, country, description) and sort (newest, A–Z, Z–A) are secondary, in a collapsible "Search & sort"
   panel, and everything combines. An **HTMX "Load more"** button appends the next 12 without a reload; normal `?page=N` links
   work without JS. Chips, search, and sort push the URL; Load more doesn't.
@@ -98,7 +103,7 @@ Constraints: unique(user, destination); unique(itinerary, destination); end ≥ 
 unique `otm_xid` (NULL allowed); unique slug.
 
 ## 7. Key screens
-Home (hero + search + category chips + first feed block) · **Explore (masonry feed, D18)** · Destination detail · Sign up / Log in · My Saved ·
+Home (**rotating photo hero** + search + chips + **five horizontal collections**, D19) · **Explore (search, filter, sort, card grid; D18/D19)** · Destination detail · Sign up / Log in · My Saved ·
 My Trips · Trip detail (day groups, reorder, add stop) · Trip form · Import (staff) · Django admin (review and publish).
 See the prototype: [`../prototype/index.html`](../prototype/index.html).
 

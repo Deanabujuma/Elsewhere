@@ -892,3 +892,19 @@ changed between the attempts. The 107-tab-stop observation is recorded as a know
     remembers the missing template, and the StatReloader ignores newly created files.
   - **Fix:** restart the server. No code change needed. Claude stopped its temporary 8003 server and did **not** stop the
     developer's processes.
+
+### Prompt 40 — Custom 403 still not shown; investigate the server directly
+> I retested the importer permissions. When logged out, accessing /import/ correctly redirects to /accounts/login/?next=/import/. After logging in as demo, I receive the generic 403 Forbidden page instead of the customized 403 template.
+>
+> The authorization behavior passes, but the customized error page remains unverified. Please investigate the running server and template configuration directly rather than asking me to repeat the same login test. Preserve the existing security permissions and document the actual results.
+
+**Summary (Claude). Direct investigation, no code changes:**
+- **Template configuration is correct:** `templates/403.html` exists (11:50, commit `8347497`), `TEMPLATES.DIRS` includes
+  `BASE_DIR/'templates'`, and there's no `handler403` override. The test `accounts/tests/test_forbidden_page.py` passes.
+- **Port 8000 has two listeners:** PID 15340 (`runserver 8000`, started 12:11, after the template) and **PID 23028**
+  (`runserver`, started **11:05**, before it). **10 of 10** HTTP requests as `demo` were answered with the **generic** 403, so
+  the old process receives all traffic. On Windows, one of two same-port listeners can take every connection.
+- **Root cause:** the stale 11:05 server, which cached "403.html not found" at startup. Authorization was correct throughout
+  (403 for `demo`).
+- **Recorded:** row 3.2a, custom 403 page **Not verified**. The fix is to stop PID 23028; Claude didn't stop it because it's the
+  developer's process.

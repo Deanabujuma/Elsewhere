@@ -989,3 +989,33 @@ saves Antelope Canyon, which matches the unsave step. Remaining Phase 1 checks: 
 **Summary (Claude):** recorded 1.17 as Pass (User). **Republish check failed:** the local database still has Antelope Canyon
 unpublished (`is_published=0`), a logged-out request to its page returns 404, and it is missing from Explore search. Its image
 URL is unchanged (the original). Claude didn't change the data; the developer was asked to re-tick "Is published" in admin.
+
+### Prompt 49 — G1/G2 done, G3 blocked, PR #2 readiness
+> G1 and G2 passed during my manual browser verification. Please confirm that Antelope Canyon is published and its original image URL has been restored.
+>
+> For G3, I attempted to disable JavaScript in Edge, but the setting became unchecked after refreshing. Therefore, I could not verify the pagination fallback.
+>
+> Please:
+>
+> Record G2 as Pass (User).
+>
+> Investigate G3 without marking it as manually passed.
+>
+> Give me the quickest instructions for completing G3, G4, and G5.
+>
+> Verify PR #2 CI status and readiness for merging.
+>
+> Do not add new features or make unnecessary design changes.
+>
+> Prioritize the official assignment requirements so we can finish and submit today.
+
+**Summary (Claude):**
+- **Antelope Canyon:** published again (logged-out detail page 200, shown in Explore search). The image URL is the exact
+  original.
+- **Recorded:** 1.12 (G2) Pass (User).
+- **1.6 (G3):** **Not verified** in the browser. HTTP evidence: Load more is a real `href` link; `?page=2` renders a full page
+  with "← Previous", "Page 2 of 3", and a Load more link to page 3. There is no separate "Next" label. Recorded as observed, with
+  no code change.
+- **Why the Edge toggle failed:** the DevTools "Disable JavaScript" option only lasts while DevTools stays open. Suggested
+  instead blocking JavaScript for the site in `edge://settings`.
+- **PR #2:** open, mergeable, CLEAN, both CI runs passed, and its head matches the local `de20a97`. Not merged.

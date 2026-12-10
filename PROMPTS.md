@@ -1025,3 +1025,5 @@ URL is unchanged (the original). Claude didn't change the data; the developer wa
 
 **Summary (Claude):** 1.6 recorded as **Partial**: direct page-2 access and the Previous link back to page 1 were verified by
 the developer; Load more with JavaScript disabled is not verified. No code changed.
+
+**Correction (Claude):** the summary above says "the Previous link"; the developer said only "navigated back to page one", without saying how. The browser log quotes their exact words.

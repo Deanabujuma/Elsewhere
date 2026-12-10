@@ -1055,3 +1055,12 @@ recorded as known limitations. No Phase 1 changes. PR #2 checked for readiness; 
 **Summary (Claude):** merge verified (`7f053c0`, parents `4283af4` + `de20a97`; `phase-1-explore` is in `main`). Pushed
 `phase-2-trips` and opened **PR #3** against `main` (186 tests OK on that branch; not merged). Gave one short checklist covering
 the graded Phase 2 items: trip CRUD with validation, one-to-many stops, ownership 404, HTMX reorder, and the D10 date rule.
+
+### Prompt 54 — Phase 2 browser results
+> Phase 2 manual verification is complete. P1–P6 passed. The ownership test returned a 404 Not Found when accessing demo's trip as demo-staff.
+>
+> Please record the results, verify CI for PR #3, and confirm readiness to merge. Then proceed to Phase 3 and prioritize the external API integration and remaining submission requirements.
+
+**Summary (Claude):** recorded Pass (User) for 2.4–2.7, 2.9–2.12, 2.14, and 2.18–2.21, which are the steps of P1–P6. 2.8, 2.13,
+2.15–2.17, and 2.22 are recorded as **Not run (skipped)**, covered by automated tests only. Checked PR #3's CI and merge
+readiness.

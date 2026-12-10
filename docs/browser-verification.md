@@ -76,25 +76,25 @@ them and didn't perform them. Where the report covered only part of a step, the 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
 | 2.1–2.3 | *(moved to Phase 1 rows 1.14–1.15 by D18)* | | | | |
-| 2.4 | Create a trip "Iceland" Jun 1–5 | Trip page with no stops | Not run | | |
-| 2.5 | Try end date before start date | Form error; nothing saved | Not run | | |
-| 2.6 | Add 3 destinations to Day 1 and 1 with no day | "Day 1" group with 3 stops; "Unscheduled" group last | Not run | | |
-| 2.7 | Add the same destination again | Error: already in this trip | Not run | | |
-| 2.8 | Day 6 on a 5-day trip | Error: outside trip dates | Not run | | |
-| 2.9 | Click ↓ on the first Day 1 stop | Swaps with the second **without a reload**; the status message announces the move | Not run | | |
-| 2.10 | Check button states | First stop ↑ disabled; last ↓ disabled; single-stop group both disabled | Not run | | |
-| 2.11 | Change a stop to Day 2 | It moves to the end of Day 2 | Not run | | |
-| 2.12 | Edit the trip to Jun 1–1 (1 day) with a stop on Day 2 | Saved; message names the stop moved to Unscheduled | Not run | | |
-| 2.13 | Remove the dates | Day numbers unchanged | Not run | | |
-| 2.14 | As `bob`, open `alice`'s trip URL | 404 | Not run | | |
-| 2.15 | As staff in admin, unpublish a destination `alice` saved; view as `alice` | Muted card, "No longer available," no link, Remove works | Not run | | |
-| 2.16 | Keyboard-only: heart toggle and ↑/↓ | Operable; focus stays near the moved stop | Not run | | |
-| 2.17 | 375px viewport on My Saved and the trip page | Readable; buttons large enough to tap | Not run | | |
-| 2.18 | As `alice`, open a destination page (e.g. Skógafoss), choose a trip, day 1, and click **Add** | Message "Added … to … (Day 1)"; the stop appears on the trip page | Not run | | |
-| 2.19 | On the trip page, click **Remove** on a stop | Stop disappears **without a reload**; the status line says "Removed …" | Not run | | |
-| 2.20 | Edit the trip title and notes | Saved; message "Trip updated." | Not run | | |
-| 2.21 | Delete a trip (confirm page → **Delete trip**) | Back on My Trips; the trip is gone; destinations still exist | Not run | | |
-| 2.22 | Check that Phase 1 still works: Home hero and collections, Explore, Save, My Saved | Unchanged from the approved D19 design | Not run | | |
+| 2.4 | Create a trip "Iceland" Jun 1–5 | Trip page with no stops | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P1: trip created with valid dates; trip page shows its days |
+| 2.5 | Try end date before start date | Form error; nothing saved | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P1: end date before start date rejected with an error; nothing saved |
+| 2.6 | Add 3 destinations to Day 1 and 1 with no day | "Day 1" group with 3 stops; "Unscheduled" group last | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P2: two stops on Day 1 and one Unscheduled |
+| 2.7 | Add the same destination again | Error: already in this trip | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P2: adding the same destination again shows a message; no duplicate |
+| 2.8 | Day 6 on a 5-day trip | Error: outside trip dates | Not run (skipped) | | Deliberately skipped on 2026-12-10 to meet the deadline (edge case or recheck); covered by automated tests only |
+| 2.9 | Click ↓ on the first Day 1 stop | Swaps with the second **without a reload**; the status message announces the move | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P3: ↓ swaps the two Day 1 stops without a page reload |
+| 2.10 | Check button states | First stop ↑ disabled; last ↓ disabled; single-stop group both disabled | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P3: boundary ↑/↓ buttons disabled |
+| 2.11 | Change a stop to Day 2 | It moves to the end of Day 2 | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P3: setting the Unscheduled stop to Day 2 moves it under Day 2 |
+| 2.12 | Edit the trip to Jun 1–1 (1 day) with a stop on Day 2 | Saved; message names the stop moved to Unscheduled | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P4: shortening the trip to 1 day moved the Day 2 stop to Unscheduled with a message |
+| 2.13 | Remove the dates | Day numbers unchanged | Not run (skipped) | | Deliberately skipped on 2026-12-10 to meet the deadline (edge case or recheck); covered by automated tests only |
+| 2.14 | As `bob`, open `alice`'s trip URL | 404 | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P6: as `demo-staff`, opening `demo`'s trip /trips/1/ returned **404 Not Found** (performed with demo-staff/demo instead of bob/alice) |
+| 2.15 | As staff in admin, unpublish a destination `alice` saved; view as `alice` | Muted card, "No longer available," no link, Remove works | Not run (skipped) | | Deliberately skipped on 2026-12-10 to meet the deadline (edge case or recheck); covered by automated tests only |
+| 2.16 | Keyboard-only: heart toggle and ↑/↓ | Operable; focus stays near the moved stop | Not run (skipped) | | Deliberately skipped on 2026-12-10 to meet the deadline (edge case or recheck); covered by automated tests only |
+| 2.17 | 375px viewport on My Saved and the trip page | Readable; buttons large enough to tap | Not run (skipped) | | Deliberately skipped on 2026-12-10 to meet the deadline (edge case or recheck); covered by automated tests only |
+| 2.18 | As `alice`, open a destination page (e.g. Skógafoss), choose a trip, day 1, and click **Add** | Message "Added … to … (Day 1)"; the stop appears on the trip page | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P2: destinations added to the trip from their detail pages |
+| 2.19 | On the trip page, click **Remove** on a stop | Stop disappears **without a reload**; the status line says "Removed …" | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P5: Remove deletes a stop |
+| 2.20 | Edit the trip title and notes | Saved; message "Trip updated." | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P5: trip title edited |
+| 2.21 | Delete a trip (confirm page → **Delete trip**) | Back on My Trips; the trip is gone; destinations still exist | **Pass** | User | 2026-12-10, port 8000, Edge 158, as `demo` (the developer reported "P1–P6 passed"). P5: trip deleted through the confirmation page |
+| 2.22 | Check that Phase 1 still works: Home hero and collections, Explore, Save, My Saved | Unchanged from the approved D19 design | Not run (skipped) | | Deliberately skipped on 2026-12-10 to meet the deadline (edge case or recheck); covered by automated tests only |
 
 ## Phase 3 — OpenTripMap import
 

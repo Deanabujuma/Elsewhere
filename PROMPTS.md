@@ -1135,3 +1135,43 @@ readiness.
 
 **Summary (Claude):** merge verified (`6344a9b`, parents `e396535` + `eec8408`; `phase-3-import` is in `main`). No secret
 files or key-like strings on `phase-4-submission`. Pushed it and opened **PR #5** against `main`. Not merged.
+
+### Prompt 61 — Phase 5 plan request (Traveler Reviews and Flexible Itineraries)
+> *(Developer's request, condensed. The full text set out: Flexible Itineraries (inspect the three-day limit, support varied lengths, generate days from dates including empty days, add days to undated trips, preserve stops on duration changes, keep Unscheduled); Traveler Reviews (section on each detail page, written review, interactive 1–5 stars, average and count, username/date/rating/text, edit/delete own, no duplicates, public reading, forest-green/cream look, HTMX, friendly empty state); requirements (confirm PR #5 merged, separate `phase-5-enhancements` branch, preserve existing functionality and design, update PRD/plan/decisions/PROMPTS/docs, tests for validation/ownership/permissions/rules, run all checks, concise browser checklist, no photo uploads/likes/comments, don't modify the reflection, don't merge); and "First, inspect the existing implementation and provide a brief implementation plan … Wait for my approval before modifying any code." Due tonight; finish within 90 minutes.)*
+
+**Summary (Claude):** reported that there is no three-day limit (the demo trip is just 3 days), that empty days were hidden,
+and that undated trips had no day count. Proposed a plan (generated days, `planned_days` with add/remove day, 60-day limit,
+`Review` model with one review per user per destination) and an estimate of about 90 minutes. PR #5 was still Open.
+
+### Prompt 62 — Phase 5 approved
+> PR #5 is now merged. I approve the Phase 5 implementation plan, including the 60-day trip limit and one review per user per destination.
+>
+> Please proceed with both flexible itineraries and Traveler Reviews as outlined. Maintain the existing aesthetic and functionality, and ensure the review section looks polished and welcoming rather than like a generic form.
+>
+> Complete the implementation, automated testing, documentation, and PR #6. Do not merge it yourself or modify my reflection. Let me know when browser verification is ready.
+
+**Summary (Claude):**
+- **PR #5 was still Open on GitHub** (no merge commit; `main` = `6344a9b`). Phase 5 was branched from `phase-4-submission` (as
+  Phase 1 was), to be pushed only after PR #5 is merged.
+- **Implementation:** test-first. New tests failed with import errors before the code existed. Then:
+  - `Itinerary.planned_days`, `day_count`, and `MAX_TRIP_DAYS = 60`.
+  - `group_stops` now lists every day, with dates for dated trips.
+  - `add_day` and `remove_last_day` services and views.
+  - Removing a trip's dates keeps its day count.
+  - `Review` model (rating 1–5 `CheckConstraint`, one per user per destination `UniqueConstraint`, body ≤ 2000), form, and
+    create/edit/delete views (own row only, published destinations only, HTMX section swap), templates, CSS, and admin.
+  - Two older tests of the replaced "empty days omitted" rule were updated to the approved D21 behavior.
+  - **293 tests OK, 1 skipped**; Ruff clean; migrations up to date. Checkpoint commit `89b94cf`.
+- **INCIDENT: Claude destroyed the developer's local database.**
+  - **What Claude did:** while trying to branch from `main`, it ran `git checkout main`, then a fast-forward of the local
+    `main`.
+  - **Why that destroyed data:** the local `main` was the very first commit `dd4d082`, from before `db96c3f` stopped tracking
+    `db.sqlite3`. Git overwrites *ignored* files on checkout, so it replaced the developer's working database with the old
+    committed one. The fast-forward then **deleted** it, because the file was tracked and is removed in later commits.
+  - **Lost local-only data:** the `dabujuma` superuser, the demo accounts, the self-registered test user, the imported and
+    edited Tungufoss, and any saves and trips.
+  - **What Claude found afterwards:** the "backup" it took before migrating was 0 bytes, because the file was already gone. No
+    Windows shadow copy or File History was available. `migrate` then created a fresh, empty database.
+  - **Not affected:** code, commits, the GitHub repo, and the browser-verification records, which are historical.
+  - **Prevention:** never check out or fast-forward a stale local branch in the working folder. Branch from
+    `origin/main` in a separate worktree, or `git branch <new> origin/main` without switching.

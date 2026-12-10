@@ -1129,3 +1129,9 @@ readiness.
 - **Automated fresh-clone run** (temp folder, following the README): setup, seed (25), demo accounts, 243 tests OK; the
   server served Home, Explore, login, and vendored htmx; `demo` saw its trip. Recorded in row 4.1 as Claude's evidence. The
   developer's own run is still pending.
+
+### Prompt 60 — PR #4 merged; push Phase 4 and open PR #5
+> PR #4 is merged. Please confirm the merge, push Phase 4, and open PR #5. After that, I'm ready to complete my reflection and submit.
+
+**Summary (Claude):** merge verified (`6344a9b`, parents `e396535` + `eec8408`; `phase-3-import` is in `main`). No secret
+files or key-like strings on `phase-4-submission`. Pushed it and opened **PR #5** against `main`. Not merged.

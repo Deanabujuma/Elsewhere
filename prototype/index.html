@@ -116,6 +116,32 @@
   footer{background:var(--el-forest-dark);color:#e8efe6;padding:2rem 0;margin-top:3rem;font-size:.85rem}
   footer a{color:#fff}
   .screen{display:none}.screen.active{display:block}
+
+  /* D18 Explore: CSS-column masonry, 2/3/4 columns; each Load more appends a new block */
+  .masonry{column-count:2;column-gap:1rem}
+  @media(min-width:768px){.masonry{column-count:3;column-gap:1.25rem}}
+  @media(min-width:1200px){.masonry{column-count:4}}
+  .pin{break-inside:avoid;margin-bottom:1rem;background:#fff;border-radius:var(--el-radius);overflow:hidden;box-shadow:var(--el-shadow);position:relative;transition:transform .2s}
+  .pin:hover{transform:translateY(-3px)}
+  @media(prefers-reduced-motion:reduce){.pin{transition:none}.pin:hover{transform:none}}
+  .pin .img{aspect-ratio:auto}
+  .r-tall{aspect-ratio:3/4!important}.r-square{aspect-ratio:1/1!important}.r-portrait{aspect-ratio:4/5!important}
+  .pin-body{padding:.7rem .9rem .85rem;display:flex;align-items:flex-start;gap:.5rem}
+  .pin-body .grow{flex:1;min-width:0}
+  .pin h3{font-size:1rem;margin:0}
+  .pin h3 a{text-decoration:none;color:var(--el-forest)}
+  .pin h3 a::after{content:"";position:absolute;inset:0}      /* stretched link: whole card opens detail */
+  .pin .save{position:relative;z-index:2;border:2px solid var(--el-forest);background:#fff;color:var(--el-forest);border-radius:999px;padding:.2rem .7rem;font:600 .8rem var(--el-sans);cursor:pointer;white-space:nowrap}
+  .pin .save[aria-pressed="true"]{background:var(--el-forest);color:#fff}
+  .chips{display:flex;gap:.4rem;overflow-x:auto;padding:.25rem 0 1rem;scrollbar-width:thin}
+  .chips a{flex:none}
+  .chips a[aria-current="page"]{background:var(--el-forest);color:#fff}
+  details.tools{background:#fff;border-radius:var(--el-radius);box-shadow:var(--el-shadow);padding:.6rem 1rem;margin-bottom:1.25rem}
+  details.tools summary{cursor:pointer;font-weight:600;color:var(--el-forest)}
+  details.tools .row{display:grid;gap:1rem;margin-top:.75rem;grid-template-columns:1fr}
+  @media(min-width:768px){details.tools .row{grid-template-columns:2fr 1fr}}
+  .more{text-align:center;margin:1.5rem 0}
+  .block-sep{border:0;border-top:1px dashed var(--el-sand);margin:.5rem 0 1rem}
 </style>
 </head>
 <body>
@@ -125,7 +151,7 @@
   <div class="wrap">
     <strong>Prototype:</strong>
     <button type="button" data-screen="home" aria-pressed="true">Home</button>
-    <button type="button" data-screen="browse" aria-pressed="false">Browse</button>
+    <button type="button" data-screen="browse" aria-pressed="false">Explore (D18)</button>
     <button type="button" data-screen="detail" aria-pressed="false">Detail</button>
     <button type="button" data-screen="trip" aria-pressed="false">My Trip</button>
     <button type="button" data-screen="import" aria-pressed="false">Import (staff)</button>
@@ -137,7 +163,7 @@
     <a class="brand" href="#">Elsewhere</a>
     <nav aria-label="Main">
       <ul>
-        <li><a href="#">Browse</a></li>
+        <li><a href="#">Explore</a></li>
         <li><a href="#">My Saved</a></li>
         <li><a href="#">My Trips</a></li>
         <li><a href="#">Import <span class="pill">staff</span></a></li>
@@ -170,7 +196,7 @@
         <a class="chip" href="#">Hot Springs</a><a class="chip" href="#">Mountains</a><a class="chip" href="#">Lakes</a>
         <a class="chip" href="#">Caves</a><a class="chip" href="#">Landmarks</a>
       </div>
-      <h2 style="margin-top:2rem">Featured destinations</h2>
+      <h2 style="margin-top:2rem">Fresh inspiration</h2>
       <div class="grid" style="margin-top:1rem">
         <article class="card"><div class="img a"><button class="heart" aria-pressed="true" aria-label="Remove Zion National Park from saved">♥</button></div>
           <div class="card-body"><span class="badge">National Park</span><h3 style="margin-top:.5rem">Zion National Park</h3><p class="meta">Utah, United States</p></div></article>
@@ -183,22 +209,29 @@
   </section>
 </div>
 
-<!-- BROWSE -->
+<!-- EXPLORE (D18) -->
 <div class="screen" id="browse">
-  <section class="block"><div class="wrap">
-    <h1>Browse destinations</h1>
-    <form class="bar" role="search" onsubmit="return false" aria-label="Filter destinations">
-      <div><label for="q">Search</label><input id="q" type="search" value="falls"></div>
-      <div><label for="cat">Category</label><select id="cat"><option>All categories</option><option selected>Waterfall</option></select></div>
-      <div><label for="sort">Sort</label><select id="sort"><option>A–Z</option><option>Z–A</option><option>Newest first</option></select></div>
-    </form>
-    <p class="status" aria-live="polite">Showing 1–12 of 14 · URL: <code>/destinations/?q=falls&amp;category=waterfall&amp;sort=name&amp;page=1</code></p>
-    <div class="grid">
-      <article class="card"><div class="img c"></div><div class="card-body"><span class="badge">Waterfall</span><h3 style="margin-top:.5rem">Havasu Falls</h3><p class="meta">Arizona, United States</p></div></article>
-      <article class="card"><div class="img d"></div><div class="card-body"><span class="badge">Waterfall</span><h3 style="margin-top:.5rem">Seljalandsfoss</h3><p class="meta">South Iceland, Iceland</p></div></article>
-      <article class="card"><div class="img a"></div><div class="card-body"><span class="badge">Waterfall</span><h3 style="margin-top:.5rem">Multnomah Falls</h3><p class="meta">Oregon, United States</p></div></article>
+  <section class="block" style="padding-top:2rem"><div class="wrap">
+    <h1>Explore</h1>
+    <p class="meta" style="margin-top:-.25rem">Wander through places worth the detour. (Prototype sample names; the app renders real database records.)</p>
+    <nav class="chips" aria-label="Categories">
+      <a class="chip" href="#" aria-current="page">All</a><a class="chip" href="#">National Parks</a><a class="chip" href="#">Beaches</a>
+      <a class="chip" href="#">Waterfalls</a><a class="chip" href="#">Hot Springs</a><a class="chip" href="#">Mountains</a>
+      <a class="chip" href="#">Lakes</a><a class="chip" href="#">Caves</a><a class="chip" href="#">Landmarks</a>
+    </nav>
+    <details class="tools">
+      <summary>Search &amp; sort</summary>
+      <form class="row" role="search" onsubmit="return false">
+        <div><label for="xq">Search</label><input id="xq" type="search" placeholder="Name, region, country…"></div>
+        <div><label for="xs">Sort</label><select id="xs"><option>Newest first</option><option>A–Z</option><option>Z–A</option></select></div>
+      </form>
+    </details>
+    <div id="feed" aria-live="polite"></div>
+    <div class="more" id="more-wrap">
+      <a class="btn btn-outline" id="more" href="#">Load more</a>
+      <p class="meta" style="font-size:.8rem;margin-top:.5rem">With HTMX: appends the next 12 as a new block, URL unchanged.
+        Without JS: this is a normal link to <code>?page=2</code> with Previous / Next.</p>
     </div>
-    <nav class="pager" aria-label="Pagination"><a href="#" aria-current="page">1</a><a href="#">2</a><a href="#">Next →</a></nav>
   </div></section>
 </div>
 
@@ -301,6 +334,38 @@
       document.getElementById(btn.dataset.screen).classList.add('active');
       document.getElementById('main').focus?.();
     });
+  });
+
+  // Prototype-only: render sample Explore cards and fake "Load more" (the app uses DB records + HTMX).
+  const SAMPLE = [
+    ['Zion National Park','United States','a'],['Skógafoss','Iceland','c'],['Hamilton Pool','United States','ph'],
+    ['Navagio Beach','Greece','b'],['Antelope Canyon','United States','e'],['Plitvice Lakes','Croatia','d'],
+    ['Pamukkale','Türkiye','b'],['Waitomo Caves','New Zealand','c'],['Moraine Lake','Canada','d'],
+    ['Havasu Falls','United States','a'],['Reynisfjara','Iceland','e'],['Mount Fuji','Japan','c'],
+    ['Blue Lagoon','Iceland','d'],['Glass Beach','United States','b'],['Fingal\u2019s Cave','United Kingdom','a'],
+    ['Torres del Paine','Chile','e'],['Lake Hillier','Australia','b'],['Hot Springs NP','United States','d'],
+  ];
+  const RATIOS = ['r-tall','r-square','r-portrait'];
+  let page = 0;
+  function block(){
+    const div = document.createElement('div'); div.className = 'masonry';
+    SAMPLE.slice(page*12, page*12+12).forEach(([name,country,img],i) => {
+      const id = page*12+i, saved = id % 5 === 1;
+      div.insertAdjacentHTML('beforeend', `<article class="pin"><div class="img ${img} ${RATIOS[id%3]}" role="img" aria-label="${name}"></div>
+        <div class="pin-body"><div class="grow"><h3><a href="#">${name}</a></h3><div class="meta">${country}</div></div>
+        <button class="save" type="button" aria-pressed="${saved}" aria-label="${saved?'Remove '+name+' from saved':'Save '+name}">${saved?'\u2665 Saved':'\u2661 Save'}</button></div></article>`);
+    });
+    if (page > 0) document.getElementById('feed').insertAdjacentHTML('beforeend','<hr class="block-sep">');
+    document.getElementById('feed').appendChild(div); page++;
+    if (page*12 >= SAMPLE.length) document.getElementById('more-wrap').innerHTML = '<p class="meta">You\u2019ve seen everything here. Try another category.</p>';
+  }
+  block();
+  document.getElementById('more').addEventListener('click', e => { e.preventDefault(); block(); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.pin .save'); if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true', name = b.closest('.pin').querySelector('h3').textContent;
+    b.setAttribute('aria-pressed', on); b.textContent = on ? '\u2665 Saved' : '\u2661 Save';
+    b.setAttribute('aria-label', on ? `Remove ${name} from saved` : `Save ${name}`);
   });
 </script>
 </body>

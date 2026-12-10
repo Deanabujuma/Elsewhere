@@ -20,44 +20,55 @@ A full reload shows a "document" request instead.
 
 ## Phase 0 — Foundation
 
-Environment: Browser/version: ______ · Date: ______ · Server: `uv run --env-file .env manage.py runserver`
+Environment: Browser/version: *not reported* · Date: 2026-12-10 · Server: `uv run --env-file .env manage.py runserver`
+(PR #1 branch `phase-0-foundation`)
+
+Results for rows marked "User" are **as reported by the developer** after their manual review on 2026-12-10. Claude recorded
+them and didn't perform them. Where the report covered only part of a step, the step is split, and the unreported part stays `Not run`.
 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
-| 0.1 | Open http://127.0.0.1:8000/ | Elsewhere base page with themed navbar (forest), cream background, footer with attribution | Not run | | |
-| 0.2 | Click **Sign up**, register `alice` / strong password | Redirected and logged in; navbar shows Log out, My Saved, My Trips; **no Import** link | Not run | | |
-| 0.3 | Click **Log out** | Logged out; navbar shows Log in / Sign up | Not run | | |
-| 0.4 | Log in with a wrong password | Error message; still logged out | Not run | | |
-| 0.5 | Log in as `staff_demo` | Navbar shows **Import** | Not run | | |
+| 0.1a | Open http://127.0.0.1:8000/ | Themed navbar (forest), cream background | **Pass** | User | "I also like the existing forest-green and cream styling." |
+| 0.1b | Scroll to the footer | Footer credits OpenStreetMap contributors and OpenTripMap | Not run | | Not covered by the report |
+| 0.2a | Open **Sign up** | The password rules are shown | **Pass** | User | "the sign-up page displays the required password rules" |
+| 0.2b | Submit sign-up with a weak or invalid password | Form rejects it with errors; no account created | **Pass** | User | "password validation works" |
+| 0.2c | Complete sign-up as `alice` with a strong password | Redirected and logged in; navbar shows Log out, My Saved, My Trips; **no Import** link | Not run | | Not covered by the report |
+| 0.3 | Click **Log out** | Logged out; navbar shows Log in / Sign up | **Pass** | User | "logout works" |
+| 0.4 | Log in with a wrong password | Error message; still logged out | **Pass** | User | "an incorrect password is rejected" |
+| 0.5a | Log in as the staff (superuser) account | Login succeeds | **Pass** | User | "The administrator login works" |
+| 0.5b | While logged in as staff, check the navbar and click **Import** | **Import** shown; placeholder page opens | Not run | | Not covered by the report |
+| 0.5c | Logged in as `alice`, visit http://127.0.0.1:8000/import/ | **403 Forbidden** | Not run | | |
 | 0.6 | Keyboard: press Tab from the top of the page | First stop is "Skip to main content"; focus ring visible on every link and button | Not run | | |
 | 0.7 | 375px viewport | Navbar collapses to a hamburger; menu opens with Enter/Space | Not run | | |
 | 0.8 | DevTools → Network, reload | Bootstrap and HTMX load from `/static/vendor/`; **no CDN requests** | Not run | | |
 
-## Phase 1 — Destinations
+## Phase 1 — Destinations, Explore feed, and saving (D18)
 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
-| 1.1 | Home page | Hero photo, prominent search field, featured destination cards, category chips | Not run | | |
-| 1.2 | Type "falls" in the home search and submit | Browse page with `?q=falls` in the URL; matching results | Not run | | |
-| 1.3 | On Browse, type in the search box slowly | Results update after typing pauses, with **no full reload** (Network: XHR with `HX-Request`); URL updates | Not run | | |
-| 1.4 | Choose a category, then sort Z–A | Results filter and re-sort; URL includes `category` and `sort` | Not run | | |
-| 1.5 | Go to page 2, then press **Back** twice, then **Forward** | Back restores page 1, then the previous filter state; Forward re-applies them | Not run | | |
-| 1.6 | Copy the Browse URL with filters into a new tab | Same results as a full page | Not run | | |
-| 1.7 | Search "zzzz" | Friendly empty-state message | Not run | | |
-| 1.8 | Open a destination detail page | Large image, description, category, location, image credit caption, external link | Not run | | |
-| 1.9 | **Image failure:** in admin, set one destination's image URL to `https://upload.wikimedia.org/does-not-exist.jpg`; view it on Browse and its detail page | **Placeholder image**; no broken-image icon | Not run | | |
-| 1.10 | **Host blocked:** DevTools → Network request blocking → add `upload.wikimedia.org`, reload Home | Hero still shows (local); destination cards show placeholders | Not run | | |
-| 1.11 | As a non-staff user, visit an unpublished destination URL | 404 page | Not run | | |
-| 1.12 | Keyboard-only: search, choose a category, change sort, paginate | All usable with Tab/Enter/arrow keys; focus visible | Not run | | |
-| 1.13 | 375px viewport on Home, Browse, and Detail | One column; readable text; no horizontal scroll | Not run | | |
+| 1.1 | Home page | Hero, prominent search, category chips, a "Fresh inspiration" masonry block of real destinations, "Explore all" | Not run | | |
+| 1.2 | Click **Explore** in the navbar | The masonry feed shows **immediately** (no search needed); varied card heights; each card has a photo, name, country, Save | Not run | | |
+| 1.3 | Resize the window, or check at 1200px+, ~800px, and 375px | 4 / 3 / 2 columns; no horizontal scroll at 375px | Not run | | |
+| 1.4 | Click **Load more** | 12 more cards appear below **without a reload** (Network: XHR with `HX-Request`); cards already on screen don't move; **URL unchanged** | Not run | | |
+| 1.5 | Keep clicking Load more to the end | An end message replaces the button | Not run | | |
+| 1.6 | **No JS:** DevTools → Settings → Debugger → *Disable JavaScript*, reload Explore, click Load more | Page 2 loads as a full page with **Previous / Page 2 of N / Next** links | Not run | | Re-enable JS afterward |
+| 1.7 | Click the **Beaches** chip | Feed filters **without a reload**; URL becomes `?category=beach`; the chip is highlighted | Not run | | |
+| 1.8 | Open **Search & sort**, type "falls", choose Z–A | Feed updates; URL includes `q` and `sort`; the panel stays open on reload | Not run | | |
+| 1.9 | Press **Back** twice, then **Forward** | Back restores the previous filter states, then the unfiltered feed; Forward re-applies them | Not run | | |
+| 1.10 | Search "zzzz" | Friendly empty-state message | Not run | | |
+| 1.11 | Click a card (anywhere except Save) | Opens the detail page: large image, description, location, image credit, external link | Not run | | |
+| 1.12 | **Image failure:** in admin, set one destination's image URL to `https://upload.wikimedia.org/does-not-exist.jpg`; view it on Explore and its detail page | **Local placeholder**, no broken-image icon | Not run | | |
+| 1.13 | **Host blocked:** DevTools → Network request blocking → add `upload.wikimedia.org`, reload Home | Hero still shows (local); cards show placeholders | Not run | | |
+| 1.14 | Logged out, click **Save** on a card | Goes to log in; after logging in, returns to the page | Not run | | |
+| 1.15 | As `alice`, click **Save** on a card, then open **My Saved**, then click Save again there | Heart fills **without a reload** and the URL doesn't change; the card appears in My Saved; unsaving removes it | Not run | | |
+| 1.16 | Keyboard-only on Explore | Tab: chip → … → card link → Save → next card; Enter opens the card; Space/Enter toggles Save; Load more works; focus visible | Not run | | |
+| 1.17 | As a non-staff user, visit an unpublished destination URL | 404 page | Not run | | |
 
-## Phase 2 — Saved destinations and trips
+## Phase 2 — Trips
 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
-| 2.1 | Logged out, click a heart | Redirected to log in | Not run | | |
-| 2.2 | As `alice`, click a heart on Browse | Heart fills **without a reload**; URL unchanged | Not run | | |
-| 2.3 | Open **My Saved** | The saved destination appears; click the heart again → removed | Not run | | |
+| 2.1–2.3 | *(moved to Phase 1 rows 1.14–1.15 by D18)* | | | | |
 | 2.4 | Create a trip "Iceland" Jun 1–5 | Trip page with no stops | Not run | | |
 | 2.5 | Try end date before start date | Form error; nothing saved | Not run | | |
 | 2.6 | Add 3 destinations to Day 1 and 1 with no day | "Day 1" group with 3 stops; "Unscheduled" group last | Not run | | |
@@ -82,11 +93,11 @@ Environment: Browser/version: ______ · Date: ______ · Server: `uv run --env-fi
 | 3.3 | As staff: location "Reykjavik", category Waterfall, radius 50 km, Search | Results appear **without a reload** (one XHR); names, categories, distances | Not run | | |
 | 3.4 | Click **Import** on one result | The row changes to "Imported – review in admin" **without a reload** | Not run | | |
 | 3.5 | Search again | The same place shows **"Already Imported"**, with no button | Not run | | |
-| 3.6 | Public Browse | The imported draft is **not** visible | Not run | | |
-| 3.7 | In admin, add a description and credit, then publish | Visible on Browse; detail shows OpenStreetMap/OpenTripMap attribution | Not run | | |
+| 3.6 | Public Explore feed | The imported draft is **not** visible | Not run | | |
+| 3.7 | In admin, add a description and credit, then publish | Visible on Explore; detail shows OpenStreetMap/OpenTripMap attribution | Not run | | |
 | 3.8 | In admin, clear the description of a published place and save | Validation error; not saved | Not run | | |
 | 3.9 | **API error:** set `OPENTRIPMAP_API_KEY=invalid` in `.env`, restart, search | Friendly "key missing or invalid" message; no crash | Not run | | |
-| 3.10 | **Offline:** DevTools can't block server-side calls, so disconnect Wi-Fi (or unset the key), then search | Friendly "unavailable" / "not configured" message; Browse still works | Not run | | |
+| 3.10 | **Offline:** DevTools can't block server-side calls, so disconnect Wi-Fi (or unset the key), then search | Friendly "unavailable" / "not configured" message; Explore still works | Not run | | |
 | 3.11 | Search for "qwxzzy" | "Location not found" message | Not run | | |
 | 3.12 | Keyboard-only and 375px on the import page | Operable; results readable | Not run | | |
 
@@ -95,4 +106,4 @@ Environment: Browser/version: ______ · Date: ______ · Server: `uv run --env-fi
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
 | 4.1 | Fresh clone → follow the README exactly | App runs; seed loads 20–30 destinations | Not run | | |
-| 4.2 | Repeat the key flows: 1.3, 1.9, 2.2, 2.9, 2.12, 3.4, 3.5, 3.9 | As above | Not run | | |
+| 4.2 | Repeat the key flows: 1.2, 1.4, 1.12, 1.15, 2.9, 2.12, 3.4, 3.5, 3.9 | As above | Not run | | |

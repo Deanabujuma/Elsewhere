@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Find your elsewhere{% endblock %}
+{% block content %}
+<section class="el-hero" aria-labelledby="hero-title">
+  <div class="container py-5">
+    <h1 id="hero-title">Find your elsewhere.</h1>
+    <p class="lead">Hidden beaches, quiet waterfalls, hot springs, and the landmarks worth the detour.</p>
+    <form class="el-hero-search d-flex gap-2 mt-4" role="search" method="get" action="{% url 'home' %}">
+      <label for="hero-q" class="visually-hidden">Search destinations</label>
+      <input id="hero-q" class="form-control" type="search" name="q" placeholder="Search places, regions, or countries…">
+      <button class="btn btn-primary px-4" type="submit">Search</button>
+    </form>
+  </div>
+</section>
+<div class="container py-5">
+  <h2>Featured destinations</h2>
+  <p class="el-muted">Destinations arrive in the next phase.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="container py-5 el-narrow">
+  <div class="el-panel">
+    <h1 class="h2">Create your account</h1>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "registration/_form_fields.html" %}
+      <button class="btn btn-primary w-100" type="submit">Sign up</button>
+    </form>
+    <p class="mt-3 mb-0">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

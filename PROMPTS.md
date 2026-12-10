@@ -419,3 +419,66 @@ It asked for approvals.
 ## Session 2 — Implementation
 
 (Entries are appended per phase: prompt, summary, actual test and ruff results, cuts, and corrections.)
+
+### Phase 0 — Foundation (prompt: Prompt 20 above)
+**Summary of the work (Claude):**
+1. Branch `phase-0-foundation`. Six commits: standalone uv project (`package = false`, `uv.lock`, `src/` removed); `.gitignore` +
+   untracked `.pyc` and `db.sqlite3`; env-driven settings + `.env.example`; custom User + sign-up/login/logout + app skeletons;
+   themed base layout with vendored Bootstrap 5.3.9 and htmx 2.0.11; CI + README.
+2. **Test-first:** 35 tests written before the code. First run (before implementation): **14 errors** (missing modules, URLs, and templates).
+   After implementation: **35 passed**.
+3. **Ruff:** the first run found 4 unused imports and 7 formatting issues, all in Django-generated stub files. Auto-fixed; re-run clean.
+4. **Correction (CI):** the first PR run failed because `astral-sh/setup-uv@v10` doesn't exist as a tag. Pinned to `v10.4.2`.
+   Second run: **success**. 35 tests, coverage 99% of Phase 0 code (informational).
+5. PR #1 opened. **Browser verification not yet performed**; the developer will run checklist steps 0.1–0.8.
+
+### Prompt 21 — Phase 0 browser review and a user-directed design change (→ D18)
+> I have now manually reviewed Elsewhere in my browser.
+>
+> The administrator login works, logout works, the sign-up page displays the required password rules, password validation works, and an incorrect password is rejected. I also like the existing forest-green and cream styling.
+>
+> However, I want to make an important change to the destination-discovery experience.
+>
+> I want Elsewhere to function more like Pinterest for travel inspiration. When users open Explore, they should immediately see a visually rich feed of destinations, arranged in a Pinterest-style masonry grid with different image heights.
+>
+> Users should not have to search to discover places. Search, sorting, and filtering should remain available, but they should be secondary to browsing beautiful destination photographs.
+>
+> Each card should show a photograph, destination name, country, and a Save button. Clicking the card opens the detail page.
+>
+> I'd also like category-based exploration and an HTMX Load More button so users can continue discovering places without refreshing the entire page. Make sure pagination still works through normal links when HTMX is unavailable.
+>
+> Use real destinations from our Django database, not hardcoded fake cards. Keep the existing theme and use local placeholders if images fail to load.
+>
+> Please record this as a significant user-directed design change based on my actual Phase 0 browser review. Update docs/decisions.md, PROMPTS.md, the PRD, prototype, and implementation plan.
+>
+> For browser verification, accurately record the login, logout, password-rule display, password validation, and incorrect-password rejection as passed based on my report. Keep the untested checks as Not run.
+>
+> Do not rebuild the Phase 0 authentication foundation. Incorporate the Pinterest-style discovery experience into Phase 1.
+>
+> Please show me how the updated Explore experience will work, then give me the remaining Phase 0 browser checks before I approve merging PR #1.
+
+**Summary (Claude):**
+- Recorded **D18** (Explore as a Pinterest-style feed). The design choices Claude made and flagged for review:
+  - CSS-column masonry, with no new dependency
+  - each Load more appends a new block, so existing cards don't move
+  - card heights chosen deterministically from the id (3:4, 1:1, 4:5), so there's no layout shift
+  - newest-first default sort
+  - chips, search, and sort push the URL; Load more doesn't
+  - the Save toggle and My Saved move from Phase 2 into Phase 1
+- Updated the PRD (FR-D3/D3a), the implementation plan (Phase 1 = destinations + Explore + saving; Phase 2 = trips), the browser
+  checklist (new Phase 1 rows 1.1–1.17), and the prototype (Explore screen; the prototype uses sample names, while the app will render DB records).
+- **Browser log:** recorded as **Pass (User)** only what the developer reported: theme styling (0.1a), password rules shown (0.2a),
+  password validation (0.2b), logout (0.3), wrong password rejected (0.4), and admin login (0.5a). Steps the report didn't cover were
+  split out and left **Not run**: footer (0.1b), completing sign-up and the regular nav (0.2c), the staff Import link (0.5b),
+  non-staff 403 (0.5c), keyboard (0.6), 375px (0.7), and no-CDN (0.8). The browser/version wasn't reported.
+
+### Prompt 22 — D18 approved
+> I approve the D18 Pinterest-style Explore design, including newest-first ordering, two columns on mobile, and no random shuffle.
+>
+> Keep the destination feed visual and discovery-first, with beautiful imagery, category browsing, saving, and Load More.
+>
+> I understand the prototype is not the finished application. Please preserve these design decisions for Phase 1.
+>
+> For Phase 0, I will report the remaining browser-verification results. Record only checks I actually performed, and do not merge PR #1 until I approve it.
+
+**Summary (Claude):** Marked D18 as approved in `docs/decisions.md`. No browser results recorded (none reported yet). PR #1 stays open, unmerged.

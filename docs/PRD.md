@@ -1,7 +1,8 @@
 # Elsewhere — Product Requirements Document (v1)
 
 **Course:** CIDM 3312 Final Project · **Author:** Deana Abujuma · **Date:** 2026-12-10 · **Due:** 2026-12-10, 11:59 PM
-**Status:** Approved design (grill-me complete). Detailed rationale: [`decisions.md`](decisions.md) (D1–D17).
+**Status:** Approved design (grill-me complete), revised after the Phase 0 browser review (D18: Pinterest-style Explore).
+Detailed rationale: [`decisions.md`](decisions.md) (D1–D18).
 
 ## 1. Summary
 Elsewhere is a travel-discovery and trip-planning web app. Visitors browse a curated catalog of destinations, from
@@ -21,7 +22,7 @@ public hosting, user-submitted destinations, reviews and ratings, sharing trips,
 ## 3. Users and roles
 | Role | Can |
 |---|---|
-| **Visitor** (anonymous) | Browse, search, filter, sort, and paginate published destinations; view details; sign up or log in |
+| **Visitor** (anonymous) | Explore the feed, browse categories, search, sort, and load more published destinations; view details; sign up or log in |
 | **Registered user** | Everything a visitor can do, plus save and unsave destinations (My Saved) and create, edit, and delete their own trips and stops |
 | **Staff** | Everything above, plus search OpenTripMap and import drafts; review and publish in Django admin; preview unpublished pages |
 
@@ -39,8 +40,13 @@ Staff status is granted only in Django admin or with `createsuperuser` (D3).
   Lake, Cave, Landmark, Other), country, optional region, description, coordinates, image URL, image credit,
   external URL, source (seed or opentripmap), OpenTripMap `xid` (unique), and a published flag.
 - FR-D2: Only **published** destinations are visible to non-staff. Publishing requires a non-blank description.
-- FR-D3: Browse supports search (name, region, country, description), category filter, sort (A–Z, Z–A, newest),
-  and pagination (12 per page), all combinable. HTMX updates the results in place and pushes the URL; it also works without JS.
+- FR-D3 (**revised by D18**): **Explore** (`/explore/`) opens directly into a **Pinterest-style masonry feed** of published
+  destinations (newest first; 2/3/4 columns; varied image heights). **Category chips** let users explore by category.
+  Search (name, region, country, description) and sort (newest, A–Z, Z–A) are secondary, in a collapsible "Search & sort"
+  panel, and everything combines. An **HTMX "Load more"** button appends the next 12 without a reload; normal `?page=N` links
+  work without JS. Chips, search, and sort push the URL; Load more doesn't.
+- FR-D3a: Each card shows a photo, name, country, and Save button; clicking the card opens the detail page. All cards come from
+  the database (no hard-coded cards).
 - FR-D4: A detail page shows the image (with credit), description, location, category, and external link, plus Save and Add to trip.
 - FR-D5: A missing or broken image shows a local placeholder. The homepage hero image is local.
 - FR-D6: `manage.py seed_destinations` loads 20–30 curated, licensed destinations: validate everything first,
@@ -92,7 +98,7 @@ Constraints: unique(user, destination); unique(itinerary, destination); end ≥ 
 unique `otm_xid` (NULL allowed); unique slug.
 
 ## 7. Key screens
-Home (hero + search + featured + category chips) · Browse · Destination detail · Sign up / Log in · My Saved ·
+Home (hero + search + category chips + first feed block) · **Explore (masonry feed, D18)** · Destination detail · Sign up / Log in · My Saved ·
 My Trips · Trip detail (day groups, reorder, add stop) · Trip form · Import (staff) · Django admin (review and publish).
 See the prototype: [`../prototype/index.html`](../prototype/index.html).
 

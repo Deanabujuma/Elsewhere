@@ -1,7 +1,7 @@
 [project]
 name = "elsewhere"
 version = "0.1.0"
-description = "Add your description here"
+description = "Elsewhere: discover destinations, save places, and plan simple trips (CIDM 3312 final project)."
 readme = "README.md"
 authors = [
     { name = "Deana Abujuma", email = "dabujuma1@buffs.wtamu.edu" }
@@ -9,11 +9,40 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "django>=6.1",
+    "django-htmx>=1.29.0",
+    "requests>=2.34.2",
 ]
 
-[project.scripts]
-elsewhere = "elsewhere:main"
+[tool.uv]
+# Elsewhere is a Django site, not an installable library (D13).
+package = false
 
-[build-system]
-requires = ["uv_build>=0.12.7,<0.13.0"]
-build-backend = "uv_build"
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/migrations/*",
+    "manage.py",
+    "config/asgi.py",
+    "config/wsgi.py",
+    ".venv/*",
+    "*/tests/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[dependency-groups]
+dev = [
+    "coverage>=7.18.0",
+    "responses>=0.26.3",
+    "ruff>=0.17.6",
+]

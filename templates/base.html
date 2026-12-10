@@ -1,0 +1,75 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Elsewhere{% endblock %} · Elsewhere</title>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/elsewhere.css' %}">
+  <link rel="icon" href="{% static 'img/placeholder.svg' %}">
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <a class="el-skip-link" href="#main">Skip to main content</a>
+
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark el-navbar" aria-label="Main">
+      <div class="container">
+        <a class="navbar-brand" href="{% url 'home' %}">Elsewhere</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
+                aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="main-nav">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+            <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Browse</a></li>
+            {% if user.is_authenticated %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'destinations:saved' %}">My Saved</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'trips:list' %}">My Trips</a></li>
+              {% if user.is_staff %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'importer:search' %}">Import</a></li>
+              {% endif %}
+              <li class="nav-item">
+                <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="el-link-button">Log out ({{ user.username }})</button>
+                </form>
+              </li>
+            {% else %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Log in</a></li>
+              <li class="nav-item"><a class="btn btn-light btn-sm px-3" href="{% url 'accounts:signup' %}">Sign up</a></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% if messages %}
+      <div class="container mt-3" aria-live="polite">
+        {% for message in messages %}
+          <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="status">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Dismiss"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="el-footer mt-5 py-4">
+    <div class="container small">
+      <p class="mb-1"><span class="el-serif fs-5 text-white">Elsewhere</span>, a CIDM 3312 project.</p>
+      <p class="mb-0">
+        Place data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL),
+        via <a href="https://dev.opentripmap.org">OpenTripMap</a>.
+        {% block footer_credits %}{% endblock %}
+      </p>
+    </div>
+  </footer>
+
+  <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'vendor/htmx.min.js' %}"></script>
+</body>
+</html>

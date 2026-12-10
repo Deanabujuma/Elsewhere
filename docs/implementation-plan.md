@@ -13,8 +13,8 @@ decisions. Cut tests are secondary edge cases.
 | Phase | Branch | Target merge-by | Hard cut-off |
 |---|---|---|---|
 | 0 Foundation | `phase-0-foundation` | 11:30 AM | 12:00 PM |
-| 1 Destinations | `phase-1-destinations` | 2:30 PM | 3:15 PM |
-| 2 Saved + Trips | `phase-2-saved-trips` | 6:00 PM | 6:45 PM |
+| 1 Destinations + Explore + Save | `phase-1-explore` | 3:00 PM | 3:45 PM |
+| 2 Trips | `phase-2-trips` | 6:00 PM | 6:45 PM |
 | 3 OpenTripMap import | `phase-3-importer` | 9:00 PM | 9:45 PM |
 | 4 Polish + submission | `phase-4-submission` | 11:00 PM | 11:30 PM |
 | Buffer | | 11:30–11:59 PM | **Submit by 11:45 PM** |
@@ -53,34 +53,39 @@ once they exist); D6 #4 (nav links by role) and #6 (vendored assets, no CDN); D1
 **Cut:** D15 #1 (missing-secret subprocess test).
 **Browser:** checklist Phase 0 (0.1–0.8).
 
-## Phase 1 — Destinations and discovery (D5, D6, D12, D14)
+## Phase 1 — Destinations, Explore feed, and saving (D5, D6, D11, D12, D14, **D18**)
 **Must**
 1. `Destination` model: fields, choices, `published()` manager, `clean()`, constraints (publish requires a description,
-   lat/lon ranges, unique `otm_xid` nullable), slug generation, http(s) URL validation. Admin with list filters and
-   "publish" review help text.
+   lat/lon ranges, unique `otm_xid` nullable), slug generation, http(s) URL validation, deterministic `aspect_class`.
+   Admin with list filters and "publish" review help text.
 2. `seed_destinations` command (validate everything first, create-only, `--update` seed-only, `--file`, report).
 3. `destinations/seed/destinations.json`: **20** records minimum, with licensed images and credits
-   (`docs/research/seed-images.md` source log). **Cut:** records 21–30.
-4. Home page (hero, search, 6 featured, category chips).
-5. Browse: search, filter, sort, paginate; HTMX partial + `hx-push-url`; `Vary: HX-Request`; empty state.
-6. Detail page (staff preview of unpublished); shared image partial with `onerror` fallback; credit caption;
-   OpenStreetMap/OpenTripMap attribution for imported places.
+   (`docs/research/seed-images.md` source log), in a curated category-mixed order. **Cut:** records 21–30.
+4. **Explore (D18):** masonry feed (CSS columns, 2/3/4), category chips, collapsible Search & sort, newest-first default,
+   **HTMX Load more** (appends a block; no URL change) + non-JS `?page=N` Previous/Next links; chips/search/sort push the URL;
+   `Vary: HX-Request`; empty state. Nav label "Browse" → "Explore".
+5. Shared **card partial** (photo, name, country, Save; `stretched-link`) and **image partial** (`onerror` placeholder).
+6. **Save (moved from Phase 2):** `SavedDestination` (unique, PROTECT); toggle view (published-only for saving, unsave always
+   allowed); HTMX heart partial with `aria-pressed`; anonymous → login link with `next`; **My Saved** page (masonry, with the
+   "No longer available" state from D11).
+7. Home: hero, search (→ `/explore/?q=`), chips, first feed block, "Explore all."
+8. Detail page (staff preview of unpublished); credit caption; OpenStreetMap/OpenTripMap attribution for imported places.
 
-**Must tests:** D5 #1–12, #14–15; D12 #1–6, #8–9; D14 #1–10; D6 #1–2 and #5 (browse partial vs full).
-**Cut:** D14 #11–12 (trivial); 30-record seed; category chips; responsive image `srcset`.
-**Browser:** checklist Phase 1 (1.1–1.13).
+**Must tests:** D18 #1–14; D5 #1–6, #9–12, #14–15 (as revised by D18); D12 #1–6, #8–9; D14 #1–10; D4 #1–5;
+D11 #1, #3, #4, #7, #9; D6 #3 (heart partial).
+**Cut:** "More like this" on the detail page; D14 #11–12; 30-record seed; responsive image `srcset`.
+**Browser:** checklist Phase 1 (1.1–1.17).
 
-## Phase 2 — Saved destinations and trips (D4, D9, D10, D11)
+## Phase 2 — Trips (D4, D9, D10, D11)
 **Must**
-1. `SavedDestination` (unique, PROTECT); toggle view (published-only for saving, unsave always allowed), HTMX heart
-   partial with `aria-pressed`; My Saved page with the unavailable state.
+1. (Saving moved to Phase 1 by D18.)
 2. `Itinerary` (check constraint), `ItineraryItem` (unique, PROTECT); trip CRUD scoped to the owner.
 3. Add stop (from detail page: choose a trip; published only; duplicate and day validation); remove stop; edit a stop's day
    (→ end of the new group).
 4. Trip detail grouped by day + Unscheduled; ↑/↓ HTMX move within a group (atomic swap; boundary no-op).
 5. `update_itinerary_dates` service (atomic; unscheduling; message).
 
-**Must tests:** D4 #1–14, #17–18; D9 #1–12; D10 #1–9, #11–13; D11 #1–10; D6 #3 (heart partial).
+**Must tests:** D4 #6–14, #17–18; D9 #1–12; D10 #1–9, #11–13; D11 #2, #5, #6, #8, #10.
 **Cut:** "add from saved" shortcut on the trip page; date shown on day headings; focus restore after reorder (keep the
 `aria-live` message); D10 #10 (forced-failure atomicity test); D11 #11; D9 #13 detail checks.
 **Browser:** checklist Phase 2 (2.1–2.17).

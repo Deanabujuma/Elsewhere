@@ -1132,3 +1132,80 @@ final approver.
 - **`staff_required` decorator** lives in `accounts/decorators.py`: anonymous → login redirect, non-staff → `PermissionDenied` (403).
 - **Grill-me skill** (`.claude/skills/grill-me/SKILL.md`) is not committed: the file has no license or distribution terms.
   `.claude/` is git-ignored.
+
+---
+
+## D18 — Explore: Pinterest-style discovery feed (user-directed change after the Phase 0 browser review)
+
+**Trigger:** the developer's **actual Phase 0 browser review** (2026-12-10). The developer asked that discovery work like
+"Pinterest for travel inspiration": a visually rich feed is the main experience, and search, sort, and filter are secondary.
+This **changes parts of D5, D6, D17, and the phase plan.** Phase 0 authentication is unchanged and isn't rebuilt.
+
+### What changes
+| Area | Before | After (D18) |
+|---|---|---|
+| Nav label / URL | "Browse" → `/` placeholder | **"Explore"** → `/explore/` (`destinations:explore`) |
+| Main layout | Uniform 1/2/3-column Bootstrap card grid | **Masonry feed** with varied image heights: **2 columns** on phones (including 375px), **3** at ≥768px, **4** at ≥1200px |
+| First impression | A search form, then results | **The feed loads immediately** (newest-first, published destinations from the DB); search, sort, and filters sit in a collapsed **"Search & sort"** panel |
+| Categories | A filter `<select>` | **Category chips** across the top of Explore (All, National Parks, Beaches, …), each a real link `?category=…` that HTMX enhances; the active chip has `aria-current="page"` |
+| Pagination | Numbered pages via HTMX, URL pushed | **"Load more" button** (HTMX appends the next 12) **plus** normal `?page=N` links that work without JavaScript |
+| Default sort | A–Z | **Newest first** (the seed file order is curated to mix categories); A–Z and Z–A remain options. An invalid sort → newest |
+| Card content | Image, category badge, name, location | **Photo, name, country, Save button.** The whole card opens the detail page |
+| Save button timing | Phase 2 | **Phase 1** (the heart is on every card). `SavedDestination` + toggle + My Saved move into Phase 1. Trips stay in Phase 2 |
+
+### Design details
+- **Masonry technique:** CSS multi-column layout (`column-count` + `break-inside: avoid`). No JavaScript library and no new
+  dependency. Each "Load more" appends a **new masonry block** below the existing one, rather than inserting into the same
+  columns, so **cards already on screen never jump** when more load.
+- **Varied heights:** each card's image box gets one of three aspect ratios, **chosen deterministically from the destination's
+  id** (`tall` 3:4, `square` 1:1, `portrait` 4:5), with `object-fit: cover`. That gives a Pinterest rhythm and **no layout shift**
+  while images load, the same layout every visit, and something testable. A failed or missing image shows the local
+  placeholder (D12) in the same box.
+- **Card markup (accessible):** an `<article>` with the image, an `<h3>` whose `<a>` uses Bootstrap's `stretched-link` (so the
+  whole card is clickable), the country, and a separate **Save `<button>`** layered above the link. A button inside a link would
+  be invalid HTML, so it isn't nested. Tab order: card link → Save.
+- **Save button:** signed in, it's the HTMX heart toggle (`aria-pressed`, "Save Zion" / "Remove Zion from saved"). Signed out, it's a
+  link to `login?next=<current page>`. Unpublished destinations never appear in the feed (D5, D11).
+- **Load more:**
+  - Rendered as `<a class="btn" href="?page=N+1&<filters>" hx-get="…" hx-target="this" hx-swap="outerHTML"
+    hx-push-url="false">Load more</a>`.
+  - **With HTMX:** the response is the next masonry block plus a new Load more button (or "You've seen everything" at the end),
+    which replaces the old button. **The URL doesn't change**, as on Pinterest; reloading starts at page 1.
+  - **Without HTMX:** the same `href` loads the full page N, which shows **Previous / Page N of M / Next** links.
+  - 12 per load, so Load more is demonstrable with 20–30 seeded destinations.
+- **URL / history (updates D17):** **chips, search, and sort push the URL** (shareable; Back/Forward work). **Load more and Save
+  don't** change the URL. Non-JS `?page=N` links naturally change it.
+- **Search & sort panel:** a `<details>`/`<summary>` element with the `q` field and sort select (works without JS). It's **open
+  automatically** when `q` or a non-default sort is active, so users always see why the results are filtered.
+- **Home page:** the hero with its search field, the category chips, and the first feed block ("Fresh inspiration"), with an
+  "Explore all" link. The hero search submits to `/explore/?q=…`.
+- **Detail page:** unchanged from D5/D12, plus a **"More like this"** masonry row of up to 4 published destinations in the same
+  category (**Cut-if-late**).
+- **Data:** every card comes from `Destination.objects.published()`. No hard-coded or fake cards in templates.
+
+### Tests (added to or replacing D5/D6 tests)
+1. `/explore/` with no parameters returns 200 with the first 12 **published** destinations, newest first; drafts are excluded.
+2. Card content: name, country, detail link, Save control; no category badge required.
+3. Aspect class is deterministic: the same destination always gets the same class, and all three classes appear across ids.
+4. Category chip link `?category=beach` filters; the active chip has `aria-current`; an invalid category → all.
+5. Search and sort still work, and combine with category (AND). An invalid sort → newest.
+6. **Load more (HTMX):** `HX-Request` + `?page=2` returns **only** the next block partial plus the next button (no `<html>`, no chips).
+   The last page returns no Load more button and an end message.
+7. **Load more (no HTMX):** `?page=2` returns the full page with Previous/Next links. An out-of-range or invalid page doesn't 500.
+8. The Load more and pagination `href`s preserve `q`, `category`, and `sort`.
+9. Chips and search responses for HTMX return the feed partial; non-HTMX returns the full page.
+10. The Search & sort `<details>` is `open` only when `q` or a non-default sort is present.
+11. Anonymous Save renders a login link with `next`; signed-in Save renders the toggle button with `aria-pressed`.
+12. Home shows the hero, chips, and the first feed block from real DB data; the hero form action is `/explore/`.
+13. Explore makes no outbound HTTP calls (D7 isolation).
+14. Every card image uses the shared image partial with the placeholder `onerror` fallback (D12).
+
+### Superseded parts
+- D5 "Sort default A–Z" → default newest. D5 "Pagination: numbered links via HTMX" → Load more + non-JS links.
+- D6 "Responsive 1/2/3 columns" and "Browse" label → masonry 2/3/4 and "Explore".
+- D17 "Search, filter, sort and pagination update the URL" → chips, search, and sort do; **Load more doesn't**.
+- Implementation plan: Save toggle and My Saved move from Phase 2 to Phase 1.
+
+**Rationale:** Matches how the developer wants people to use Elsewhere (inspiration first) while keeping every D5 rule
+(published-only, search, filter, sort, pagination) and working without JavaScript. CSS-only masonry adds no dependencies.
+Appending blocks avoids layout jumps, and deterministic heights avoid layout shift.

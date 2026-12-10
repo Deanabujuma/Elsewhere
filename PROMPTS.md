@@ -908,3 +908,10 @@ changed between the attempts. The 107-tab-stop observation is recorded as a know
   (403 for `demo`).
 - **Recorded:** row 3.2a, custom 403 page **Not verified**. The fix is to stop PID 23028; Claude didn't stop it because it's the
   developer's process.
+
+### Prompt 41 — Stop the stale server and verify the custom 403 page
+> Yes, stop the old server processes, PIDs 23028 and 11340, while leaving the newer server, PID 15340, running on port 8000. Confirm that only one server remains and verify that the custom 403 page works. Do not change any code or permissions. Let me know when I can refresh my browser.
+
+**Summary (Claude):** stopped PIDs 23028 and 11340 (the 11:05 `runserver`) only. Now only PID 15340 listens on 8000. HTTP checks: as
+`demo`, `/import/` returned 403 with the **custom** page 10 of 10 times; anonymous → 302 to login with `?next=/import/`. No code
+or permissions changed. Row 3.2a stays pending the developer's browser confirmation.

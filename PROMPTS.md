@@ -915,3 +915,9 @@ changed between the attempts. The 107-tab-stop observation is recorded as a know
 **Summary (Claude):** stopped PIDs 23028 and 11340 (the 11:05 `runserver`) only. Now only PID 15340 listens on 8000. HTTP checks: as
 `demo`, `/import/` returned 403 with the **custom** page 10 of 10 times; anonymous → 302 to login with `?next=/import/`. No code
 or permissions changed. Row 3.2a stays pending the developer's browser confirmation.
+
+### Prompt 42 — Custom 403 page verified in the browser
+> 3.2a — PASS (User browser verification). After the stale server was stopped, I refreshed /import/ while logged in as demo. The customized Access denied (403) page appears correctly, identifies my account as demo, explains the staff-only restriction, and displays the Log out and Back to Elsewhere buttons. The normal navbar is preserved. Please record this as passed.
+
+**Summary (Claude):** row 3.2a recorded as **Pass (User browser verification)**; the earlier "generic page" observation and the
+stale-server cause stay in the row's history. No code changed.

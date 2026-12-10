@@ -419,3 +419,15 @@ It asked for approvals.
 ## Session 2 — Implementation
 
 (Entries are appended per phase: prompt, summary, actual test and ruff results, cuts, and corrections.)
+
+### Phase 0 — Foundation (prompt: Prompt 20 above)
+**Summary of the work (Claude):**
+1. Branch `phase-0-foundation`. Six commits: standalone uv project (`package = false`, `uv.lock`, `src/` removed); `.gitignore` +
+   untracked `.pyc` and `db.sqlite3`; env-driven settings + `.env.example`; custom User + sign-up/login/logout + app skeletons;
+   themed base layout with vendored Bootstrap 5.3.9 and htmx 2.0.11; CI + README.
+2. **Test-first:** 35 tests written before the code. First run (before implementation): **14 errors** (missing modules, URLs, and templates).
+   After implementation: **35 passed**.
+3. **Ruff:** the first run found 4 unused imports and 7 formatting issues, all in Django-generated stub files. Auto-fixed; re-run clean.
+4. **Correction (CI):** the first PR run failed because `astral-sh/setup-uv@v10` doesn't exist as a tag. Pinned to `v10.4.2`.
+   Second run: **success**. 35 tests, coverage 99% of Phase 0 code (informational).
+5. PR #1 opened. **Browser verification not yet performed**; the developer will run checklist steps 0.1–0.8.

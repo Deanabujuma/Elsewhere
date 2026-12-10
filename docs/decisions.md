@@ -1114,3 +1114,21 @@ final approver.
 | B5 | **No browser automation** in this session | The user must perform browser checks | Plan time for user verification at the end of each phase |
 | B6 | **Seed image licensing research** (20–30 images) | Time-consuming | Prefer Wikimedia Commons / NPS public-domain images; reduce to 20 if late |
 | B7 | Planning docs are **uncommitted** (`docs/`, `.claude/`) | Risk of losing work | Commit them on `main` or the Phase 0 branch once the user approves |
+
+---
+
+# Implementation notes (D-impl)
+
+### D-impl-1 — Phase 0 (2026-12-10)
+- **uv workspace:** with approval, removed `cidm3312/Elsewhere` (only) from `C:\Users\deana\pyproject.toml`. Elsewhere now
+  uses `Elsewhere\.venv` and its own committed `uv.lock` (Django 6.1.4).
+- **Vendored versions:** Bootstrap **5.3.9** and htmx **2.0.11**, the latest stable releases on npm. htmx 4.x is tagged `next`
+  (pre-release), so it isn't used. Recorded in `static/vendor/VERSIONS.md`.
+- **CI correction:** `astral-sh/setup-uv@v10` failed ("unable to find version v10"). That action publishes no moving major tag,
+  so it's pinned to `v10.4.2`. `actions/checkout@v7` resolves normally.
+- **`TIME_ZONE = "America/Chicago"`**, the university's local time, so trip dates and "newest" ordering read naturally.
+- **Placeholder pages** for My Saved, My Trips, and Import exist in Phase 0, so the role-based nav and access rules (login-required,
+  staff-only 403) are tested from the start. Later phases replace them.
+- **`staff_required` decorator** lives in `accounts/decorators.py`: anonymous → login redirect, non-staff → `PermissionDenied` (403).
+- **Grill-me skill** (`.claude/skills/grill-me/SKILL.md`) is not committed: the file has no license or distribution terms.
+  `.claude/` is git-ignored.

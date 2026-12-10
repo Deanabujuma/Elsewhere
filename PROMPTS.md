@@ -1100,3 +1100,19 @@ readiness.
 - **Pushed `phase-3-import` and opened PR #4** against `main` (230 tests OK, 1 skipped on that branch). Not merged.
 - **Docs updated:** `docs/deployment.md` (known limitations) and `docs/submission-audit.md` row C2 now record the live
   verification. Browser rows 3.3–3.7 and 3.11 stay Not run until the developer reports them.
+
+### Prompt 58 — Phase 3 browser results
+> Phase 3 browser verification is complete. Q1–Q5 worked successfully. Tungufoss was imported, reviewed, updated with a photograph and country name, and published. It appears on Explore and automatically appears in the By the Water collection. Searching qwxzzy returned the expected friendly Location not found message.
+>
+> Please record the results, confirm the image attribution and destination detail attribution, verify CI, and confirm PR #4 is ready to merge. Proceed to Phase 4 after I merge it. No additional features or unnecessary changes.
+
+**Summary (Claude):**
+- **Recorded:** 3.3–3.7 and 3.11 as Pass (User). 3.8–3.10 and 3.12 as Not run (skipped).
+- **Attribution check (HTTP, local DB):**
+  - The Tungufoss detail page shows the OpenStreetMap contributors and OpenTripMap data attribution.
+  - The photo URL returns an image.
+  - **But `image_credit` is empty**, so no photo credit is displayed. 3.7 is marked "image credit pending"; the developer was
+    asked to copy the author and license from the Commons file page.
+  - Also noted: the imported `external_url` points to the German Wikipedia article "Tungufoss (Kaldakvísl)", which may be a
+    different waterfall of the same name. This is OpenTripMap data and was flagged for the developer to check.
+- **PR #4:** open, mergeable, CLEAN, both CI runs passed, head `eec8408` matches the local branch.

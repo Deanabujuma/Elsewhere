@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Destination, SavedDestination
+from .models import Destination, Review, SavedDestination
 
 
 @admin.register(Destination)
@@ -21,3 +21,13 @@ class DestinationAdmin(admin.ModelAdmin):
 class SavedDestinationAdmin(admin.ModelAdmin):
     list_display = ("user", "destination", "created_at")
     list_select_related = ("user", "destination")
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    """Staff moderation only (D22): read, search, and remove reviews. Travelers edit their own."""
+
+    list_display = ("destination", "user", "rating", "created_at")
+    list_filter = ("rating",)
+    search_fields = ("destination__name", "user__username", "body")
+    readonly_fields = ("user", "destination", "created_at", "updated_at")

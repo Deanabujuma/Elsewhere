@@ -1,18 +1,22 @@
-"""Trip business rules as plain functions (D4, D9, D10). Views call these; no network access."""
+"""Trip business rules as plain functions (D4, D9, D10, D21). Views call these; no network."""
+
+import datetime
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
 
-from .models import ItineraryItem
+from .models import MAX_TRIP_DAYS, Itinerary, ItineraryItem
 
 __all__ = [
     "ValidationError",
+    "add_day",
     "add_stop",
     "group_stops",
     "move_stop",
     "moved_message",
     "next_position",
+    "remove_last_day",
     "set_stop_day",
     "update_itinerary_dates",
 ]
@@ -44,14 +48,61 @@ def add_stop(itinerary, destination, day_number=None):
 
 
 def group_stops(itinerary):
-    """[{day, label, items}]: days ascending, Unscheduled last, empty days omitted (D9)."""
+    """[{day, label, date, items}]: every day from 1 to day_count, including empty days (D21),
+    then Unscheduled last when it has stops. Items keep their (day, position) order (D9)."""
+    items = list(itinerary.items.select_related("destination"))  # Meta ordering: day, position
+    by_day = {}
+    for item in items:
+        by_day.setdefault(item.day_number, []).append(item)
+    highest = max((d for d in by_day if d is not None), default=0)
     groups = []
-    for item in itinerary.items.select_related("destination"):  # Meta ordering: day, position
-        if not groups or groups[-1]["day"] != item.day_number:
-            label = f"Day {item.day_number}" if item.day_number else "Unscheduled"
-            groups.append({"day": item.day_number, "label": label, "items": []})
-        groups[-1]["items"].append(item)
+    for day in range(1, max(itinerary.day_count, highest) + 1):
+        date = itinerary.start_date + datetime.timedelta(days=day - 1) if itinerary.length else None
+        groups.append(
+            {"day": day, "label": f"Day {day}", "date": date, "items": by_day.get(day, [])}
+        )
+    if None in by_day:
+        groups.append({"day": None, "label": "Unscheduled", "date": None, "items": by_day[None]})
     return groups
+
+
+def _require_undated(itinerary):
+    if itinerary.length:
+        raise ValidationError(
+            "This trip's days follow its dates. Edit the trip's dates to change its length."
+        )
+
+
+def add_day(itinerary):
+    """Add one day to an undated trip (D21), up to MAX_TRIP_DAYS."""
+    with transaction.atomic():
+        trip = Itinerary.objects.select_for_update().get(pk=itinerary.pk)
+        _require_undated(trip)
+        if trip.day_count >= MAX_TRIP_DAYS:
+            raise ValidationError(f"Trips can be up to {MAX_TRIP_DAYS} days long.")
+        trip.planned_days = trip.day_count + 1
+        trip.full_clean()
+        trip.save(update_fields=["planned_days", "updated_at"])
+    itinerary.planned_days = trip.planned_days
+    return trip.day_count
+
+
+def remove_last_day(itinerary):
+    """Remove the last day of an undated trip, only if no stop is on it (D21)."""
+    with transaction.atomic():
+        trip = Itinerary.objects.select_for_update().get(pk=itinerary.pk)
+        _require_undated(trip)
+        last = trip.day_count
+        if last == 0:
+            raise ValidationError("This trip has no days to remove.")
+        if trip.items.filter(day_number=last).exists():
+            raise ValidationError(
+                f"Day {last} has stops. Move them to another day or Unscheduled first."
+            )
+        trip.planned_days = last - 1
+        trip.save(update_fields=["planned_days", "updated_at"])
+    itinerary.planned_days = trip.planned_days
+    return last
 
 
 def move_stop(item, direction):
@@ -92,7 +143,11 @@ def update_itinerary_dates(itinerary, start_date, end_date):
     Returns the moved stops, in their old (day, position) order.
     """
     with transaction.atomic():
+        old_length = Itinerary.objects.get(pk=itinerary.pk).length if itinerary.pk else None
         itinerary.start_date, itinerary.end_date = start_date, end_date
+        if old_length and itinerary.length is None:
+            # Dates removed: keep the same days on screen so no day silently disappears (D21).
+            itinerary.planned_days = max(itinerary.planned_days, old_length)
         itinerary.full_clean()
         itinerary.save()
         length = itinerary.length

@@ -1,4 +1,4 @@
-from destinations.models import Destination, SavedDestination
+from destinations.models import Destination, Review, SavedDestination
 
 _counter = {"n": 0}
 
@@ -27,3 +27,10 @@ def make_destination(**overrides):
 
 def save_for(user, destination):
     return SavedDestination.objects.create(user=user, destination=destination)
+
+
+def make_review(user, destination, rating=5, body="Go early to beat the crowds."):
+    review = Review(user=user, destination=destination, rating=rating, body=body)
+    review.full_clean()
+    review.save()
+    return review

@@ -35,15 +35,17 @@ class PositionTests(TestCase):
 
 
 class GroupingTests(TestCase):
-    def test_days_ascending_then_unscheduled_last_empty_days_omitted(self):
+    def test_days_ascending_then_unscheduled_last_empty_days_included(self):
+        # D21 (Phase 5) replaced "empty days omitted": every day up to the last one is listed.
         trip = make_trip(make_user())
         add_item(trip, make_destination(name="U1"))
         add_item(trip, make_destination(name="D3"), day=3)
         add_item(trip, make_destination(name="D1b"), day=1, position=5)
         add_item(trip, make_destination(name="D1a"), day=1, position=2)
         groups = services.group_stops(trip)
-        self.assertEqual([g["day"] for g in groups], [1, 3, None])
-        self.assertEqual([g["label"] for g in groups], ["Day 1", "Day 3", "Unscheduled"])
+        self.assertEqual([g["day"] for g in groups], [1, 2, 3, None])
+        self.assertEqual([g["label"] for g in groups], ["Day 1", "Day 2", "Day 3", "Unscheduled"])
+        self.assertEqual(groups[1]["items"], [])
         self.assertEqual([i.destination.name for i in groups[0]["items"]], ["D1a", "D1b"])
 
 

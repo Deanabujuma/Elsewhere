@@ -1064,3 +1064,12 @@ the graded Phase 2 items: trip CRUD with validation, one-to-many stops, ownershi
 **Summary (Claude):** recorded Pass (User) for 2.4–2.7, 2.9–2.12, 2.14, and 2.18–2.21, which are the steps of P1–P6. 2.8, 2.13,
 2.15–2.17, and 2.22 are recorded as **Not run (skipped)**, covered by automated tests only. Checked PR #3's CI and merge
 readiness.
+
+### Prompt 55 — Run the live API test
+> The OpenTripMap API key has been added to my .env file, and the server has been restarted. Please run the live API test without displaying the key and confirm whether the integration works.
+
+**Summary (Claude):** **Live test not run; the integration is not verified.**
+- `.env` still has `OPENTRIPMAP_API_KEY=` with an **empty** value, and the file was last modified at 09:34, before this
+  request. The key was most likely not saved.
+- `.env.example` also has no value (good: it's public). `.env` is git-ignored and nothing is staged.
+- No key value was displayed.

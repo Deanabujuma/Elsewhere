@@ -1,12 +1,150 @@
+from urllib.parse import urlencode
+
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
+from django.core.paginator import Paginator
+from django.db.models import Q
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+from django.views.decorators.vary import vary_on_headers
+
+from .models import Destination, SavedDestination
+
+PAGE_SIZE = 12
+SORTS = {
+    "newest": ("Newest first", ("-created_at", "-pk")),
+    "name": ("A–Z", ("name", "pk")),
+    "-name": ("Z–A", ("-name", "-pk")),
+}
+DEFAULT_SORT = "newest"
+
+
+def _saved_ids(user):
+    if not user.is_authenticated:
+        return set()
+    return set(user.saved_destinations.values_list("destination_id", flat=True))
+
+
+def _feed_context(request):
+    """Apply Explore's filters (D5, D18) and return the template context."""
+    q = request.GET.get("q", "").strip()
+    category = request.GET.get("category", "")
+    if category not in Destination.Category.values:
+        category = ""
+    sort = request.GET.get("sort", DEFAULT_SORT)
+    if sort not in SORTS:
+        sort = DEFAULT_SORT
+
+    qs = Destination.objects.published()
+    if q:
+        qs = qs.filter(
+            Q(name__icontains=q)
+            | Q(region__icontains=q)
+            | Q(country__icontains=q)
+            | Q(description__icontains=q)
+        )
+    if category:
+        qs = qs.filter(category=category)
+    qs = qs.order_by(*SORTS[sort][1])
+
+    page_obj = Paginator(qs, PAGE_SIZE).get_page(request.GET.get("page"))
+
+    # Query string without "page", reused by Load more, pagination and chips.
+    filters = {k: v for k, v in (("q", q), ("category", category)) if v}
+    if sort != DEFAULT_SORT:
+        filters["sort"] = sort
+    base_query = urlencode(filters)
+    chip_query = urlencode({k: v for k, v in filters.items() if k != "category"})
+
+    return {
+        "page_obj": page_obj,
+        "q": q,
+        "category": category,
+        "sort": sort,
+        "sorts": [(key, label) for key, (label, _) in SORTS.items()],
+        "categories": [c for c in Destination.Category.choices if c[0] != "other"],
+        "base_query": base_query,
+        "page_prefix": f"?{base_query}&page=" if base_query else "?page=",
+        "chip_prefix": f"?{chip_query}&" if chip_query else "?",
+        "tools_open": bool(q) or sort != DEFAULT_SORT,
+        "saved_ids": _saved_ids(request.user),
+        "next_url": request.get_full_path(),
+    }
 
 
 def home(request):
-    return render(request, "home.html")
+    context = _feed_context(request)
+    context["page_obj"] = Paginator(
+        Destination.objects.published().order_by("-created_at", "-pk"), PAGE_SIZE
+    ).get_page(1)
+    return render(request, "home.html", context)
+
+
+@vary_on_headers("HX-Request", "HX-Target")
+def explore(request):
+    context = _feed_context(request)
+    if request.htmx and request.htmx.target == "load-more":
+        return render(request, "destinations/partials/feed_block.html", context)
+    if request.htmx:
+        return render(request, "destinations/partials/feed.html", context)
+    return render(request, "destinations/explore.html", context)
+
+
+def detail(request, slug):
+    destination = get_object_or_404(Destination, slug=slug)
+    if not destination.is_published and not request.user.is_staff:
+        raise Http404("No destination found.")
+    return render(
+        request,
+        "destinations/detail.html",
+        {
+            "destination": destination,
+            "saved_ids": _saved_ids(request.user),
+            "next_url": request.get_full_path(),
+        },
+    )
+
+
+@require_POST
+@login_required
+def toggle_save(request, pk):
+    """Save or unsave (D4, D11). Unsaving always works; saving requires a published destination."""
+    existing = SavedDestination.objects.filter(user=request.user, destination_id=pk).first()
+    if existing:
+        destination = existing.destination
+        existing.delete()
+    else:
+        destination = get_object_or_404(Destination.objects.published(), pk=pk)
+        SavedDestination.objects.get_or_create(user=request.user, destination=destination)
+
+    if request.htmx:
+        return render(
+            request,
+            "destinations/partials/save_button.html",
+            {
+                "destination": destination,
+                "saved_ids": _saved_ids(request.user),
+                "next_url": request.POST.get("next", ""),
+            },
+        )
+    next_url = request.POST.get("next", "")
+    if url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(next_url)
+    return redirect(destination)
 
 
 @login_required
 def saved(request):
-    # Phase 2 replaces this placeholder with the real My Saved list.
-    return render(request, "placeholder.html", {"title": "My Saved"})
+    saves = request.user.saved_destinations.select_related("destination")
+    return render(
+        request,
+        "destinations/saved.html",
+        {
+            "saves": saves,
+            "saved_ids": _saved_ids(request.user),
+            "next_url": request.get_full_path(),
+        },
+    )

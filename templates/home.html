@@ -5,7 +5,7 @@
   <div class="container py-5">
     <h1 id="hero-title">Find your elsewhere.</h1>
     <p class="lead">Hidden beaches, quiet waterfalls, hot springs, and the landmarks worth the detour.</p>
-    <form class="el-hero-search d-flex gap-2 mt-4" role="search" method="get" action="{% url 'home' %}">
+    <form class="el-hero-search d-flex gap-2 mt-4" role="search" method="get" action="{% url 'destinations:explore' %}">
       <label for="hero-q" class="visually-hidden">Search destinations</label>
       <input id="hero-q" class="form-control" type="search" name="q" placeholder="Search places, regions, or countries…">
       <button class="btn btn-primary px-4" type="submit">Search</button>
@@ -13,7 +13,18 @@
   </div>
 </section>
 <div class="container py-5">
-  <h2>Featured destinations</h2>
-  <p class="el-muted">Destinations arrive in the next phase.</p>
+  <nav class="el-chips mb-3" aria-label="Explore by category">
+    {% for value, label in categories %}<a class="el-chip" href="{% url 'destinations:explore' %}?category={{ value }}">{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="d-flex justify-content-between align-items-baseline">
+    <h2>Fresh inspiration</h2>
+    <a href="{% url 'destinations:explore' %}">Explore all →</a>
+  </div>
+  {% if page_obj.object_list %}
+    {% include "destinations/partials/masonry.html" with destinations=page_obj.object_list %}
+    <p class="text-center mt-3"><a class="btn btn-outline-primary px-4" href="{% url 'destinations:explore' %}">Explore all</a></p>
+  {% else %}
+    <p class="el-muted">No destinations yet. Run <code>manage.py seed_destinations</code>.</p>
+  {% endif %}
 </div>
 {% endblock %}

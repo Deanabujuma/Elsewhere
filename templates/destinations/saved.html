@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My Saved{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1>My Saved</h1>
+  <p class="el-muted">Places you've kept for later.</p>
+  {% if saves %}
+    <div class="el-masonry">{% for save in saves %}{% with destination=save.destination %}{% include "destinations/partials/card.html" %}{% endwith %}{% endfor %}</div>
+  {% else %}
+    <div class="el-panel text-center">
+      <p class="fw-semibold mb-1">Nothing saved yet.</p>
+      <p class="mb-0"><a href="{% url 'destinations:explore' %}">Explore destinations</a> and tap Save on the ones you love.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

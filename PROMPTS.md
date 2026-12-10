@@ -648,3 +648,24 @@ session. A search of the session transcript found only this clarification. Promp
 - **Final:** 186 tests OK; Ruff clean; migrations check clean; coverage 97%.
 - **Cuts (per the plan):** "add from saved" shortcut, dates on day headings, focus restore after a reorder.
 - The local database was migrated. Browser rows 2.4–2.22 stay **Not run**.
+
+### Prompt 29 — Push authorization; prioritize Phase 3 and submission
+> Yes, I authorize you to push phase-1-explore and open its pull request against main after I complete the Phase 0 browser verification and merge PR #1.
+>
+> Preserve all existing commits and use the agreed merge-commit workflow.
+>
+> I approve the Phase 2 implementation direction. I will personally verify the trip-planning functionality.
+>
+> Given today's submission deadline, please prioritize the remaining essential verification, GitHub merges, Phase 3 OpenTripMap integration, and final submission requirements. Avoid adding unnecessary features.
+>
+> Continue documenting actual test results, known limitations, and any features cut from the original plan. Do not mark unperformed browser checks as passed.
+
+**Summary (Claude):**
+- **Push:** checked PR #1 with `gh pr view 1`. It was still **OPEN**, so `phase-1-explore` was **not** pushed.
+- **Phase 3:** built on `phase-3-import` without an API key. Fixtures are synthesized from the OpenAPI spec and labeled that
+  way.
+  - 44 tests were written first. The first run failed with import errors (no code yet), as expected.
+  - Two test bugs were fixed: the race test recursed, and the static `requests` check had a docstring false positive (now
+    AST-based).
+  - Final: **230 OK, 1 skipped (live)**; Ruff clean; coverage 97%.
+- **Cut:** the import management command. The live checklist is pending a key.

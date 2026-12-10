@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+
+# Secrets (D15) - never commit real keys
+.env
+.env.*
+!.env.example
+
+# Test / coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# Local tooling
+.claude/
+.idea/
+.vscode/

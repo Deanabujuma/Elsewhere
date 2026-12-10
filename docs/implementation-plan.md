@@ -56,19 +56,21 @@ once they exist); D6 #4 (nav links by role) and #6 (vendored assets, no CDN); D1
 ## Phase 1 — Destinations, Explore feed, and saving (D5, D6, D11, D12, D14, **D18**)
 **Must**
 1. `Destination` model: fields, choices, `published()` manager, `clean()`, constraints (publish requires a description,
-   lat/lon ranges, unique `otm_xid` nullable), slug generation, http(s) URL validation, deterministic `aspect_class`.
+   lat/lon ranges, unique `otm_xid` nullable), slug generation, http(s) URL validation. *(D19: `aspect_class` removed; optional `climate` field added.)*
    Admin with list filters and "publish" review help text.
 2. `seed_destinations` command (validate everything first, create-only, `--update` seed-only, `--file`, report).
 3. `destinations/seed/destinations.json`: **20** records minimum, with licensed images and credits
    (`docs/research/seed-images.md` source log), in a curated category-mixed order. **Cut:** records 21–30.
-4. **Explore (D18):** masonry feed (CSS columns, 2/3/4), category chips, collapsible Search & sort, newest-first default,
+4. **Explore (D18, layout per D19):** landscape card grid (D18's masonry was replaced by D19), category chips, collapsible Search & sort, newest-first default,
    **HTMX Load more** (appends a block; no URL change) + non-JS `?page=N` Previous/Next links; chips/search/sort push the URL;
    `Vary: HX-Request`; empty state. Nav label "Browse" → "Explore".
 5. Shared **card partial** (photo, name, country, Save; `stretched-link`) and **image partial** (`onerror` placeholder).
 6. **Save (moved from Phase 2):** `SavedDestination` (unique, PROTECT); toggle view (published-only for saving, unsave always
-   allowed); HTMX heart partial with `aria-pressed`; anonymous → login link with `next`; **My Saved** page (masonry, with the
+   allowed); HTMX heart partial with `aria-pressed`; anonymous → login link with `next`; **My Saved** page (card grid, with the
    "No longer available" state from D11).
-7. Home: hero, search (→ `/explore/?q=`), chips, first feed block, "Explore all."
+7. Home (**D19 redirection**): rotating photo hero (5 s crossfade, Ken Burns, pause/play, reduced motion, credit caption,
+   green navbar unchanged), search (→ `/explore/?q=`), chips, **five horizontal collections** with independent arrows,
+   "Explore all." Done before Phase 2 starts; the developer reviews the design first.
 8. Detail page (staff preview of unpublished); credit caption; OpenStreetMap/OpenTripMap attribution for imported places.
 
 **Must tests:** D18 #1–14; D5 #1–6, #9–12, #14–15 (as revised by D18); D12 #1–6, #8–9; D14 #1–10; D4 #1–5;

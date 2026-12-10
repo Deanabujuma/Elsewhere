@@ -543,3 +543,75 @@ It asked for approvals.
 - Made 5 local commits on `phase-1-explore`: image research, models, Explore/detail/saving, seed command, and docs.
 - Nothing was pushed, and no PR was opened.
 - Browser rows 1.1–1.17 stay **Not run**.
+
+### Prompt 26 — Hero clarification (design redirection, part 1)
+> To clarify my previous design request, I am specifically referring to the large green hero section behind the “Find your elsewhere” heading, description, and search bar on the homepage.
+>
+> Keep the existing top navigation bar exactly as it is, including its green background, Elsewhere logo, Explore, Log in, and Sign up buttons. Do not make the navigation transparent.
+>
+> For the hero section:
+>
+> - Completely remove the existing solid-green background and green gradient.
+> - Replace it with full-width, edge-to-edge photographs of beautiful travel destinations.
+> - Automatically transition between photographs every five seconds in a continuous loop.
+> - Add a subtle, continuous cinematic pan and zoom effect, similar to the Ken Burns effect, so the background feels alive even between image transitions.
+> - Use smooth crossfades rather than abrupt image changes.
+> - Keep the existing “Find your elsewhere” heading, description, and search bar stationary while the background moves independently behind them.
+> - Use a subtle neutral dark overlay where necessary for text readability, but do not tint the photographs green.
+> - Include a discreet pause/play control and respect reduced-motion preferences.
+> - Maintain the existing hero dimensions and responsive layout.
+> - Use verified, properly attributed destination photographs.
+>
+> I want the background to cycle through visually diverse scenery, including tropical beaches, snowy mountains, colorful lakes, waterfalls, forests, and unusual natural landscapes.
+>
+> The cream-colored section underneath should contain the horizontal destination collections with independent left and right arrows, as previously requested.
+>
+> The goal is to make Elsewhere feel colorful, cinematic, dynamic, and visually engaging without changing the existing navigation or disrupting the search functionality.
+>
+> This clarification supersedes my previous suggestion about transparent navigation. Record it as part of the Phase 1 design redirection.
+
+**Note (Claude):** the "previous design request" (horizontal collections, transparent navigation) never reached this
+session. A search of the session transcript found only this clarification. Prompt 27 gave the full specification.
+
+### Prompt 27 — Phase 1 design redirection (part 2)
+> Before proceeding to Phase 2, please implement my latest Phase 1 design redirection.
+>
+> Keep the six existing commits as part of the development history. Make additional commits for the redesigned interface rather than deleting or rewriting the previous work.
+>
+> The required changes are:
+>
+> 1. Replace the vertical masonry feed with horizontal destination collections organized by climate, geography, and travel experience:
+>    - Somewhere Warm
+>    - Somewhere Cold
+>    - By the Water
+>    - Views Worth the Trip
+>    - Somewhere Extraordinary
+>
+> 2. Give each collection independent left and right navigation arrows, with multiple landscape-oriented destination cards visible across the page.
+>
+> 3. Replace the green hero background behind “Find your elsewhere” and the search bar with continuously rotating destination photography. Images should change every five seconds, with smooth crossfades and subtle continuous pan and zoom animations.
+>
+> 4. Keep the existing green navigation banner, Elsewhere logo, navigation links, heading, description, and search bar. Only the hero background should move.
+>
+> 5. Preserve the cream-colored background beneath the hero, existing backend functionality, database rules, authentication, saving functionality, and required search, sorting, filtering, and pagination.
+>
+> Document this as a meaningful design redirection resulting from my personal visual review of Phase 1.
+>
+> Update the prototype, PRD, implementation plan, decisions, PROMPTS.md, and relevant automated tests.
+>
+> Run the automated checks again after implementation and provide the updated local website for my browser verification.
+>
+> Do not start Phase 2 until these changes are implemented and I have reviewed the updated design. Keep PR #1 open until I approve its merge.
+>
+> Since the project is due today, prioritize efficient implementation and avoid unnecessary backend rewrites.
+
+**Summary (Claude):**
+- Recorded as **D19**. It supersedes D18's masonry layout and the transparent-navigation idea.
+- **Hero:** 8 attributed seed photos crossfade every 5 s with a Ken Burns drift behind the unchanged text and search. Neutral
+  overlay, pause/play button, reduced-motion support, credit caption. The navbar is untouched.
+- **Home:** five horizontal collections with independent arrows and landscape cards.
+- **Explore and My Saved:** a landscape grid. Search, sort, filter, Load more, and pagination are unchanged.
+- **Backend:** one additive optional field, `climate` (migration 0002), plus seed data. No other backend changes.
+- **Tests first:** 14 new or changed tests failed, then all **124 pass**. Ruff clean, migrations check clean, coverage 97%.
+- **History:** the six earlier commits were kept; the redesign was added as new commits.
+- Phase 2 was **not** started. Browser rows 1.1–1.23 remain **Not run** until the developer reports.

@@ -1240,3 +1240,69 @@ Appending blocks avoids layout jumps, and deterministic heights avoid layout shi
   - Search uses `icontains`, so on SQLite it is accent- and case-sensitive for non-ASCII text (e.g. "Skogafoss" doesn't match
     "Skógafoss").
   - Phase 1 browser checks (1.1–1.17) are **Not run** until the developer reports results.
+
+
+## D19 — Home redesign: cinematic hero and horizontal collections (developer's Phase 1 visual review)
+
+**Status: DIRECTED by the developer (2026-12-10)** after personally reviewing the Phase 1 interface. This is a meaningful
+design redirection. It **supersedes D18's masonry layout**. D18's newest-first order, chips, collapsible Search & sort,
+HTMX Load more, and non-JS pagination all stay. It also **supersedes the developer's earlier suggestion of a transparent
+navigation bar**. That earlier message never reached Claude's session; the clarification that superseded it did.
+
+**What changed**
+- **Hero:** the solid green / green-gradient background is removed. Behind the unchanged heading, description, and search bar,
+  full-width destination photos crossfade every **5 s** in a loop (1.6 s fade). Each photo drifts with a slow Ken Burns pan and
+  zoom (three CSS variants, 16 s, alternating).
+  - A **neutral black overlay** (not green), darkest behind the text, keeps the white text readable; text also has a soft shadow.
+  - A discreet **pause/play button** sits in the corner: a real `<button>` with `aria-pressed` = paused. Timers stop while the
+    tab is hidden.
+  - **Reduced motion:** the slideshow starts paused with no zoom. Pressing play gives crossfades only.
+  - **No JS:** the first photo shows, still.
+  - Hero size and layout are unchanged: min-height 440px and the same container.
+  - The navbar is **unchanged**: green background, logo, links, not transparent.
+- **Hero photos:** 8 seed destinations picked for variety: tropical beach (Navagio), snowy mountain (Matterhorn), colorful
+  lakes (Moraine, Lake Hillier), waterfalls and forest (Plitvice, Skógafoss), unusual landscapes (Grand Prismatic, Antelope
+  Canyon).
+  - Photos and credits come from the **destination records**, so attribution has one source: `docs/research/seed-images.md`.
+  - The caption shows the current photo's name and credit.
+  - Missing or unpublished slugs are skipped. A photo that fails to load removes itself.
+- **Home collections** (on the cream section): five horizontal rows. Each row has **independent ‹ › arrow buttons**
+  (`aria-controls` its row; `disabled` at the ends; smooth scroll unless reduced motion).
+  - Landscape 4:3 cards: about 4 visible at ≥1200px, 3 at ≥992px, 2 at ≥576px, and about 1.2 on phones.
+  - Up to 12 cards per row, newest first. Rows overlap on purpose; an empty row is hidden.
+  - Without JS the arrows stay hidden, and rows scroll natively (touch, trackpad, Shift+wheel, Tab).
+  - Rows:
+
+    | Row | Rule |
+    |---|---|
+    | Somewhere Warm | `climate = warm` |
+    | Somewhere Cold | `climate = cold` |
+    | By the Water | beach, lake, waterfall |
+    | Views Worth the Trip | mountain, national park |
+    | Somewhere Extraordinary | cave, hot spring, landmark |
+- **Data:** one additive, optional field, `Destination.climate` (warm / cold / mild / blank). Migration `0002` adds it; the
+  admin shows and filters it; `seed_destinations` loads it. The 25 seed places are 10 warm, 9 cold, 6 mild.
+  - The other three rows reuse the existing categories, so there was **no backend rewrite**.
+  - OpenTripMap imports default to blank climate. They still appear in the category rows once an admin publishes them.
+- **Explore page:** keeps search, sort, category chips, HTMX Load more, and `?page=N` pagination. Results render as a
+  **landscape card grid** (`.el-grid`, auto-fill, min 230px) instead of masonry. My Saved uses the same grid.
+  `Destination.aspect_class` and the `el-ratio-*` classes were removed.
+
+**Unchanged:** auth, saving rules (D4, D11), publish rules, ownership, the HTMX patterns (D18), the image partial with its
+`onerror` placeholder (D12), and the cream background.
+
+**Tests (written first; 14 failed before the code, all pass after):**
+- **Collections:** membership, order, unpublished excluded, empty row hidden, two arrows per row with `aria-controls`, cap of 12.
+- **Hero:** slides come only from published destinations; credits are rendered; the first slide is active without JS; the pause
+  control is present, and absent when there are no slides.
+- **Climate:** validation and choices.
+- **Seed:** loads climate, rejects an invalid climate; every real record has one, with ≥5 warm and ≥5 cold.
+- **Explore:** uses the grid, not masonry.
+
+**Known limitations**
+- The hero photos are hot-linked 1280px Wikimedia images. They may look slightly soft on very wide screens, and they need the
+  network; without it the neutral background shows.
+- 6 of the 8 hero photos are still **Pending** the developer's visual review (only Moraine Lake and Plitvice were viewed by
+  Claude).
+- `elsewhere.js` can't be syntax-checked automatically here (no Node.js). It was reviewed by hand and must be confirmed in the
+  browser.

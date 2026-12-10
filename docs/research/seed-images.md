@@ -122,3 +122,10 @@ external_url, Commons file and page, license and URL, artist, credit, image_url,
 - Unverified images stay marked **Pending** (the `visual_check` column); none is claimed as reviewed.
 - **Hero photo:** a local, licensed `static/img/hero.jpg` (D6) couldn't be downloaded because of the 429 block. Until one is
   added, the hero uses the forest-green gradient already defined in `elsewhere.css`. This is pending.
+
+## Hero slideshow photos (D19, 2026-12-10)
+The home hero reuses 8 of the seed photos above, with **the same files, licenses, and credits**. It reads them from the
+destination records, and the hero caption shows each photo's credit: Navagio Beach, Matterhorn, Moraine Lake, Plitvice Lakes,
+Grand Prismatic Spring, Lake Hillier, Skógafoss, Antelope Canyon.
+- Visual check: Moraine Lake and Plitvice were viewed by Claude. The other 6 are **Pending** the developer's review.
+- No new images were fetched, and no further Wikimedia requests were made.

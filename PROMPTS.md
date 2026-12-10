@@ -1019,3 +1019,9 @@ URL is unchanged (the original). Claude didn't change the data; the developer wa
 - **Why the Edge toggle failed:** the DevTools "Disable JavaScript" option only lasts while DevTools stays open. Suggested
   instead blocking JavaScript for the site in `edge://settings`.
 - **PR #2:** open, mergeable, CLEAN, both CI runs passed, and its head matches the local `de20a97`. Not merged.
+
+### Prompt 50 — G3 pagination, partial
+> G3: I successfully accessed page two directly and navigated back to page one, where the Load more button appeared again. However, I could not reliably disable JavaScript in Edge. Record the successful pagination navigation but leave the full no-JavaScript browser check as partially verified. No code changes needed. Let's proceed with the remaining verification checks.
+
+**Summary (Claude):** 1.6 recorded as **Partial**: direct page-2 access and the Previous link back to page 1 were verified by
+the developer; Load more with JavaScript disabled is not verified. No code changed.

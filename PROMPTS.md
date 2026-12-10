@@ -675,3 +675,25 @@ session. A search of the session transcript found only this clarification. Promp
   `docs/deployment.md` (production settings, hosting gaps, known limitations, cuts).
 - Re-ran checks: **230 OK, 1 skipped**; Ruff clean.
 - The fresh-clone check (4.1–4.2) is left for the developer. No browser checks were marked as passed.
+
+### Prompt 30 — Push authorization for remaining phases; step-by-step verification; final audit
+> Yes, I authorize you to push each remaining phase branch and open its pull request against main after the preceding pull request has been merged.
+>
+> Keep the existing commit history and use the agreed merge-commit workflow. Do not merge pull requests on my behalf.
+>
+> Please guide me through the remaining browser verification one step at a time rather than giving me the entire checklist at once.
+>
+> Prioritize completing the required functionality, live API verification, GitHub merges, fresh-clone verification, and final submission.
+>
+> Also perform a final audit against Dr. Dana's original final project instructions and identify any missing requirements or deliverables. Distinguish completed requirements from those that are implemented but not yet manually verified.
+>
+> Do not fabricate browser results, live API results, or my personal reflection. I will complete the reflection myself.
+>
+> No further aesthetic changes or unnecessary features are needed.
+
+**Summary (Claude):**
+- PR #1 was still OPEN, so nothing was pushed.
+- The original instructions document isn't in the repo, so the audit (`docs/submission-audit.md`) checks the requirements
+  the developer quoted in this log and says so plainly.
+- Repo visibility checked: PUBLIC. CI on PR #1: passed.
+- No reflection was written. Browser verification continues one step at a time.

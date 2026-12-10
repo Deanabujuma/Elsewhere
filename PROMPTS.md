@@ -855,3 +855,17 @@ now on.
   **107 stops** (8 before `<main>`), because each collection card is 2 stops and most cards are off-screen in horizontal rows.
   This is a plausible cause but not confirmed.
 - **No code change yet:** asked the developer what exactly happened, so the fix targets the real problem.
+
+### Prompt 38 — B3 keyboard retest passed
+> I completed the B3 keyboard accessibility retest on the homepage.
+>
+> - Skip to main content appears when pressing Tab.
+> - Pressing Enter activates the skip link.
+> - Keyboard focus bypasses the navigation bar.
+> - Focused buttons and links have visible outlines.
+> - I can operate the search without using my mouse.
+>
+> All five checks passed during the retest. Please update 0.6 to Pass (User retest), preserve the previous failure in the verification history, and proceed without unnecessary code changes.
+
+**Summary (Claude):** 0.6 recorded as **Pass (User retest)**. The earlier partial Fail is kept in the row's history. No code
+changed between the attempts. The 107-tab-stop observation is recorded as a known minor limitation, not fixed.

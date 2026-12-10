@@ -38,5 +38,7 @@ When `DEBUG` is off, `config/settings.py` enables secure cookies, HSTS, SSL redi
   - focus restore after a reorder (an `aria-live` status announces moves instead)
   - the import management command
   - per-stop notes in the UI (admin only)
+- **Keyboard:** the home page has about 107 Tab stops (each collection card is a link plus a Save button), which is tedious
+  but works (browser check 0.6 passed on retest).
 - **The JavaScript** (`static/js/elsewhere.js`: hero slideshow and collection arrows) isn't covered by automated tests. It is
   verified in the browser.

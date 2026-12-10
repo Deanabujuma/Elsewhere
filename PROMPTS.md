@@ -869,3 +869,26 @@ now on.
 
 **Summary (Claude):** 0.6 recorded as **Pass (User retest)**. The earlier partial Fail is kept in the row's history. No code
 changed between the attempts. The 107-tab-stop observation is recorded as a known minor limitation, not fixed.
+
+### Prompt 39 — Group C browser results
+> Group C browser verification:
+>
+> C1 — PASS. Accessing /import/ as demo returns 403 Forbidden. After logging out, accessing the same URL redirects to the login page. The 403 page is generic rather than the customized page described.
+>
+> C2 — Mobile preview looks great, and the hamburger menu is visible. Exact 375px width, menu operation, and absence of page-wide horizontal scrolling still need confirmation.
+>
+> C3 — Network panel confirms bootstrap.min.css, bootstrap.bundle.min.js, and htmx.min.js all return HTTP 200. The Elements panel shows local vendor paths for both scripts. Full request URLs and absence of external CDN requests still need confirmation.
+>
+> C4 — Microsoft Edge 158.0.4370.61 (Official build, 64-bit).
+>
+> All testing was performed on port 8000. Please record the confirmed observations.
+
+**Summary (Claude):**
+- **Recorded:** 3.2 Pass (User retest; the earlier Fail is kept in history). 0.7 and 0.8 **Partial** with only the observed
+  parts. Browser: Edge 158.0.4370.61.
+- **Generic 403 investigated:** port 8000 served Django's default 403 in 4 of 4 requests. A fresh `runserver` on port 8003
+  with the same code served the custom `403.html`.
+  - **Cause:** the developer's two long-running dev servers started before the template existed. Django's cached loader
+    remembers the missing template, and the StatReloader ignores newly created files.
+  - **Fix:** restart the server. No code change needed. Claude stopped its temporary 8003 server and did **not** stop the
+    developer's processes.

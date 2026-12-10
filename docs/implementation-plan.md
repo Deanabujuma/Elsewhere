@@ -119,6 +119,20 @@ D11 #1, #3, #4, #7, #9; D6 #3 (heart partial).
 
 ---
 
+## Phase 5 — Enhancements: flexible itineraries and Traveler Reviews (D21, D22)
+Added after PR #5 at the developer's request (approved 2026-12-10, about 90 minutes). Branch `phase-5-enhancements`, PR #6.
+
+**Must**
+1. Flexible itineraries (D21): every day of a dated trip shown with its date, including empty days; `planned_days` with
+   **Add day / Remove last day** for undated trips (a day with stops can't be removed); 60-day limit in the model and form;
+   removing dates keeps the day count; existing date-change and Unscheduled rules unchanged.
+2. Traveler Reviews (D22): `Review` (rating 1–5 `CheckConstraint`, one per user per destination `UniqueConstraint`, text ≤
+   2000); public reading with average and count; create/edit/delete own via HTMX with no-JS fallback; published destinations
+   only; empty state; admin moderation.
+3. Tests first for validation, ownership (404), permissions (login, 405), and the rules above; full checks; docs; PR.
+
+**Cut (not built):** photo uploads, likes, comments/replies, review sorting and pagination, dates on undated days.
+
 ## Definition of done (per phase)
 - [ ] Must items implemented; any Cut items dropped are recorded
 - [ ] `uv run ruff check .` and `uv run ruff format --check .` are clean

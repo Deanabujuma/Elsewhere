@@ -129,9 +129,15 @@ workspace edit, PROMPTS.md status, manual-only browser verification, and seed im
 | **Cut:** "add from saved" shortcut on the trip page, dates on day headings, focus restore after reorder (an `aria-live` status is kept), per-stop notes in the UI (admin only) | Phase 2 | The deadline; these were marked Cut in the plan | D-impl-3 |
 | **Cut:** import management command | Phase 3 | Optional in D2; the deadline | D-impl-4 |
 | OpenTripMap built and tested against the **official spec**, not live traffic | Phase 3 | No API key was available during development | D-impl-4; `docs/research/opentripmap.md` |
+| Live OpenTripMap verified with the developer's key (smoke test and a staff import) | End of Phase 3 | A key became available on 2026-12-10 | PROMPTS 55–58 |
+| **Added (Phase 5): flexible itineraries.** Dated trips show every day, including empty ones, with dates; undated trips get **Add day / Remove last day**; trips are capped at **60 days** | After PR #5, at the developer's request | Empty days were hidden and undated trips had no day count; the cap stops a typo from rendering thousands of days | D21; PROMPTS 61–62 |
+| **Added (Phase 5): Traveler Reviews.** 1–5 stars and text, one review per user per destination, public reading, edit/delete own | After PR #5, at the developer's request | The developer wanted travelers to share experiences and tips | D22; PROMPTS 61–62 |
 
 ## 11. Future enhancements (not in v1 scope)
-- **Travel Journals / Traveler Stories:** the developer's idea, recorded 2026-12-10.
+- **Review extras:** photos on reviews, likes/helpful votes, replies, sorting and pagination of reviews. Deliberately left
+  out of Phase 5 (D22).
+- **Travel Journals / Traveler Stories:** the developer's idea, recorded 2026-12-10. Phase 5's Traveler Reviews are a
+  smaller, text-only feature and don't replace this idea.
   - Users share personal experiences, photographs, recommendations, and travel tips tied to destinations, and other users can
     interact with these stories.
   - **Not implemented and not in current scope.** It would need file uploads (media storage), moderation, and new

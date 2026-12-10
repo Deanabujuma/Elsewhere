@@ -15,8 +15,12 @@ CIDM 3312.
   **Load more**, with normal `?page=N` links when JavaScript is off.
 - **Destination pages:** a large photo with its credit, description, location, and links. Logged-in users can **Save** a place
   (an HTMX toggle) and **Add to trip**.
+- **Traveler Reviews (Phase 5):** every destination page shows its average star rating, the number of reviews, and each
+  review (username, date, rating, text). Anyone can read reviews; logged-in travelers rate 1–5 stars and write one review per
+  place, which they can edit or delete (HTMX, and works without JavaScript).
 - **My Saved** and **My Trips:**
-  - Trips have optional dates and stops grouped by day, with Unscheduled last.
+  - Trips have optional dates. Dated trips list **every day** (with its date), including empty days, up to 60 days; stops can
+    also be Unscheduled. Undated trips use **+ Add day** / **Remove last day** (a day with stops can't be removed).
   - ↑/↓ reorders stops within a day (HTMX), and stops can change day or be removed.
   - Shortening a trip moves stops that no longer fit to Unscheduled and says which ones; nothing is deleted.
 - **Staff import:** search OpenTripMap by location, category, and radius, then import places as **unpublished drafts** to review
@@ -29,7 +33,8 @@ CIDM 3312.
 1. Log in as `demo` (or sign up), open **Explore**, and **Save** a few places; check **My Saved**.
 2. Under **My Trips → New trip**, create "Iceland" for Jun 1–5. On a destination page, use **Add to trip** with a day.
 3. On the trip page, use ↑/↓, change a stop's day, then edit the trip to fewer days and read the message.
-4. As `demo-staff` (or the superuser), open **Import** (this needs `OPENTRIPMAP_API_KEY`), search "Reykjavik", and import a place. In
+4. On any destination page, scroll to **Traveler Reviews**, pick a star rating, write a tip, and post it; then edit or delete it.
+5. As `demo-staff` (or the superuser), open **Import** (this needs `OPENTRIPMAP_API_KEY`), search "Reykjavik", and import a place. In
    `/admin/`, add a description, region, and verified image credit, then tick **Is published**.
 
 ## Setup (fresh clone)

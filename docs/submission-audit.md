@@ -95,3 +95,10 @@ default), Ruff clean, `makemigrations --check` clean, coverage 97%.
 - `manage.py test`: **243 OK, 1 skipped** (live test; it **passed** separately with `OPENTRIPMAP_LIVE_TESTS=1`).
 - Coverage **97%**; Ruff check and format clean; `makemigrations --check` and `manage.py check` clean.
 - Fresh-clone setup following the README: automated run by Claude passed (see browser-verification row 4.1). The developer's own fresh-clone run is still pending.
+
+## Phase 5 additions (2026-12-10, `phase-5-enhancements`, PR #6)
+- **Flexible itineraries (D21)** and **Traveler Reviews (D22)**: an extra one-to-many relationship (Destination → Review),
+  another user-owned resource with full CRUD, ownership 404s, and DB constraints (`one_review_per_user_destination`,
+  `review_rating_1_to_5`, `itinerary_planned_days_max`).
+- Tests: `trips/tests/test_flexible_days.py`, `destinations/tests/test_reviews.py`. Browser rows 5.1–5.8 are pending the
+  developer.

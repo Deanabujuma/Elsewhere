@@ -1048,3 +1048,10 @@ recorded as known limitations. No Phase 1 changes. PR #2 checked for readiness; 
   PR #1 merge). So `phase-2-trips` was **not pushed** and no PR was opened, per the agreed order.
 - **Phase 2 checked on its own branch** (temporary worktree): **186 tests OK**, Ruff clean, no missing migrations, no secret
   files in the diff. Ready to push once PR #2 is actually merged.
+
+### Prompt 53 — PR #2 merged; push Phase 2 and open PR #3
+> PR #2 is merged. Verify the merge, push phase-2-trips, and open PR #3. Give me one concise manual verification checklist covering the essential Phase 2 grading requirements. Avoid unnecessary edge-case testing or design changes.
+
+**Summary (Claude):** merge verified (`7f053c0`, parents `4283af4` + `de20a97`; `phase-1-explore` is in `main`). Pushed
+`phase-2-trips` and opened **PR #3** against `main` (186 tests OK on that branch; not merged). Gave one short checklist covering
+the graded Phase 2 items: trip CRUD with validation, one-to-many stops, ownership 404, HTMX reorder, and the D10 date rule.

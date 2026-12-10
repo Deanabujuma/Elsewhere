@@ -669,3 +669,9 @@ session. A search of the session transcript found only this clarification. Promp
     AST-based).
   - Final: **230 OK, 1 skipped (live)**; Ruff clean; coverage 97%.
 - **Cut:** the import management command. The live checklist is pending a key.
+
+**Phase 4 summary (Claude), for Prompt 29:**
+- Branch `phase-4-submission`, docs only: completed the README (features, demo walkthrough, attribution) and added
+  `docs/deployment.md` (production settings, hosting gaps, known limitations, cuts).
+- Re-ran checks: **230 OK, 1 skipped**; Ruff clean.
+- The fresh-clone check (4.1–4.2) is left for the developer. No browser checks were marked as passed.

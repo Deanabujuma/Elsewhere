@@ -1368,3 +1368,8 @@ navigation bar**. That earlier message never reached Claude's session; the clari
     positive.
   - Final: **230 tests OK, 1 skipped (live)**. Ruff clean, migrations check clean, `check` clean, coverage **97%**.
 - **Browser checks:** rows 3.1–3.12 are **Not run**. 3.3–3.7 and 3.11 need a real API key.
+
+### D-impl-5 — Phase 4 submission docs (2026-12-10)
+- README updated: features, demo walkthrough, document links (D1–D19), and image attribution. `docs/deployment.md` added
+  (production settings, what real hosting would need, known limitations, and cuts).
+- No code changes in Phase 4. The fresh-clone run-through (browser rows 4.1–4.2) is for the developer to perform.

@@ -7,7 +7,30 @@ Save favorites and plan simple day-by-day trips. Staff can import new places fro
 [OpenTripMap](https://dev.opentripmap.org) API. Built with Django 6.1, HTMX, and Bootstrap 5 for
 CIDM 3312.
 
-> Status: under active development. See `docs/implementation-plan.md`.
+## Features
+
+- **Home:** a cinematic hero with rotating, credited destination photos (pause/play, respects reduced motion) and five
+  horizontal collections: Somewhere Warm, Somewhere Cold, By the Water, Views Worth the Trip, and Somewhere Extraordinary.
+- **Explore:** search (name, region, country, description), category chips, sorting (newest, A–Z, Z–A), and HTMX
+  **Load more**, with normal `?page=N` links when JavaScript is off.
+- **Destination pages:** a large photo with its credit, description, location, and links. Logged-in users can **Save** a place
+  (an HTMX toggle) and **Add to trip**.
+- **My Saved** and **My Trips:**
+  - Trips have optional dates and stops grouped by day, with Unscheduled last.
+  - ↑/↓ reorders stops within a day (HTMX), and stops can change day or be removed.
+  - Shortening a trip moves stops that no longer fit to Unscheduled and says which ones; nothing is deleted.
+- **Staff import:** search OpenTripMap by location, category, and radius, then import places as **unpublished drafts** to review
+  and publish in the Django admin. Duplicates are blocked, and API failures show friendly messages.
+- **Rules enforced in the database and in forms:** a published place needs a description, a trip's end date can't be before its
+  start, a place can be in a trip only once, and day numbers must fit the trip. Other users' trips return 404.
+
+## Try it (demo walkthrough)
+
+1. Sign up (e.g. `alice`), open **Explore**, and **Save** a few places; check **My Saved**.
+2. Under **My Trips → New trip**, create "Iceland" for Jun 1–5. On a destination page, use **Add to trip** with a day.
+3. On the trip page, use ↑/↓, change a stop's day, then edit the trip to fewer days and read the message.
+4. As the superuser, open **Import** (this needs `OPENTRIPMAP_API_KEY`), search "Reykjavik", and import a place. In
+   `/admin/`, add a description, region, and verified image credit, then tick **Is published**.
 
 ## Setup (fresh clone)
 
@@ -62,12 +85,16 @@ Tests run offline and need no API key.
 ## Project documents
 
 - `docs/PRD.md`: product requirements
-- `docs/decisions.md`: design decisions D1–D17
+- `docs/decisions.md`: design decisions D1–D19, plus implementation notes and cuts
 - `docs/implementation-plan.md`: phases
-- `docs/browser-verification.md`: browser test log
+- `docs/browser-verification.md`: browser test log (only checks the developer performed are marked)
+- `docs/deployment.md`: production settings and known limitations
+- `docs/research/`: OpenTripMap research and seed image sources and licenses
 - `PROMPTS.md`: AI-assisted development log
 
 ## Attribution
 
-Place data © OpenStreetMap contributors (ODbL), via OpenTripMap. Vendored Bootstrap (MIT) and htmx (0BSD);
+Place data © OpenStreetMap contributors (ODbL), via OpenTripMap. Seed destination photos come from Wikimedia
+Commons under their individual licenses. Each photo is credited on its page, and sources are listed in
+`docs/research/seed-images.md`. Vendored Bootstrap (MIT) and htmx (0BSD);
 see `static/vendor/VERSIONS.md`.

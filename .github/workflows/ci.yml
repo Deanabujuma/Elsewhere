@@ -1,0 +1,50 @@
+# Lint and test Elsewhere on every push and pull request (D8).
+# Uses no repository secrets: all OpenTripMap tests are mocked and run offline.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      # Obviously fake, CI-only values. Never put real keys here (public repo).
+      DJANGO_SECRET_KEY: ci-only-not-a-real-secret-key
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      OPENTRIPMAP_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install Python (from .python-version)
+        run: uv python install
+
+      - name: Install dependencies from uv.lock
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Django system check
+        run: uv run manage.py check
+
+      - name: Missing migrations check
+        run: uv run manage.py makemigrations --check --dry-run
+
+      - name: Tests with coverage
+        run: uv run coverage run manage.py test
+
+      - name: Coverage report (informational, not a gate)
+        run: uv run coverage report

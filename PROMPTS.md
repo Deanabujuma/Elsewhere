@@ -982,3 +982,10 @@ from Partial to **Pass**, with their Group D notes kept. Remaining Phase 1 check
 
 **Summary (Claude):** recorded 1.15 and 1.16 as Pass (User), performed as `demo`. The local database shows that `demo` no longer
 saves Antelope Canyon, which matches the unsave step. Remaining Phase 1 checks: 1.6, 1.12, 1.13, 1.17, and 1.21 (Group G).
+
+### Prompt 48 — G1 unpublished destination check
+> G1 (1.17) — PASS. While Antelope Canyon was unpublished, accessing its destination page as demo returned 404 Not Found. As dabujuma, I could view the destination with the yellow draft warning stating that it was not visible to the public. Authorization is working as intended. Please verify that Antelope Canyon is republished before proceeding.
+
+**Summary (Claude):** recorded 1.17 as Pass (User). **Republish check failed:** the local database still has Antelope Canyon
+unpublished (`is_published=0`), a logged-out request to its page returns 404, and it is missing from Explore search. Its image
+URL is unchanged (the original). Claude didn't change the data; the developer was asked to re-tick "Is published" in admin.

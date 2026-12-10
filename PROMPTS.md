@@ -962,3 +962,13 @@ are now Pass (User). Checked PR #1 for merge readiness; the developer merges it.
   - 1.3: Explore grid reflow and the 375px card count.
 - 1.22 notes that keyboard operation of the arrows wasn't reported.
 - Nothing was marked beyond what was reported.
+
+### Prompt 46 — Group E (Explore) browser results
+> Group E — Browser verification, Microsoft Edge 158.0.4370.61, port 8000.
+> E0a hero photo credits: PASS · E0b keyboard collection arrows: PASS · E0c mobile collections (375px, about one card and part of the next): PASS · E1 Explore layout: PASS · E2 Load more: PASS · E3 category filtering: PASS · E4 search and sorting: PASS · E5 browser history: PASS · E6 empty search results: PASS · E7 destination details: PASS · E8 login redirect when saving: PASS
+
+*(Condensed: the developer's message listed several "Confirmed:" lines under each check; each line's content is recorded
+in the matching row of `docs/browser-verification.md`.)*
+
+**Summary (Claude):** recorded Pass (User) for 1.2, 1.4, 1.5, 1.7, 1.8, 1.9, 1.10, 1.11, and 1.14. 1.3, 1.18, and 1.22 changed
+from Partial to **Pass**, with their Group D notes kept. Remaining Phase 1 checks: 1.6, 1.12, 1.13, 1.15, 1.16, 1.17, and 1.21.

@@ -530,3 +530,16 @@ It asked for approvals.
 - **Server correction:** switching branches in the project folder changed what the developer's own `runserver` on port 8000
   serves. Claude didn't stop the developer's server. It moved the Phase 0 verification server to a separate worktree on **port 8002**.
 - Browser verification for Phase 1: **not yet performed**.
+
+### Prompt 25 — Commit Phase 1 locally
+> Yes, make small, logical local commits for Phase 1. Do not push or open its pull request until PR #1 has been merged.
+>
+> Preserve the test results, implementation decisions, corrections, and known limitations in the documentation.
+>
+> I will personally verify the browser functionality and visual design. Do not mark any browser checks as passed until I confirm them.
+
+**Summary (Claude):**
+- Recorded the test results and known limitations in D-impl-2.
+- Made 5 local commits on `phase-1-explore`: image research, models, Explore/detail/saving, seed command, and docs.
+- Nothing was pushed, and no PR was opened.
+- Browser rows 1.1–1.17 stay **Not run**.

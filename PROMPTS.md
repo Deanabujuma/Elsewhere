@@ -615,3 +615,27 @@ session. A search of the session transcript found only this clarification. Promp
 - **Tests first:** 14 new or changed tests failed, then all **124 pass**. Ruff clean, migrations check clean, coverage 97%.
 - **History:** the six earlier commits were kept; the redesign was added as new commits.
 - Phase 2 was **not** started. Browser rows 1.1–1.23 remain **Not run** until the developer reports.
+
+### Prompt 28 — D19 design approved; proceed to Phase 2
+> I have personally reviewed the updated D19 homepage design, and I am very satisfied with it. The overall aesthetic is exactly what I wanted. I approve the visual direction and do not want any further major design changes.
+>
+> Record my design approval in decisions.md and PROMPTS.md. Do not automatically mark individual functional browser tests as passed unless I have explicitly verified them.
+>
+> Guide me through any remaining essential Phase 0 and Phase 1 verification and pull request merges so we can proceed efficiently.
+>
+> I approve proceeding with Phase 2 — Trip Planning, following our existing phased implementation plan and branch workflow.
+>
+> Implement the previously agreed itinerary models, trip creation, editing and deletion, destination additions and removals, optional travel dates, day-by-day organization, itinerary reordering, ownership permissions, and validation rules.
+>
+> Maintain the existing Elsewhere aesthetic and preserve all Phase 1 functionality.
+>
+> Write the business-rule tests before implementation, run all automated checks afterward, document the results, and provide the local website for my manual verification.
+>
+> Given today's submission deadline, prioritize the required functionality and avoid unnecessary additional features.
+
+**Summary (Claude):**
+- **Before this prompt:** the developer saw the Phase 0 page. Claude checked branch, processes, migrations, and static files.
+  Port 8000 was serving D19 correctly; the old page came from the Phase 0 verification server on 8002.
+- **Design:** D19 marked visually approved in `decisions.md`. Browser rows 1.1–1.23 stay Not run.
+- **Phase 2:** started on `phase-2-trips`, branched from `phase-1-explore`. PRs for Phases 1 and 2 are opened only after the
+  previous PR is merged.

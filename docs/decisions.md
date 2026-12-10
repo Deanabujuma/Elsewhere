@@ -1244,7 +1244,10 @@ Appending blocks avoids layout jumps, and deterministic heights avoid layout shi
 
 ## D19 — Home redesign: cinematic hero and horizontal collections (developer's Phase 1 visual review)
 
-**Status: DIRECTED by the developer (2026-12-10)** after personally reviewing the Phase 1 interface. This is a meaningful
+**Status: DIRECTED by the developer (2026-12-10)** after personally reviewing the Phase 1 interface.
+**Visual direction APPROVED by the developer (2026-12-10)** after personally reviewing the implemented homepage: "very
+satisfied … exactly what I wanted"; no further major design changes. This approves the **aesthetic only**. The individual
+functional browser checks (rows 1.1–1.23) stay Not run until the developer reports each one. This is a meaningful
 design redirection. It **supersedes D18's masonry layout**. D18's newest-first order, chips, collapsible Search & sort,
 HTMX Load more, and non-JS pagination all stay. It also **supersedes the developer's earlier suggestion of a transparent
 navigation bar**. That earlier message never reached Claude's session; the clarification that superseded it did.

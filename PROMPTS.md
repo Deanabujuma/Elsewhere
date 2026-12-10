@@ -972,3 +972,13 @@ in the matching row of `docs/browser-verification.md`.)*
 
 **Summary (Claude):** recorded Pass (User) for 1.2, 1.4, 1.5, 1.7, 1.8, 1.9, 1.10, 1.11, and 1.14. 1.3, 1.18, and 1.22 changed
 from Partial to **Pass**, with their Group D notes kept. Remaining Phase 1 checks: 1.6, 1.12, 1.13, 1.15, 1.16, 1.17, and 1.21.
+
+### Prompt 47 — Group F (saving, keyboard) browser results
+> Group F — Browser verification
+> F1 — Saving destinations (1.15): PASS (Save on Antelope Canyon fills the heart without reloading or changing the URL; it appears in My Saved; clicking Save again removes it)
+> F2 — Keyboard controls (1.16): PASS (Tab moves between destination links and Save buttons; Enter opens a destination; Space or Enter toggles Save; Tab and Enter activate Load more)
+
+*(Condensed from the developer's "Confirmed:" lines; wording kept.)*
+
+**Summary (Claude):** recorded 1.15 and 1.16 as Pass (User), performed as `demo`. The local database shows that `demo` no longer
+saves Antelope Canyon, which matches the unsave step. Remaining Phase 1 checks: 1.6, 1.12, 1.13, 1.17, and 1.21 (Group G).

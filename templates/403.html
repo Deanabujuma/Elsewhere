@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="container py-5 el-narrow">
+  <div class="el-panel">
+    <h1 class="h2">Access denied (403)</h1>
+    {% if user.is_authenticated %}
+      <p>You're signed in as <strong>{{ user.username }}</strong>, and this page is for staff accounts only.</p>
+      <p class="mb-3">To use it, log out and log in with a staff account.</p>
+      <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Log out</button>
+      </form>
+    {% else %}
+      <p>You don't have permission to view this page.</p>
+    {% endif %}
+    <a class="btn btn-link" href="{% url 'home' %}">Back to Elsewhere</a>
+  </div>
+</div>
+{% endblock %}

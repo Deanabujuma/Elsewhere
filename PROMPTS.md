@@ -812,3 +812,27 @@ copy of this prompt arrived without the instructions attached, and Claude asked 
 - **Discrepancy noted, not changed:** an anonymous GET to `/import/` on port 8000 returned **302 → login** in 4 of 4 HTTP
   requests. A logged-out 403 happens only for a POST without a CSRF token. The earlier 403 therefore most likely came while the
   browser's shared `127.0.0.1` session belonged to `demo`. This is inferred; the developer's server log wasn't available.
+
+### Prompt 36 — Browser verification failure: logged-out /import/ showed 403
+> B1 (0.5c): PASS. While logged in as demo, directly accessing /import/ returns 403 Forbidden.
+>
+> B2 (3.2): FAIL. After logging out, directly accessing /import/ also returns 403 Forbidden instead of redirecting to the login page with ?next=/import/.
+>
+> Please investigate and correct the anonymous-user redirect while preserving the 403 response for authenticated non-staff users. Run the relevant tests and document the browser verification failure and correction in PROMPTS.md.
+
+**Summary (Claude). A browser verification failure and its correction:**
+- **Reproduction attempt:** an HTTP replay against port 8000 (log in as `demo` → `/import/` 403 → **navbar Log out** POST → `/import/`)
+  gave **302 → `/accounts/login/?next=/import/`** in 3 of 3 rounds. `staff_required` and the redirect were correct in code and tests.
+- **Root cause found in the UI, not the rules:**
+  - The project had **no `templates/403.html`**, so the 403 page was Django's bare default with no navbar, no username, and no
+    Log out button.
+  - From that page, the natural way to log out is typing `/accounts/logout/`. That is a GET, which Django's `LogoutView`
+    rejects with **405**, so the browser **stays signed in as `demo`** and `/import/` keeps returning 403.
+  - This is consistent with the developer's report, but **inferred**: the browser session itself couldn't be inspected.
+- **Correction:** added `templates/403.html`. It extends the site layout, says "You're signed in as <username> … staff accounts
+  only", and has a Log out button (POST with CSRF).
+  - Test-first: `accounts/tests/test_forbidden_page.py`. The layout test failed before the template; the anonymous-redirect and
+    staff-allowed tests passed before and after.
+  - **No authorization rule changed:** non-staff → 403, anonymous → login redirect, staff → 200.
+- **Results:** full suite **243 OK, 1 skipped**; Ruff and migration checks clean.
+- **Browser log:** 0.5c and 3.1 Pass (User); **3.2 recorded as Fail → corrected, re-test pending.**

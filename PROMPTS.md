@@ -1116,3 +1116,16 @@ readiness.
   - Also noted: the imported `external_url` points to the German Wikipedia article "Tungufoss (Kaldakvísl)", which may be a
     different waterfall of the same name. This is OpenTripMap data and was flagged for the developer to check.
 - **PR #4:** open, mergeable, CLEAN, both CI runs passed, head `eec8408` matches the local branch.
+
+### Prompt 59 — Credit fixed, PR #4 reported merged; push Phase 4
+> Tungufoss has been updated and saved. PR #4 is merged. Please verify the image credit, confirm the merge, push Phase 4, and open PR #5. Let's finish the final submission requirements.
+
+**Summary (Claude):**
+- **Image credit verified:** the Tungufoss detail page shows "Photo: Bromr, CC BY-SA 4.0, via Wikimedia Commons" with the
+  license link. 3.7 is now **Pass**. The external URL still points to "Tungufoss (Kaldakvísl)"; left as the developer's decision.
+- **PR #4 not merged on GitHub:** `gh` reports OPEN with no merge commit, and `main` is still `e396535`. Phase 4 was **not
+  pushed**.
+- **Final checks on `phase-4-submission`:** 243 OK, 1 skipped; coverage 97%; Ruff, migrations, and `check` clean.
+- **Automated fresh-clone run** (temp folder, following the README): setup, seed (25), demo accounts, 243 tests OK; the
+  server served Home, Explore, login, and vendored htmx; `demo` saw its trip. Recorded in row 4.1 as Claude's evidence. The
+  developer's own run is still pending.

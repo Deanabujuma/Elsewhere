@@ -89,3 +89,9 @@ default), Ruff clean, `makemigrations --check` clean, coverage 97%.
 3. **Merge PRs** in order with merge commits (PR #1, then each phase PR that Claude opens).
 4. **Fresh-clone run** (row 4.1).
 5. **Write REFLECTION.md**, then push it and submit the repo URL in Canvas before 11:59 PM.
+
+
+## Final checks (2026-12-10, `phase-4-submission`)
+- `manage.py test`: **243 OK, 1 skipped** (live test; it **passed** separately with `OPENTRIPMAP_LIVE_TESTS=1`).
+- Coverage **97%**; Ruff check and format clean; `makemigrations --check` and `manage.py check` clean.
+- Fresh-clone setup following the README: automated run by Claude passed (see browser-verification row 4.1). The developer's own fresh-clone run is still pending.

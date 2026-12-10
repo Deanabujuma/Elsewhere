@@ -669,3 +669,469 @@ session. A search of the session transcript found only this clarification. Promp
     AST-based).
   - Final: **230 OK, 1 skipped (live)**; Ruff clean; coverage 97%.
 - **Cut:** the import management command. The live checklist is pending a key.
+
+**Phase 4 summary (Claude), for Prompt 29:**
+- Branch `phase-4-submission`, docs only: completed the README (features, demo walkthrough, attribution) and added
+  `docs/deployment.md` (production settings, hosting gaps, known limitations, cuts).
+- Re-ran checks: **230 OK, 1 skipped**; Ruff clean.
+- The fresh-clone check (4.1–4.2) is left for the developer. No browser checks were marked as passed.
+
+### Prompt 30 — Push authorization for remaining phases; step-by-step verification; final audit
+> Yes, I authorize you to push each remaining phase branch and open its pull request against main after the preceding pull request has been merged.
+>
+> Keep the existing commit history and use the agreed merge-commit workflow. Do not merge pull requests on my behalf.
+>
+> Please guide me through the remaining browser verification one step at a time rather than giving me the entire checklist at once.
+>
+> Prioritize completing the required functionality, live API verification, GitHub merges, fresh-clone verification, and final submission.
+>
+> Also perform a final audit against Dr. Dana's original final project instructions and identify any missing requirements or deliverables. Distinguish completed requirements from those that are implemented but not yet manually verified.
+>
+> Do not fabricate browser results, live API results, or my personal reflection. I will complete the reflection myself.
+>
+> No further aesthetic changes or unnecessary features are needed.
+
+**Summary (Claude):**
+- PR #1 was still OPEN, so nothing was pushed.
+- The original instructions document isn't in the repo, so the audit (`docs/submission-audit.md`) checks the requirements
+  the developer quoted in this log and says so plainly.
+- Repo visibility checked: PUBLIC. CI on PR #1: passed.
+- No reflection was written. Browser verification continues one step at a time.
+
+### Prompt 31 — Official instructions; requirement-by-requirement audit
+> These are Dr. Dana's official final project instructions. Compare every requirement against our current implementation and documentation.
+>
+> Create a requirement-by-requirement audit identifying what is complete, what still requires verification, and what is missing.
+>
+> Prioritize mandatory grading requirements over optional improvements. Identify the exact files and evidence supporting each completed requirement.
+>
+> Do not claim that unverified functionality has been verified.
+
+*(The developer pasted the full official instructions with this prompt; the course text isn't reproduced here. An earlier
+copy of this prompt arrived without the instructions attached, and Claude asked for them.)*
+
+**Summary (Claude):**
+- Replaced `docs/submission-audit.md` with a requirement-by-requirement audit against the official instructions: status, files,
+  and tests for each.
+- **Missing:** demonstration account access in the README, REFLECTION.md (the developer writes it), pushes for Phases 1–4, and
+  most browser verification. Live OpenTripMap verification has never been done.
+- **Partly met:** the many-to-many requirement uses junction models with no declared `ManyToManyField`. Browser verification
+  wasn't completed before later phases started (recorded honestly).
+- **Done now (docs only):** research questions and the prototype's "decision informed" note, the PRD scope-changes section,
+  and the README map of deliverables.
+- **Code fixes F1 (declare M2M) and F2 (demo accounts; changes D14)** wait for the developer's approval.
+
+### Prompt 32 — Approve F1, F2, F6; then stop adding features
+> I approve F1, F2, and F6 on the phase-4-submission branch.
+>
+> F1 — Declare both many-to-many relationships using ManyToManyField through the existing junction models. Preserve all existing data, constraints, ownership rules, and functionality. Add appropriate tests and verify the migration.
+>
+> F2 — Create the separate create_demo_accounts management command. I approve the change to D14. Keep seed_destinations independent of account creation.
+>
+> Provide a regular demonstration account with saved destinations and a sample itinerary, as well as a staff demonstration account for evaluating the importer. Ensure the command is idempotent and restricted to local development. Do not create publicly documented credentials in production or overwrite existing user accounts.
+>
+> Document the demo credentials and setup instructions in README.md.
+>
+> F6 — Create REFLECTION.md with the four exact question headings and instructions from Dr. Dana's assignment. Leave the answers blank because I will write them myself.
+>
+> Record these decisions in decisions.md, PROMPTS.md, and the submission audit. Run the full test suite, formatting checks, lint checks, and migration checks after implementation.
+>
+> Commit the changes locally and preserve the agreed GitHub workflow.
+>
+> Once these three changes are complete, stop adding features. Guide me through browser verification, API configuration, GitHub merges, and final submission.
+
+**Summary (Claude):**
+- **Tests first:** 10 new tests; 7 failed before the code. Of the 3 that passed early, 2 were existing rules (junction
+  constraints, seed creating no users) and 1 only because the command didn't exist yet. All pass after the code.
+- **F1:** declared both M2M fields. The generated SQLite migration would have **rebuilt** both tables, so Claude changed it to
+  **state-only**. `sqlmigrate` now shows no SQL, and the local DB row counts and constraints were identical before and after
+  `migrate`.
+- **F2:** `create_demo_accounts` refuses unless DEBUG is on, never touches existing usernames, and is idempotent. Recorded as
+  **D20** (amends D14).
+- **F6:** REFLECTION.md has Dr. Dana's headings and instructions; the answers are blank.
+- **No further features** after this, per the developer.
+
+### Prompt 33 — Future idea recorded; grouped browser verification
+> I have an idea for a future optional feature called Travel Journals or Traveler Stories, where users can share personal experiences, photographs, recommendations, and travel tips associated with destinations. Other users could interact with these stories.
+>
+> Record this as a future enhancement only. Do not implement it yet or expand the current project scope.
+>
+> Our immediate priority is completing all mandatory grading requirements, browser verification, live API testing, GitHub merges, reflection, and fresh-clone verification.
+>
+> Please guide me efficiently through the remaining browser checks, explaining exactly where to click and what behavior I should observe. Group related checks together when practical.
+>
+> Do not mark anything as passed unless I have actually verified it.
+
+**Summary (Claude):**
+- Recorded Travel Journals in PRD section 11 as **future only**; nothing was implemented.
+- **Browser results the developer has reported so far** (recorded in `docs/browser-verification.md` with their wording):
+  - 0.1b footer: Pass on 8002.
+  - 0.2c registration: Pass.
+  - 4.3 demo logins: Pass, authentication only.
+  - 0.5b staff Import page: Pass on 8000 as superuser, page load only.
+- **Correction found while recording:** on the 8002 (Phase 0 copy) database, `demo` and `demo-staff` were created through
+  sign-up as regular users. The developer's `alice` login failed because that account never existed. From here on,
+  verification uses port 8000 only.
+- Checks are now given in groups.
+
+### Prompt 34 — Investigate a 403 on Import as the superuser
+> I confirmed that the regular demo account does not display the Import link, while my superuser account, dabujuma, does.
+>
+> However, when attempting to use Import as dabujuma on port 8000, I encountered a 403 Forbidden error.
+>
+> Please investigate whether this is a Django authorization issue or an OpenTripMap API authentication issue. Check the server logs, my account's staff and superuser permissions, the importer view, and whether the API key is configured without exposing its value.
+>
+> Do not weaken the existing authorization rules. Regular users must remain blocked from the importer.
+>
+> Identify the root cause before making changes, and run the relevant tests if a fix is necessary.
+
+**Summary (Claude). Investigation only; no code changed:**
+- **Account:** `dabujuma` has is_staff and is_superuser. `staff_required` allows any staff user.
+- **API key:** `OPENTRIPMAP_API_KEY` is **empty** in `.env`. With no key, the importer returns a **200** page saying "not
+  configured" and makes no HTTP call. No OpenTripMap error ever produces a 403 status (`importer/tests/test_views.py`). So
+  **this isn't an API authentication issue**.
+- **Reproduced against port 8000 over HTTP:** `demo-staff` → `/import/` 200 (4 of 4 requests) and search → 200 "not configured";
+  `demo` → 403 (4 of 4). Permission tests: 14 OK. **Django authorization works as designed.**
+- **Likely cause** (to be confirmed by the developer from the navbar's "Log out (username)"): browsers share one session
+  cookie for `127.0.0.1` across **all ports and tabs**. Logging in as `demo` for checks A1/A2 replaced the superuser's session,
+  so a page still showing the earlier navbar sent the Import request as `demo` → a correct 403. The
+  developer's terminal log isn't readable from this session, so this is inferred, not proven.
+- **Also found:** two `runserver` processes (the developer's own, started 11:05 and 11:28) were both listening on port 8000.
+  They serve the same code and database, so they aren't the cause, but one should be stopped. Claude stopped only its own
+  servers on 8001 and 8002 to remove cross-port cookie confusion.
+
+### Prompt 35 — Confirmed results after the 403 investigation
+> I confirmed that the regular demo account does not display Import in the navigation bar. When logged in as dabujuma, the Import link appears and successfully opens the Import from OpenTripMap page, including the Location, Category, and Radius fields.
+>
+> The previous 403 occurred when I accessed the protected URL while logged out. Superuser access is working correctly.
+>
+> Record these confirmed results as Pass. Direct URL access while logged in as demo and live API functionality remain unverified.
+
+**Summary (Claude):**
+- Recorded **0.2d Pass** and **0.5b reconfirmed** (User). **0.5c stays Not run.**
+- **Discrepancy noted, not changed:** an anonymous GET to `/import/` on port 8000 returned **302 → login** in 4 of 4 HTTP
+  requests. A logged-out 403 happens only for a POST without a CSRF token. The earlier 403 therefore most likely came while the
+  browser's shared `127.0.0.1` session belonged to `demo`. This is inferred; the developer's server log wasn't available.
+
+### Prompt 36 — Browser verification failure: logged-out /import/ showed 403
+> B1 (0.5c): PASS. While logged in as demo, directly accessing /import/ returns 403 Forbidden.
+>
+> B2 (3.2): FAIL. After logging out, directly accessing /import/ also returns 403 Forbidden instead of redirecting to the login page with ?next=/import/.
+>
+> Please investigate and correct the anonymous-user redirect while preserving the 403 response for authenticated non-staff users. Run the relevant tests and document the browser verification failure and correction in PROMPTS.md.
+
+**Summary (Claude). A browser verification failure and its correction:**
+- **Reproduction attempt:** an HTTP replay against port 8000 (log in as `demo` → `/import/` 403 → **navbar Log out** POST → `/import/`)
+  gave **302 → `/accounts/login/?next=/import/`** in 3 of 3 rounds. `staff_required` and the redirect were correct in code and tests.
+- **Root cause found in the UI, not the rules:**
+  - The project had **no `templates/403.html`**, so the 403 page was Django's bare default with no navbar, no username, and no
+    Log out button.
+  - From that page, the natural way to log out is typing `/accounts/logout/`. That is a GET, which Django's `LogoutView`
+    rejects with **405**, so the browser **stays signed in as `demo`** and `/import/` keeps returning 403.
+  - This is consistent with the developer's report, but **inferred**: the browser session itself couldn't be inspected.
+- **Correction:** added `templates/403.html`. It extends the site layout, says "You're signed in as <username> … staff accounts
+  only", and has a Log out button (POST with CSRF).
+  - Test-first: `accounts/tests/test_forbidden_page.py`. The layout test failed before the template; the anonymous-redirect and
+    staff-allowed tests passed before and after.
+  - **No authorization rule changed:** non-staff → 403, anonymous → login redirect, staff → 200.
+- **Results:** full suite **243 OK, 1 skipped**; Ruff and migration checks clean.
+- **Browser log:** 0.5c and 3.1 Pass (User); **3.2 recorded as Fail → corrected, re-test pending.**
+
+**Correction (Claude) to the Prompt 36 summary:** the commit `8347497` was made by a command chain in which Ruff failed (a
+long line in the new test file). That stopped the full test run and the browser-log update, yet the summary above already said
+"243 OK". The line was then fixed and the checks actually ran: **243 OK, 1 skipped**, Ruff clean, migrations clean. The
+browser-log rows (0.5c, 3.1, 3.2) were applied in the follow-up commit. Claude will run the checks before writing results from
+now on.
+
+### Prompt 37 — Correction to a browser report: keyboard navigation (B3 / 0.6)
+> Before proceeding, I need to correct my previous browser verification report. I double-checked B3, and although the "Skip to main content" link appears, the subsequent keyboard navigation did not work as expected.
+>
+> Please update the verification records, investigate the issue, and make any necessary corrections in a new commit. Do not revert the completed work or change the other confirmed results. Allow me to retest B3 before marking it as passed.
+
+**Summary (Claude):**
+- **Record:** 0.6 was recorded as **Fail (partial), re-test pending**. 0.6 had never been marked Pass in the log, so nothing
+  needed reverting. Other results were unchanged.
+- **Investigation (static):** the skip-link markup and focus CSS are correct. A tab-order scan of the live home page found
+  **107 stops** (8 before `<main>`), because each collection card is 2 stops and most cards are off-screen in horizontal rows.
+  This is a plausible cause but not confirmed.
+- **No code change yet:** asked the developer what exactly happened, so the fix targets the real problem.
+
+### Prompt 38 — B3 keyboard retest passed
+> I completed the B3 keyboard accessibility retest on the homepage.
+>
+> - Skip to main content appears when pressing Tab.
+> - Pressing Enter activates the skip link.
+> - Keyboard focus bypasses the navigation bar.
+> - Focused buttons and links have visible outlines.
+> - I can operate the search without using my mouse.
+>
+> All five checks passed during the retest. Please update 0.6 to Pass (User retest), preserve the previous failure in the verification history, and proceed without unnecessary code changes.
+
+**Summary (Claude):** 0.6 recorded as **Pass (User retest)**. The earlier partial Fail is kept in the row's history. No code
+changed between the attempts. The 107-tab-stop observation is recorded as a known minor limitation, not fixed.
+
+### Prompt 39 — Group C browser results
+> Group C browser verification:
+>
+> C1 — PASS. Accessing /import/ as demo returns 403 Forbidden. After logging out, accessing the same URL redirects to the login page. The 403 page is generic rather than the customized page described.
+>
+> C2 — Mobile preview looks great, and the hamburger menu is visible. Exact 375px width, menu operation, and absence of page-wide horizontal scrolling still need confirmation.
+>
+> C3 — Network panel confirms bootstrap.min.css, bootstrap.bundle.min.js, and htmx.min.js all return HTTP 200. The Elements panel shows local vendor paths for both scripts. Full request URLs and absence of external CDN requests still need confirmation.
+>
+> C4 — Microsoft Edge 158.0.4370.61 (Official build, 64-bit).
+>
+> All testing was performed on port 8000. Please record the confirmed observations.
+
+**Summary (Claude):**
+- **Recorded:** 3.2 Pass (User retest; the earlier Fail is kept in history). 0.7 and 0.8 **Partial** with only the observed
+  parts. Browser: Edge 158.0.4370.61.
+- **Generic 403 investigated:** port 8000 served Django's default 403 in 4 of 4 requests. A fresh `runserver` on port 8003
+  with the same code served the custom `403.html`.
+  - **Cause:** the developer's two long-running dev servers started before the template existed. Django's cached loader
+    remembers the missing template, and the StatReloader ignores newly created files.
+  - **Fix:** restart the server. No code change needed. Claude stopped its temporary 8003 server and did **not** stop the
+    developer's processes.
+
+### Prompt 40 — Custom 403 still not shown; investigate the server directly
+> I retested the importer permissions. When logged out, accessing /import/ correctly redirects to /accounts/login/?next=/import/. After logging in as demo, I receive the generic 403 Forbidden page instead of the customized 403 template.
+>
+> The authorization behavior passes, but the customized error page remains unverified. Please investigate the running server and template configuration directly rather than asking me to repeat the same login test. Preserve the existing security permissions and document the actual results.
+
+**Summary (Claude). Direct investigation, no code changes:**
+- **Template configuration is correct:** `templates/403.html` exists (11:50, commit `8347497`), `TEMPLATES.DIRS` includes
+  `BASE_DIR/'templates'`, and there's no `handler403` override. The test `accounts/tests/test_forbidden_page.py` passes.
+- **Port 8000 has two listeners:** PID 15340 (`runserver 8000`, started 12:11, after the template) and **PID 23028**
+  (`runserver`, started **11:05**, before it). **10 of 10** HTTP requests as `demo` were answered with the **generic** 403, so
+  the old process receives all traffic. On Windows, one of two same-port listeners can take every connection.
+- **Root cause:** the stale 11:05 server, which cached "403.html not found" at startup. Authorization was correct throughout
+  (403 for `demo`).
+- **Recorded:** row 3.2a, custom 403 page **Not verified**. The fix is to stop PID 23028; Claude didn't stop it because it's the
+  developer's process.
+
+### Prompt 41 — Stop the stale server and verify the custom 403 page
+> Yes, stop the old server processes, PIDs 23028 and 11340, while leaving the newer server, PID 15340, running on port 8000. Confirm that only one server remains and verify that the custom 403 page works. Do not change any code or permissions. Let me know when I can refresh my browser.
+
+**Summary (Claude):** stopped PIDs 23028 and 11340 (the 11:05 `runserver`) only. Now only PID 15340 listens on 8000. HTTP checks: as
+`demo`, `/import/` returned 403 with the **custom** page 10 of 10 times; anonymous → 302 to login with `?next=/import/`. No code
+or permissions changed. Row 3.2a stays pending the developer's browser confirmation.
+
+### Prompt 42 — Custom 403 page verified in the browser
+> 3.2a — PASS (User browser verification). After the stale server was stopped, I refreshed /import/ while logged in as demo. The customized Access denied (403) page appears correctly, identifies my account as demo, explains the staff-only restriction, and displays the Log out and Back to Elsewhere buttons. The normal navbar is preserved. Please record this as passed.
+
+**Summary (Claude):** row 3.2a recorded as **Pass (User browser verification)**; the earlier "generic page" observation and the
+stale-server cause stay in the row's history. No code changed.
+
+### Prompt 43 — Final Phase 0 checks
+> 0.7 — PASS. Verified the mobile layout at exactly 375px, the hamburger menu opens and displays its links, and there is no page-wide horizontal scrolling.
+>
+> 0.8 — PASS. Verified that HTMX loads from http://127.0.0.1:8000/static/vendor/htmx.min.js with status 200 OK. Filtering the Network panel for cdn returned no requests.
+>
+> Please record the final verification results and prepare Phase 0 for merging PR #1.
+
+**Summary (Claude):** 0.7 and 0.8 recorded as **Pass (User)**; their earlier Partial notes are kept as history. All Phase 0 rows
+are now Pass (User). Checked PR #1 for merge readiness; the developer merges it.
+
+### Prompt 44 — PR #1 merged; push Phase 1 and open its PR
+> PR #1 has been successfully merged into main using a merge commit (4283af4). Both checks passed, and I preserved the branch.
+>
+> Please verify the merge, push phase-1-explore, and open its pull request against main. Provide the remaining Phase 1 browser checks, distinguishing between checks I have already completed and those still requiring verification. Avoid repeating previously confirmed tests.
+
+**Summary (Claude):**
+- **Merge verified:** `4283af4` has two parents (`dd4d082`, `05b1402`), and `phase-0-foundation` is contained in `origin/main`.
+- **Phase 1 checked on its own branch** (temporary worktree): 124 tests OK, Ruff clean, no missing migrations. No secret
+  files in the diff.
+- **Pushed and opened PR #2:** `phase-1-explore` → `main`. Not merged.
+- **Browser checks:** all Phase 1 checks (1.1–1.23) are still Not run. Where they overlap Phase 0 checks the developer already
+  passed (375px width, keyboard search), those parts are left out of the new checks.
+
+### Prompt 45 — Group D (home page) browser results
+> Group D — Homepage browser verification
+> D1 — Homepage design: PASS (navbar solid green; photos change about every 5 seconds; slow zoom and crossfade with no green tint; heading and search box stationary; white text readable; all five collections in the correct order)
+> D2 — Pause and play: PASS (Tab reaches the pause button; Enter pauses and shows the play icon; Enter again resumes)
+> D3 — Collection arrows: PASS (arrows work in two collections; only the selected one moves; arrows disabled at the beginning and end)
+> D4 — Responsive collections: PASS (about 4 / 3 / 2 cards at 1200 / 1000 / 600 px)
+> D5 — Homepage search: PASS (falls opens Explore with ?q=falls; results match)
+
+*(The developer's message listed each confirmation as a separate "Confirmed:" line; condensed here, all wording kept.)*
+
+**Summary (Claude):**
+- Recorded **Pass (User)** for 1.1, 1.19, 1.20, 1.22, and 1.23.
+- **Partial** where the log's expected result has parts the developer didn't report:
+  - 1.18: the hero caption with the place and photo credit.
+  - 1.3: Explore grid reflow and the 375px card count.
+- 1.22 notes that keyboard operation of the arrows wasn't reported.
+- Nothing was marked beyond what was reported.
+
+### Prompt 46 — Group E (Explore) browser results
+> Group E — Browser verification, Microsoft Edge 158.0.4370.61, port 8000.
+> E0a hero photo credits: PASS · E0b keyboard collection arrows: PASS · E0c mobile collections (375px, about one card and part of the next): PASS · E1 Explore layout: PASS · E2 Load more: PASS · E3 category filtering: PASS · E4 search and sorting: PASS · E5 browser history: PASS · E6 empty search results: PASS · E7 destination details: PASS · E8 login redirect when saving: PASS
+
+*(Condensed: the developer's message listed several "Confirmed:" lines under each check; each line's content is recorded
+in the matching row of `docs/browser-verification.md`.)*
+
+**Summary (Claude):** recorded Pass (User) for 1.2, 1.4, 1.5, 1.7, 1.8, 1.9, 1.10, 1.11, and 1.14. 1.3, 1.18, and 1.22 changed
+from Partial to **Pass**, with their Group D notes kept. Remaining Phase 1 checks: 1.6, 1.12, 1.13, 1.15, 1.16, 1.17, and 1.21.
+
+### Prompt 47 — Group F (saving, keyboard) browser results
+> Group F — Browser verification
+> F1 — Saving destinations (1.15): PASS (Save on Antelope Canyon fills the heart without reloading or changing the URL; it appears in My Saved; clicking Save again removes it)
+> F2 — Keyboard controls (1.16): PASS (Tab moves between destination links and Save buttons; Enter opens a destination; Space or Enter toggles Save; Tab and Enter activate Load more)
+
+*(Condensed from the developer's "Confirmed:" lines; wording kept.)*
+
+**Summary (Claude):** recorded 1.15 and 1.16 as Pass (User), performed as `demo`. The local database shows that `demo` no longer
+saves Antelope Canyon, which matches the unsave step. Remaining Phase 1 checks: 1.6, 1.12, 1.13, 1.17, and 1.21 (Group G).
+
+### Prompt 48 — G1 unpublished destination check
+> G1 (1.17) — PASS. While Antelope Canyon was unpublished, accessing its destination page as demo returned 404 Not Found. As dabujuma, I could view the destination with the yellow draft warning stating that it was not visible to the public. Authorization is working as intended. Please verify that Antelope Canyon is republished before proceeding.
+
+**Summary (Claude):** recorded 1.17 as Pass (User). **Republish check failed:** the local database still has Antelope Canyon
+unpublished (`is_published=0`), a logged-out request to its page returns 404, and it is missing from Explore search. Its image
+URL is unchanged (the original). Claude didn't change the data; the developer was asked to re-tick "Is published" in admin.
+
+### Prompt 49 — G1/G2 done, G3 blocked, PR #2 readiness
+> G1 and G2 passed during my manual browser verification. Please confirm that Antelope Canyon is published and its original image URL has been restored.
+>
+> For G3, I attempted to disable JavaScript in Edge, but the setting became unchecked after refreshing. Therefore, I could not verify the pagination fallback.
+>
+> Please:
+>
+> Record G2 as Pass (User).
+>
+> Investigate G3 without marking it as manually passed.
+>
+> Give me the quickest instructions for completing G3, G4, and G5.
+>
+> Verify PR #2 CI status and readiness for merging.
+>
+> Do not add new features or make unnecessary design changes.
+>
+> Prioritize the official assignment requirements so we can finish and submit today.
+
+**Summary (Claude):**
+- **Antelope Canyon:** published again (logged-out detail page 200, shown in Explore search). The image URL is the exact
+  original.
+- **Recorded:** 1.12 (G2) Pass (User).
+- **1.6 (G3):** **Not verified** in the browser. HTTP evidence: Load more is a real `href` link; `?page=2` renders a full page
+  with "← Previous", "Page 2 of 3", and a Load more link to page 3. There is no separate "Next" label. Recorded as observed, with
+  no code change.
+- **Why the Edge toggle failed:** the DevTools "Disable JavaScript" option only lasts while DevTools stays open. Suggested
+  instead blocking JavaScript for the site in `edge://settings`.
+- **PR #2:** open, mergeable, CLEAN, both CI runs passed, and its head matches the local `de20a97`. Not merged.
+
+### Prompt 50 — G3 pagination, partial
+> G3: I successfully accessed page two directly and navigated back to page one, where the Load more button appeared again. However, I could not reliably disable JavaScript in Edge. Record the successful pagination navigation but leave the full no-JavaScript browser check as partially verified. No code changes needed. Let's proceed with the remaining verification checks.
+
+**Summary (Claude):** 1.6 recorded as **Partial**: direct page-2 access and the Previous link back to page 1 were verified by
+the developer; Load more with JavaScript disabled is not verified. No code changed.
+
+**Correction (Claude):** the summary above says "the Previous link"; the developer said only "navigated back to page one", without saying how. The browser log quotes their exact words.
+
+### Prompt 51 — Conclude Phase 1 verification
+> Let's conclude Phase 1 verification and move forward.
+>
+> G3 remains partially verified. G4 remains unverified because the browser request-blocking rule did not successfully block the images. G5 was not fully verified. Document these limitations honestly.
+>
+> The main application functionality works as intended, and I am satisfied with the current design. Do not make any additional changes to Phase 1.
+>
+> Confirm PR #2 is ready to merge, then guide me through merging it and proceeding to Phase 2. Prioritize the official grading requirements and essential functionality. I want to complete and submit the project today without spending excessive time on individual edge cases.
+
+**Summary (Claude):** Phase 1 browser verification concluded: **20 Pass, 1 Partial (1.6), 2 Not verified (1.13, 1.21)**,
+recorded as known limitations. No Phase 1 changes. PR #2 checked for readiness; the developer merges it.
+
+### Prompt 52 — Proceed to Phase 2 after reported PR #2 merge
+> PR #2 merged successfully using Create a merge commit. The branch has been preserved. Proceed with Phase 2, prioritizing essential grading requirements and keeping manual verification concise.
+
+**Summary (Claude):**
+- **Merge not found on GitHub:** `gh pr view 2` reports **OPEN, mergedAt null**, and remote `main` is still `4283af4` (the
+  PR #1 merge). So `phase-2-trips` was **not pushed** and no PR was opened, per the agreed order.
+- **Phase 2 checked on its own branch** (temporary worktree): **186 tests OK**, Ruff clean, no missing migrations, no secret
+  files in the diff. Ready to push once PR #2 is actually merged.
+
+### Prompt 53 — PR #2 merged; push Phase 2 and open PR #3
+> PR #2 is merged. Verify the merge, push phase-2-trips, and open PR #3. Give me one concise manual verification checklist covering the essential Phase 2 grading requirements. Avoid unnecessary edge-case testing or design changes.
+
+**Summary (Claude):** merge verified (`7f053c0`, parents `4283af4` + `de20a97`; `phase-1-explore` is in `main`). Pushed
+`phase-2-trips` and opened **PR #3** against `main` (186 tests OK on that branch; not merged). Gave one short checklist covering
+the graded Phase 2 items: trip CRUD with validation, one-to-many stops, ownership 404, HTMX reorder, and the D10 date rule.
+
+### Prompt 54 — Phase 2 browser results
+> Phase 2 manual verification is complete. P1–P6 passed. The ownership test returned a 404 Not Found when accessing demo's trip as demo-staff.
+>
+> Please record the results, verify CI for PR #3, and confirm readiness to merge. Then proceed to Phase 3 and prioritize the external API integration and remaining submission requirements.
+
+**Summary (Claude):** recorded Pass (User) for 2.4–2.7, 2.9–2.12, 2.14, and 2.18–2.21, which are the steps of P1–P6. 2.8, 2.13,
+2.15–2.17, and 2.22 are recorded as **Not run (skipped)**, covered by automated tests only. Checked PR #3's CI and merge
+readiness.
+
+### Prompt 55 — Run the live API test
+> The OpenTripMap API key has been added to my .env file, and the server has been restarted. Please run the live API test without displaying the key and confirm whether the integration works.
+
+**Summary (Claude):** **Live test not run; the integration is not verified.**
+- `.env` still has `OPENTRIPMAP_API_KEY=` with an **empty** value, and the file was last modified at 09:34, before this
+  request. The key was most likely not saved.
+- `.env.example` also has no value (good: it's public). `.env` is git-ignored and nothing is staged.
+- No key value was displayed.
+
+### Prompt 56 — Verify the key and run the live API test
+> Saved the .env file and restarted the server. Please verify the API key is present without displaying it, run the live API test, and confirm whether the integration works.
+
+**Summary (Claude). The key was never displayed:**
+- **Key present:** `.env` was saved at 17:03; the key is 57 characters, with no quotes or spaces.
+- **Live test:** `OPENTRIPMAP_LIVE_TESTS=1 ... test importer.tests.test_isolation.LiveSmokeTest` **FAILED**. OpenTripMap returned
+  **HTTP 401 Unauthorized**, which the client maps to `NotConfigured`, the friendly "missing or invalid" message, as designed.
+- **Cause:** the first 56 characters are a valid-looking key (lowercase hex). Position 57 is **one extra uppercase letter**,
+  likely a stray keystroke after pasting. A diagnostic request with only the first 56 characters (in memory; `.env` not
+  modified) returned **HTTP 200** for "Reykjavik".
+- **Not yet verified:** the live test passing with the corrected `.env`, and the browser import flow. The developer was asked to
+  remove the extra character, since Claude doesn't edit the secret file.
+
+### Prompt 57 — Rerun the live test; PR #3 merged; open PR #4
+> API key typo fixed, .env saved, server restarted, and PR #3 merged. Please rerun the live API test, confirm the merge, and open PR #4 for Phase 3.
+
+**Summary (Claude). The key was never displayed:**
+- **Key:** now 56 characters, lowercase hex.
+- **Live test:** `OPENTRIPMAP_LIVE_TESTS=1 ... LiveSmokeTest` **passed** (geoname → radius → details).
+- **Running server (port 8000, one listener):** logged in as `demo-staff` over HTTP and searched Reykjavik / waterfalls / 50 km
+  → HTTP 200 with 9 importable results (e.g. Tungufoss, with distances). Nothing was imported. The key does not appear in the
+  page. This was an HTTP check, not a browser check.
+- **Merge verified:** `e396535` (parents `7f053c0` + `ed2db3e`); `phase-2-trips` is in `main`.
+- **Pushed `phase-3-import` and opened PR #4** against `main` (230 tests OK, 1 skipped on that branch). Not merged.
+- **Docs updated:** `docs/deployment.md` (known limitations) and `docs/submission-audit.md` row C2 now record the live
+  verification. Browser rows 3.3–3.7 and 3.11 stay Not run until the developer reports them.
+
+### Prompt 58 — Phase 3 browser results
+> Phase 3 browser verification is complete. Q1–Q5 worked successfully. Tungufoss was imported, reviewed, updated with a photograph and country name, and published. It appears on Explore and automatically appears in the By the Water collection. Searching qwxzzy returned the expected friendly Location not found message.
+>
+> Please record the results, confirm the image attribution and destination detail attribution, verify CI, and confirm PR #4 is ready to merge. Proceed to Phase 4 after I merge it. No additional features or unnecessary changes.
+
+**Summary (Claude):**
+- **Recorded:** 3.3–3.7 and 3.11 as Pass (User). 3.8–3.10 and 3.12 as Not run (skipped).
+- **Attribution check (HTTP, local DB):**
+  - The Tungufoss detail page shows the OpenStreetMap contributors and OpenTripMap data attribution.
+  - The photo URL returns an image.
+  - **But `image_credit` is empty**, so no photo credit is displayed. 3.7 is marked "image credit pending"; the developer was
+    asked to copy the author and license from the Commons file page.
+  - Also noted: the imported `external_url` points to the German Wikipedia article "Tungufoss (Kaldakvísl)", which may be a
+    different waterfall of the same name. This is OpenTripMap data and was flagged for the developer to check.
+- **PR #4:** open, mergeable, CLEAN, both CI runs passed, head `eec8408` matches the local branch.
+
+### Prompt 59 — Credit fixed, PR #4 reported merged; push Phase 4
+> Tungufoss has been updated and saved. PR #4 is merged. Please verify the image credit, confirm the merge, push Phase 4, and open PR #5. Let's finish the final submission requirements.
+
+**Summary (Claude):**
+- **Image credit verified:** the Tungufoss detail page shows "Photo: Bromr, CC BY-SA 4.0, via Wikimedia Commons" with the
+  license link. 3.7 is now **Pass**. The external URL still points to "Tungufoss (Kaldakvísl)"; left as the developer's decision.
+- **PR #4 not merged on GitHub:** `gh` reports OPEN with no merge commit, and `main` is still `e396535`. Phase 4 was **not
+  pushed**.
+- **Final checks on `phase-4-submission`:** 243 OK, 1 skipped; coverage 97%; Ruff, migrations, and `check` clean.
+- **Automated fresh-clone run** (temp folder, following the README): setup, seed (25), demo accounts, 243 tests OK; the
+  server served Home, Explore, login, and vendored htmx; `demo` saw its trip. Recorded in row 4.1 as Claude's evidence. The
+  developer's own run is still pending.
+
+### Prompt 60 — PR #4 merged; push Phase 4 and open PR #5
+> PR #4 is merged. Please confirm the merge, push Phase 4, and open PR #5. After that, I'm ready to complete my reflection and submit.
+
+**Summary (Claude):** merge verified (`6344a9b`, parents `e396535` + `eec8408`; `phase-3-import` is in `main`). No secret
+files or key-like strings on `phase-4-submission`. Pushed it and opened **PR #5** against `main`. Not merged.

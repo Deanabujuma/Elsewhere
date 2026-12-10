@@ -5,6 +5,8 @@ Status key: **Verified** = checked against a primary source or this repo · **Pe
 
 ## R1. OpenTripMap API → D1, D2, D7
 
+**Question:** Can OpenTripMap reliably supply named natural places (with coordinates, categories, images, and descriptions) on a free tier, and which endpoints and parameters do we need?
+
 Full notes: [`opentripmap.md`](opentripmap.md).
 
 | Finding | Status |
@@ -21,6 +23,8 @@ Full notes: [`opentripmap.md`](opentripmap.md).
 
 ## R2. HTMX with Django → D5, D6, D9
 
+**Question:** How do we serve HTMX partials and full pages from one view, keep CSRF working, and keep browser history correct?
+
 | Finding | Use in Elsewhere |
 |---|---|
 | HTMX sends an `HX-Request: true` header; `django-htmx` middleware exposes it as `request.htmx` | One view returns either the partial or the full page |
@@ -31,6 +35,8 @@ Full notes: [`opentripmap.md`](opentripmap.md).
 | When a response varies by `HX-Request`, caches must vary on that header. `django-htmx` docs recommend `Vary: HX-Request` | Browse view adds `vary_on_headers("HX-Request")` |
 
 ## R3. Django platform details → D3, D4, D5, D10
+
+**Question:** Which built-in Django features (auth, constraints, transactions, messages) enforce our rules without extra packages?
 
 | Finding | Status / use |
 |---|---|
@@ -44,6 +50,8 @@ Full notes: [`opentripmap.md`](opentripmap.md).
 
 ## R4. Images and licensing → D12
 
+**Question:** Where can we get destination photos we may legally reuse, and what attribution must we show?
+
 | Finding | Use |
 |---|---|
 | Wikimedia Commons file pages list author and license; reuse is allowed under CC0, PD, CC BY, and CC BY-SA **with attribution** (BY/BY-SA) | Seed images with `image_credit` |
@@ -53,6 +61,8 @@ Full notes: [`opentripmap.md`](opentripmap.md).
 | `<img onerror>` fires when an image fails to load; set `this.onerror=null` before swapping `src` to avoid loops | Placeholder fallback |
 
 ## R5. Accessibility: palette contrast → D6 (computed 2026-12-10, WCAG 2.x formula)
+
+**Question:** Which forest/cream/sage/sand combinations meet WCAG contrast for text?
 
 | Pair | Ratio | AA normal text (≥4.5) |
 |---|---|---|
@@ -67,6 +77,8 @@ Full notes: [`opentripmap.md`](opentripmap.md).
 
 ## R6. Tooling and repository state → D8, D13, D15 (verified in this repo, 2026-12-10)
 
+**Question:** What state was the repo in, and which tools (uv, Ruff, CI) fit the course requirements?
+
 | Finding | Consequence |
 |---|---|
 | Python 3.14.7 and Django 6.1 installed; `.python-version` = 3.14 | CI uses `.python-version` |
@@ -80,7 +92,15 @@ Full notes: [`opentripmap.md`](opentripmap.md).
 
 ## R7. Hosting constraints (for the future) → D15
 
+**Question:** Does v1 need hosting, and what would production require later?
+
 | Finding | Status |
 |---|---|
 | PythonAnywhere free accounts restrict outbound HTTP to an allowlist, which could block OpenTripMap | Known policy; unverified for this API. Not needed for v1 |
 | Render/Railway-style hosts commonly use ephemeral disks, so SQLite data is lost on redeploy | Would require PostgreSQL. Not needed for v1 |
+
+## Prototype → decisions informed
+`prototype/index.html` is a static UI prototype.
+- It informed **D6**: the visual system, palette, cards, and navigation.
+- The developer's review of the live app and prototype led to **D18** (discovery-first Explore feed) and **D19** (photo hero and
+  horizontal collections). Both screens are kept in the prototype file for comparison.

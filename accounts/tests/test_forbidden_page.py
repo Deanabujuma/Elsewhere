@@ -1,4 +1,4 @@
-"""The 403 page keeps the site layout so users can see who they are and log out (browser check 3.2 fix)."""
+"""The 403 page keeps the site layout so users see who they are and can log out (check 3.2)."""
 
 from django.test import TestCase
 from django.urls import reverse

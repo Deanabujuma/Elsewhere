@@ -38,7 +38,7 @@ them and didn't perform them. Where the report covered only part of a step, the 
 | 0.4 | Log in with a wrong password | Error message; still logged out | **Pass** | User | "an incorrect password is rejected" |
 | 0.5a | Log in as the staff (superuser) account | Login succeeds | **Pass** | User | "The administrator login works" |
 | 0.5b | While logged in as staff, check the navbar and click **Import** | **Import** shown; the import page opens (on port 8000 this is the real Phase 3 import page, not the Phase 0 placeholder) | **Pass** | User | 2026-12-10, port 8000, as superuser `dabujuma`. "The Import link, location field, category selector, radius selector, and Search button are visible." Screenshot held by the developer. The page loads only; the **live API search was not tested**. The `demo-staff` account's access is still unverified. Reconfirmed after the 403 investigation: "When logged in as dabujuma, the Import link appears and successfully opens the Import from OpenTripMap page, including the Location, Category, and Radius fields." |
-| 0.5c | Logged in as `demo` (regular), go directly to http://127.0.0.1:8000/import/ | **403 Forbidden** | Not run | | Not verified in the browser (developer, 2026-12-10). Claude's own HTTP check (not a browser check) got 403 as `demo` |
+| 0.5c | Logged in as `demo` (regular), go directly to http://127.0.0.1:8000/import/ | **403 Forbidden** | **Pass** | User | 2026-12-10, port 8000 (Group B1). "While logged in as demo, directly accessing /import/ returns 403 Forbidden." |
 | 0.6 | Keyboard: press Tab from the top of the page | First stop is "Skip to main content"; focus ring visible on every link and button | Not run | | |
 | 0.7 | 375px viewport | Navbar collapses to a hamburger; menu opens with Enter/Space | Not run | | |
 | 0.8 | DevTools → Network, reload | Bootstrap and HTMX load from `/static/vendor/`; **no CDN requests** | Not run | | |
@@ -100,8 +100,8 @@ them and didn't perform them. Where the report covered only part of a step, the 
 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
-| 3.1 | As `alice`, visit `/import/` | 403 page | Not run | | |
-| 3.2 | Logged out, visit `/import/` | Redirected to log in | Not run | | |
+| 3.1 | As a regular user, visit `/import/` | 403 page | **Pass** | User | Same check as 0.5c, performed as `demo` (regular) instead of `alice`, 2026-12-10, port 8000 |
+| 3.2 | Logged out, visit `/import/` | Redirected to log in with `?next=/import/` | **Fail** → corrected, **re-test pending** | User | 2026-12-10, Group B2: "After logging out, directly accessing /import/ also returns 403 Forbidden." **Investigation:** an HTTP replay of login → /import/ → navbar logout → /import/ got 302 → login 3 of 3 times, so the redirect works when the session really is logged out. **Likely cause:** the project had no `403.html`, so Django's bare 403 page has no navbar or Log out button. Logging out by typing `/accounts/logout/` (GET) returns 405 and leaves the user signed in as `demo`, so /import/ correctly stays 403. **Correction:** added `templates/403.html` (site layout, "signed in as …", a Log out button), tested in `accounts/tests/test_forbidden_page.py`. Authorization rules unchanged |
 | 3.3 | As staff: location "Reykjavik", category Waterfall, radius 50 km, Search | Results appear **without a reload** (one XHR); names, categories, distances | Not run | | |
 | 3.4 | Click **Import** on one result | The row changes to "Imported – review in admin" **without a reload** | Not run | | |
 | 3.5 | Search again | The same place shows **"Already Imported"**, with no button | Not run | | |

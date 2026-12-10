@@ -1,0 +1,421 @@
+# PROMPTS.md — AI-Assisted Development Log for Elsewhere
+
+**Tool:** Claude Code (CLI), model Claude Opus 5.5 · **Developer:** Deana Abujuma · **Course:** CIDM 3312
+
+This file is **append-only**. It documents how AI assistance was used, in order.
+
+**Conventions**
+- **Exact prompt:** the developer's message copied verbatim in a quote block. A message the developer pasted into the CLI
+  is still the developer's own prompt.
+- **Summary:** Claude's response, condensed by Claude. These are *not* verbatim.
+- **Correction:** a place where research or a check changed an earlier assumption.
+- Tool output (file reads, web research, test runs) is summarized, never quoted at length.
+
+---
+
+## Session 1 — Planning (2026-12-09 → 2026-12-10)
+
+### Prompt 1 — Start the question-driven design
+> I'm working on my CIDM 3312 final project, Elsewhere. My professor requires a question-driven design process before implementation, similar to the grill-me workflow.
+>
+> My application uses Django and uv. Users will discover destinations, save places, and create simple travel itineraries.
+>
+> Please interview me about the remaining technical decisions, one question at a time. Record my answers and help me create the research findings, prototype, PRD, CLAUDE.md, and phased implementation plan.
+>
+> Do not start building the application until we've finished the planning process.
+
+**Summary:** Claude inspected the repo: a fresh `startproject config`, Python 3.14, Django 6.1, a `uv_build` stub in
+`src/elsewhere/`, no apps, no `.gitignore`, and committed `__pycache__` and `db.sqlite3`. It explained the process and
+asked Q1, the source of destination data (seed / API / hybrid), recommending curated seed data.
+
+### Prompt 2 — Data source (→ D1)
+> I want Option C, the hybrid approach, but I want the external API integration to be part of the required application rather than a stretch goal.
+>
+> In my submitted proposal, I specifically chose OpenTripMap as the external API and HTMX as my two additional features. I want to keep both.
+>
+> For the initial data, let's use approximately 20–30 destinations from across the United States and internationally. I want a mix of popular destinations and unusual places, including national parks, hidden beaches, waterfalls, hot springs, mountains, and unique landmarks.
+>
+> I want these destinations saved in the Django database so users can browse them even when the API is unavailable.
+>
+> We should also implement an OpenTripMap integration that retrieves additional destinations and allows selected results to be imported into our database. I don't want the website to depend on a live API request for every search.
+>
+> Please make sure we research and test the API, handle failed requests, prevent duplicate imports, and document our decisions.
+>
+> My main goal is still to build a reliable travel-discovery and trip-planning application that meets all of my professor's requirements without becoming unnecessarily complicated.
+
+**Summary:** Claude fetched OpenTripMap's public pages (base URL, `apikey` parameter, free tier of 5,000/day,
+non-commercial, ODbL license; the docs render client-side, so they were only partly readable). It created
+`docs/decisions.md` with D1 and asked Q2 (who can import), recommending a staff-only HTMX import page.
+
+### Prompt 3 — Import access (→ D2)
+> I choose Option A, the staff-only import page.
+>
+> I want regular users to be able to discover destinations, save them, and create itineraries, but only administrators should be able to import new destinations from OpenTripMap.
+>
+> The administrator should be able to search for destinations using a name or location and view results without refreshing the entire page using HTMX.
+>
+> Each result should have an Import button. If the destination already exists in our database, it should display "Already Imported" instead of allowing duplicates.
+>
+> I also want the existing destinations to remain accessible if the API is unavailable.
+>
+> Please make sure the import permissions, duplicate prevention, API errors, and HTMX interactions are included in our business rules and automated tests.
+>
+> Let's continue the design interview before writing application code.
+
+**Summary:** D2 recorded with 5 testable rules. Q3 (accounts) recommended built-in auth, a sign-up page, and a custom User model.
+
+### Prompt 4 — Accounts (→ D3)
+> I choose Option A, Django's built-in authentication with a simple sign-up page and a custom User model.
+>
+> Users should be able to register with a username and password, log in, log out, and manage their own saved destinations and itineraries.
+>
+> I want a custom User model extending AbstractUser, without additional fields for now. Staff permissions will be assigned through Django admin.
+>
+> We don't need Google login, email verification, or password-reset emails for Version 1.
+>
+> Since I've already run the initial Django migrations, please check the current database and migration state before changing AUTH_USER_MODEL. If the database only contains disposable setup data, we can safely recreate it before setting up the custom User model.
+>
+> Please document this as Decision D3, including the reasoning and business rules we'll test. Then continue to Question 4. Do not start implementing yet.
+
+**Summary:** Claude inspected `db.sqlite3` read-only: 0 users, 0 sessions, only built-in migrations, so it's disposable.
+D3 recorded, with an added rule (visitors can browse without an account) flagged for confirmation. Q4 (saving vs. itineraries) recommended two separate features.
+
+### Prompt 5 — Saved destinations and trips (→ D4)
+> I choose Option A, two separate features, and I accept all five recommended defaults.
+>
+> Saved destinations should work as a personal wishlist. Users can save or unsave destinations using a heart button, and HTMX should update the button without refreshing the entire page. Each user can save a destination only once.
+>
+> Itineraries should be separate from saved destinations. Users can create trips with a title, optional dates, and notes. They can add any destination to a trip, whether or not they've saved it first.
+>
+> I agree that trip dates should be optional, but the end date cannot come before the start date. Day numbers should be validated against the trip duration when dates exist.
+>
+> Users should be able to arrange their itinerary stops using simple up/down buttons with HTMX. A destination can only appear once within the same itinerary.
+>
+> Deleting an itinerary should delete its associated stops, but destinations already referenced by saved lists or itineraries should be protected from deletion.
+>
+> I also accept the additional rule from D3: visitors can browse and search without an account, but saving destinations and creating trips require login.
+>
+> Please record this as Decision D4 in docs/decisions.md, including the database relationships, business rules, and tests we'll need. Then continue to Question 5 without writing implementation code yet.
+
+**Summary:** D4 recorded (models, constraints, 18 tests). Q5 covered the Destination fields, categories, and discovery.
+
+### Prompt 6 — Destinations and discovery (→ D5)
+> I agree with Option A, using fixed category choices, with a few adjustments.
+>
+> For categories, I want National Park, Beach, Waterfall, Hot Spring, Mountain, Lake, Cave, Landmark, and Other.
+>
+> I agree with the proposed Destination model fields, but I want published destinations to have a description so users understand what makes the location interesting. Imported records can initially have a blank description until reviewed.
+>
+> For discovery, I want users to search by name, region, country, or description and filter by category. HTMX should update the results without refreshing the entire page.
+>
+> I agree with 12 results per page, destination detail pages, external image URLs, and placeholder images.
+>
+> I also want sorting options: A–Z, Z–A, and newest first. My professor explicitly requires sorting in addition to searching, filtering, and pagination.
+>
+> I agree that maps, Near Me, and distance-based searching are outside the scope of Version 1.
+>
+> Please record this as Decision D5 in docs/decisions.md, including the business rules and tests. Then continue to Question 6 without writing application code yet.
+
+**Summary:** D5 recorded. Claude interpreted "published destinations have descriptions" as an `is_published` flag with
+imports as drafts, and flagged that interpretation. Q6 (front end) recommended Bootstrap, vendored assets, django-htmx, and shared partials.
+
+### Prompt 7 — Front end (→ D6)
+> I accept your recommendations for Question 6: Bootstrap 5, locally vendored static assets, django-htmx, and reusable Django templates with shared HTMX partials.
+>
+> However, I want Elsewhere to look like a polished, modern travel-discovery website rather than a generic Bootstrap application.
+>
+> For the visual theme, use forest green, warm cream, soft sage, and subtle sand accents. I want large destination photographs, clean typography, spacious cards, rounded corners, and a calm, elegant layout.
+>
+> The homepage should feel visually inviting, with a large travel photograph or hero area, a prominent destination search field, and a grid of beautiful destinations. The design should work well on desktop and mobile.
+>
+> Keep the navigation simple: Browse, My Saved, My Trips, Import for staff users, and Login/Logout.
+>
+> Use Bootstrap for responsive structure and components, then a small custom stylesheet for the Elsewhere branding.
+>
+> I agree with downloading pinned Bootstrap and HTMX assets into static/vendor/ and using django-htmx middleware. Use shared partial templates for destination cards, search results, save buttons, and other HTMX interactions.
+>
+> Keep the design practical and accessible, with readable text, keyboard-friendly controls, responsive layouts, and placeholder images.
+>
+> Please record this as Decision D6, including accessibility, template structure, and HTMX testing requirements. Then continue to Question 7. Do not write application code yet.
+
+**Summary:** D6 recorded with a proposed palette, accessibility rules, and the template tree. Q7 (API internals) recommended
+`requests` + `responses`, geoname → radius → xid, `.env` with `--env-file`, and a 10-minute cache.
+
+### Prompt 8 — OpenTripMap design (→ D7)
+> I accept your recommendations for Question 7: requests, responses for testing, the geoname → radius → xid workflow, environment-variable configuration, and 10-minute search caching.
+>
+> I want administrators to search OpenTripMap by location, category, and radius (10, 50, or 100 km). Use a reasonable result limit and verify that our category mappings and request parameters match the official API documentation.
+>
+> The OpenTripMap client should be isolated in importer/services/opentripmap.py, with 5-second timeouts, custom exceptions, and no direct HTTP requests inside Django views.
+>
+> Use responses to test successful requests, timeouts, rate-limit responses, authentication errors, invalid JSON, and malformed destination data without making live API calls. Include an optional live smoke test that is skipped by default.
+>
+> Keep the API key in a git-ignored .env file, load it with uv run --env-file .env, and provide a safe .env.example without secrets.
+>
+> Cache repeated location searches for 10 minutes.
+>
+> I also want imported destinations to start as unpublished drafts. Administrators should be able to review and edit their names, descriptions, categories, and image URLs through Django admin before publishing them.
+>
+> Regular users should only see published destinations. Imported records with invalid coordinates or missing essential data should be rejected safely.
+>
+> Please document this as Decision D7 in docs/decisions.md, including the specific API endpoints, research sources, error handling, permissions, caching, and test cases.
+>
+> Then continue to Question 8 without writing application code yet.
+
+**Summary:** Claude found and read the official OpenAPI spec (`openapi.en.json`) and the category catalog (`catalog.en.json`).
+**Corrections:** `radius` defaults to GeoJSON and 500 results (so we send `format=json&limit=20`); the `xid` response has no
+`address`; there are no `lakes`/`landmarks` kinds (explicit lists were built); 401/403/429 are undocumented. Claude wrote
+`docs/research/opentripmap.md` and D7 (28 tests), then asked Q8 (testing tools).
+
+### Prompt 9 — Switch to the formal grill-me skill
+> I have now installed the original grill-me skill from my previous CIDM 3312 project.
+>
+> We have already completed design decisions D1 through D7 for Elsewhere, which are documented in docs/decisions.md.
+>
+> Please read those decisions and continue the formal grill-me process, focusing on any missing requirements, risks, or unresolved design questions. Do not repeat questions we've already answered unless you identify a genuine conflict.
+>
+> Do not begin application implementation until the planning documents and required workflow are completed.
+
+**Summary:** Claude loaded the `grill-me` skill, re-read D1–D7, and checked the repo. The repo is public on GitHub, there's
+no `uv.lock`, and uv warned about a mismatched `VIRTUAL_ENV`. It listed 9 (later 10) open questions, including 3 genuine
+conflicts: reorder vs. day sorting, date changes vs. day numbers, and external images vs. offline reliability.
+It re-asked Q8 in grill-me format.
+
+### Prompt 10 — Testing (→ D8)
+> I choose Option A, Django's built-in TestCase and test runner, with coverage, Ruff, and GitHub Actions.
+>
+> As far as I understand, my professor requires automated tests, direct testing of business rules, browser verification, and working functionality, but does not specifically require pytest or a particular coverage percentage.
+>
+> Let's aim for approximately 90% coverage where practical, but prioritize meaningful tests over the percentage itself.
+>
+> Use responses for mocked OpenTripMap API testing and make sure tests don't depend on live network access or an API key.
+>
+> I want GitHub Actions to run Ruff and the automated tests on every push. Please ensure that the workflow uses compatible Python and Django versions, installs dependencies from the uv lockfile, and doesn't expose secrets.
+>
+> Please record this testing decision and move to the next unresolved question. Do not begin implementation yet.
+
+**Summary:** D8 recorded. Browser verification was added as Q10. Grill-me Q2 covered the reorder/day-grouping conflict.
+
+### Prompt 11 — Reordering (→ D9)
+> I accept Option A — reorder itinerary stops within their assigned day only.
+>
+> I want itineraries organized chronologically, with separate sections for Day 1, Day 2, and so on, plus an Unscheduled section for stops without assigned days.
+>
+> The up/down buttons should only rearrange stops within the same day group. They should not automatically change a stop's assigned day.
+>
+> The first stop in a group should not be movable upward, and the last stop should not be movable downward. A group containing only one stop should have both controls disabled.
+>
+> To move a destination to another day, the user should explicitly edit its day number.
+>
+> Please make sure that reordering updates the saved positions correctly, works with HTMX, and is covered by tests for group boundaries, single-stop groups, unscheduled stops, and ownership permissions.
+>
+> Record this decision in docs/decisions.md and continue to the next unresolved question. Do not begin implementation yet.
+
+**Summary:** D9 recorded, with two added rules (a changed day → end of the new group; crafted cross-group moves are no-ops).
+Q3 covered date changes vs. existing day numbers.
+
+### Prompt 12 — Trip date changes (→ D10)
+> I accept Option B. When a user changes their trip dates, any itinerary stops that no longer fit within the updated trip duration should automatically move to the Unscheduled section.
+>
+> I want the trip dates to save successfully, and no destinations should ever be deleted because of a date change.
+>
+> The application must display a clear message identifying how many stops were moved and which destinations were affected.
+>
+> Stops whose day numbers remain valid should stay exactly where they were. If the user removes the trip dates entirely, existing day assignments should remain unchanged because positive day numbers are allowed when dates are unspecified.
+>
+> Please make sure the date update and any necessary stop changes happen within one database transaction, so the itinerary cannot be left partially updated.
+>
+> I also agree with the two additional rules from D9: moving a stop to a different day places it at the end of its new group, and invalid requests to reorder across day boundaries should make no changes.
+>
+> Please record this as Decision D10 in docs/decisions.md, include tests for shortening trips, adding dates, removing dates, preserving valid stops, notifications, and ownership permissions, and then continue to the next unresolved question.
+>
+> Do not begin application implementation yet.
+
+**Summary:** D10 recorded (the assumption that day numbers are relative to the start date was flagged). Q4 covered unpublished destinations that users have saved.
+
+### Prompt 13 — Unpublished destinations (→ D11)
+> I accept Option B for unpublished destinations.
+>
+> If an administrator unpublishes a destination that someone previously saved or added to an itinerary, it should remain visible in that user's saved list or trip, but be marked "No longer available."
+>
+> The card should have a muted appearance and should not link to a destination detail page that regular users cannot access.
+>
+> Unpublished destinations cannot be newly saved or added to itineraries, but users must still be allowed to remove existing saved entries and itinerary stops.
+>
+> If the administrator republishes the destination, the normal appearance and links should return automatically. No saved destinations or itinerary stops should be deleted because of a publication-status change.
+>
+> Please include server-side checks so manually crafted requests cannot add unpublished destinations.
+>
+> I also confirm the assumption from D10: day numbers are relative to the trip's start date, so shifting the entire trip without changing its duration preserves existing day assignments.
+>
+> Record this as Decision D11 in docs/decisions.md, include tests for these behaviors, and continue to the next unresolved question. Do not begin implementation yet.
+
+**Summary:** D11 recorded. Q5 covered seed images: external URLs vs. local files, plus attribution.
+
+### Prompt 14 — Images (→ D12)
+> I choose Option B — external image URLs with proper attribution and a local fallback.
+>
+> For seeded and OpenTripMap-imported destinations, use the image_url field and add an optional image_credit field to record the photographer, source, and license information when required.
+>
+> For our initial 20–30 destinations, use images with verified reuse permissions and preserve their required attribution.
+>
+> If an image is missing or fails to load, display a locally stored placeholder rather than a broken image.
+>
+> Keep the homepage hero photograph as a local static asset so the homepage remains visually appealing even when external image hosts are unavailable.
+>
+> Display image credits on destination detail pages.
+>
+> Please include tests for missing image URLs, fallback behavior, and rendering image attribution. Browser verification should confirm that the fallback actually works when an image fails to load.
+>
+> Record this as Decision D12 in docs/decisions.md and continue to Question 6 of 10.
+>
+> Do not begin application implementation yet.
+
+**Summary:** D12 recorded. It noted that OpenTripMap supplies no image license data, so the admin reviews credits. Q6 covered the project layout.
+
+### Prompt 15 — Layout (→ D13)
+> I accept Option A — a standard Django project layout with uv managing dependencies but without packaging Elsewhere as a Python library.
+>
+> I also approve the four-app structure:
+>
+> - accounts: custom User model, authentication, and registration.
+> - destinations: Destination and SavedDestination models, homepage, browse, search, filtering, sorting, detail pages, saving, and seed data.
+> - trips: Itinerary and ItineraryItem models, trip management, day validation, and stop reordering.
+> - importer: OpenTripMap API client, data mapping, import service, and staff-only import pages.
+>
+> Keep config/, manage.py, templates/, static/, and docs/ at the project root.
+>
+> During Phase 0, remove the unused src/elsewhere starter stub and unnecessary Python packaging configuration. Set package = false in the appropriate uv configuration.
+>
+> Before changing anything, verify that the starter stub isn't used by other code. Preserve the existing Django project, documentation, and Git history.
+>
+> Also address the uncommitted uv.lock and virtual environment configuration during Phase 0.
+>
+> Please record this as Decision D13 in docs/decisions.md and continue to Question 7 of 10.
+>
+> Do not begin implementation yet.
+
+**Summary:** Claude verified read-only that the stub is unused. **Correction / root cause found:** `C:\Users\deana\pyproject.toml`
+defines a uv **workspace** that includes Elsewhere. That explains the shared `.venv`, the missing `uv.lock`, and why CI would have failed.
+D13 recorded. Q7 covered seed loading.
+
+### Prompt 16 — Seed loading (→ D14)
+> I accept Option B — a custom Django management command named seed_destinations.
+>
+> I want approximately 20–30 curated destinations stored in destinations/seed/destinations.json, with a mix of popular and unusual locations from the United States and internationally.
+>
+> The command should validate destination data, prevent duplicate records using unique slugs, and report how many records were created, updated, or left unchanged.
+>
+> I also want the command to preserve administrator edits by default. Running seed_destinations repeatedly should create missing records without overwriting existing ones. Add an explicit --update option for intentionally updating existing seeded destinations, and ensure that it does not unintentionally modify destinations imported from OpenTripMap.
+>
+> Please include automated tests for the first run, repeated runs, updates, duplicate prevention, invalid records, and preservation of administrator changes.
+>
+> The seed data should never create user accounts or include passwords or API keys.
+>
+> Please record this as Decision D14 in docs/decisions.md and continue to Question 8 of 10.
+>
+> Do not begin application implementation yet.
+
+**Summary:** D14 recorded. Q8 covered deployment, and noted free-host limits on outbound HTTP.
+
+### Prompt 17 — Deployment (→ D15)
+> I choose Option A — local-only for Version 1, but deployment-ready.
+>
+> Based on the final project instructions we've reviewed, my professor requires a public GitHub repository and a working application, but I haven't seen a requirement for a publicly hosted URL.
+>
+> I want Elsewhere to run reliably on my computer and be reproducible from a fresh GitHub clone using the README instructions.
+>
+> Please include clear setup instructions for uv sync, environment configuration, database migrations, creating a superuser, loading seed destinations, running tests, and starting the Django development server.
+>
+> Use environment variables for SECRET_KEY, DEBUG, ALLOWED_HOSTS, and OPENTRIPMAP_API_KEY. Include an .env.example without real secrets.
+>
+> Do not add Render, Railway, PostgreSQL, Gunicorn, or other hosting dependencies to Version 1 unless they're needed for the project requirements.
+>
+> Please document the intended production settings and any remaining deployment limitations accurately. We can host Elsewhere in a future version.
+>
+> Record this as Decision D15 in docs/decisions.md and continue to Question 9 of 10.
+>
+> Do not begin application implementation yet.
+
+**Summary:** D15 recorded. **Finding:** the `startproject` `SECRET_KEY` is in public git history, so it's treated as compromised.
+Q9 covered the Git workflow.
+
+### Prompt 18 — Git workflow (→ D16)
+> I choose Option B — one Git branch and pull request per implementation phase.
+>
+> I want small, meaningful commits with clear messages showing the development process. Each phase should include its implementation, automated tests, and browser verification.
+>
+> GitHub Actions should run on pull requests, and we should merge a phase into main only after its tests and Ruff checks pass and its browser verification is completed.
+>
+> I want to personally approve each merge. Claude may help prepare branches, commits, and pull requests, but it should not merge anything without my approval.
+>
+> Because my project is due December 10 at 11:59 PM, keep the workflow efficient. Use a manageable number of implementation phases, avoid unnecessary Git complexity, and prioritize a fully working application over extra administrative steps.
+>
+> Never commit API keys, .env files, local databases, or other secrets. Preserve PROMPTS.md and document meaningful implementation decisions and changes.
+>
+> Record this as Decision D16 in docs/decisions.md and continue to Question 10 of 10 about browser verification.
+>
+> Do not begin application implementation yet.
+
+**Summary:** D16 recorded. Claude flagged that the deadline is **the same day** (about 14 hours left at 09:25) and that
+`PROMPTS.md` didn't exist yet. Q10 covered browser verification.
+
+### Prompt 19 — Browser verification, and finishing planning (→ D17)
+> I accept Option C — manual browser verification with Claude assisting where possible, falling back to Option A if the browser integration isn't available.
+>
+> I'm not sure whether Claude in Chrome is installed and connected, so please check whether you have browser access before relying on it.
+>
+> Use docs/browser-verification.md to record the test steps, actual results, date, browser, and screenshots for important user flows.
+>
+> For each phase, verify the main features, permissions, HTMX interactions, keyboard accessibility, and mobile responsiveness at a 375px viewport.
+>
+> Search, filtering, and pagination should support appropriate browser navigation. Other HTMX actions, such as save buttons, don't necessarily need to change the URL.
+>
+> Test failure cases, including unavailable images, duplicate imports, and OpenTripMap errors.
+>
+> If Claude cannot access my browser, give me precise manual verification steps and let me report the results. Do not mark any test as passed without actually performing it.
+>
+> I want to personally approve each phase before merging its pull request.
+>
+> Please record this as Decision D17 in docs/decisions.md.
+>
+> Now that all ten follow-up questions are answered, finish the formal grill-me process. Summarize the final decisions, identify any remaining blockers, and help me complete the required research, prototype, PRD, CLAUDE.md, and phased implementation plan.
+>
+> Do not begin application implementation until the planning documents are ready and I approve the first phase.
+
+**Summary:** A tool search found **no Claude in Chrome tools**, so the manual fallback is active. Claude computed palette
+contrast ratios (all text pairs ≥ 5.2:1; sage on cream is 1.41:1, so sage is never used for text). It wrote D17, the
+decision summary, a blockers list, `docs/research/findings.md`, `docs/browser-verification.md`, `docs/PRD.md`,
+`docs/implementation-plan.md` (time-boxed phases, Must / Cut-if-late), `CLAUDE.md`, and `prototype/index.html`.
+It asked for approvals.
+
+### Prompt 20 — Approvals, then start Phase 0
+> I approve moving forward with Elsewhere.
+>
+> 1. Yes, my professor requires PROMPTS.md. Please create it and document our AI-assisted development process, including the grill-me interview, significant prompts, decisions, corrections, and implementation sessions. Use the actual available conversation history and accurately distinguish summaries from exact prompts.
+>
+> 2. Yes, I authorize you to edit C:\Users\deana\pyproject.toml to remove only cidm3312/Elsewhere from the uv workspace members. Do not modify the other four projects. Verify that Elsewhere has its own virtual environment and uv.lock afterward.
+>
+> 3. Yes, commit and push the completed planning documents to the main branch. Check that no API keys, .env files, databases, or other secrets are included. Include PROMPTS.md in the planning commit. Commit the course grill-me skill only if its distribution terms permit it.
+>
+> 4. Yes, create the phase-0-foundation branch and begin Phase 0 following docs/implementation-plan.md.
+>
+> Before implementing each feature, write the relevant tests. Run the tests and Ruff checks, document the actual results, and give me the browser-verification steps.
+>
+> Do not claim that unperformed tests passed. Do not merge a pull request without my approval.
+>
+> Prioritize completing a functional, tested application by tonight's deadline. Please begin Phase 0 now.
+
+**Summary (actions taken):**
+- Removed only the `"cidm3312/Elsewhere"` line from the workspace members in `C:\Users\deana\pyproject.toml`; the other
+  members are unchanged. Verified that `uv sync` creates `Elsewhere\.venv` (`sys.prefix` = `C:\Users\deana\cidm3312\Elsewhere\.venv`),
+  generates `Elsewhere/uv.lock`, and installs Django 6.1.4, with no warning.
+- **Grill-me skill not committed:** `.claude/skills/grill-me/SKILL.md` has no license or distribution terms, so permission to
+  redistribute couldn't be confirmed. It stays local and untracked. Its instructions are recorded in this log (Prompt 9 context).
+- Created this `PROMPTS.md` and committed the planning documents to `main` (see the git log), then began Phase 0.
+
+---
+
+## Session 2 — Implementation
+
+(Entries are appended per phase: prompt, summary, actual test and ruff results, cuts, and corrections.)

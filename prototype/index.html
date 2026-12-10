@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elsewhere — Design Prototype</title>
+<!--
+  Static design prototype (D6). NOT application code: no Django, no HTMX, no network.
+  Image areas use gradients as stand-ins for photos. Palette contrast verified in docs/research/findings.md (R5).
+  Screens: Home · Browse · Detail · My Trip · Import (staff). Use the screen switcher at the top.
+-->
+<style>
+  :root{
+    --el-forest:#2F4A3A; --el-forest-dark:#223829; --el-cream:#FAF6EE; --el-sage:#C9D5C3;
+    --el-sand:#E3D3B5; --el-ink:#2B2B2B; --el-muted:#5E6B60; --el-white:#fff;
+    --el-radius:1rem; --el-shadow:0 6px 20px rgba(34,56,41,.10);
+    --el-serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    --el-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--el-cream);color:var(--el-ink);font:16px/1.6 var(--el-sans)}
+  h1,h2,h3{font-family:var(--el-serif);color:var(--el-forest);line-height:1.2;margin:0 0 .5rem}
+  a{color:var(--el-forest)}
+  :focus-visible{outline:3px solid var(--el-forest);outline-offset:3px;border-radius:.4rem}
+  .skip{position:absolute;left:-999px;top:0;background:var(--el-forest);color:#fff;padding:.5rem 1rem;z-index:10}
+  .skip:focus{left:1rem}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 1.25rem}
+
+  /* prototype-only screen switcher */
+  .proto{background:var(--el-ink);color:#fff;font-size:.85rem;padding:.5rem 0}
+  .proto .wrap{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+  .proto button{background:transparent;color:#fff;border:1px solid #777;border-radius:999px;padding:.2rem .8rem;cursor:pointer}
+  .proto button[aria-pressed="true"]{background:#fff;color:var(--el-ink)}
+
+  /* navbar */
+  header.nav{background:var(--el-forest);color:#fff}
+  header.nav .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:1rem;flex-wrap:wrap}
+  .brand{font-family:var(--el-serif);font-size:1.5rem;color:#fff;text-decoration:none;letter-spacing:.02em}
+  nav ul{list-style:none;display:flex;gap:1.25rem;margin:0;padding:0;flex-wrap:wrap;align-items:center}
+  nav a,nav .linkbtn{color:#fff;text-decoration:none;opacity:.92;font:inherit;background:none;border:0;cursor:pointer;padding:0}
+  nav a:hover,nav .linkbtn:hover{opacity:1;text-decoration:underline}
+  .pill{background:var(--el-sand);color:var(--el-ink);border-radius:999px;padding:.1rem .6rem;font-size:.75rem;font-weight:600}
+
+  /* buttons, chips, forms */
+  .btn{display:inline-block;border:0;border-radius:999px;padding:.6rem 1.3rem;font:600 .95rem var(--el-sans);cursor:pointer;text-decoration:none}
+  .btn-primary{background:var(--el-forest);color:#fff}.btn-primary:hover{background:var(--el-forest-dark)}
+  .btn-outline{background:transparent;color:var(--el-forest);border:2px solid var(--el-forest)}
+  .btn-sm{padding:.3rem .8rem;font-size:.85rem}
+  .btn[disabled]{opacity:.35;cursor:not-allowed}
+  .chip{display:inline-block;background:var(--el-sage);color:var(--el-forest);border-radius:999px;padding:.35rem .9rem;font-size:.9rem;text-decoration:none;margin:.2rem}
+  label{font-weight:600;font-size:.9rem;display:block;margin-bottom:.25rem}
+  input,select{font:inherit;padding:.6rem .9rem;border:1px solid #cfc6b4;border-radius:.75rem;background:#fff;width:100%}
+
+  /* hero */
+  .hero{position:relative;min-height:440px;display:flex;align-items:center;color:#fff;
+        background:linear-gradient(rgba(20,32,25,.45),rgba(20,32,25,.55)),
+                   linear-gradient(160deg,#6d8f7a 0%,#2F4A3A 45%,#1d2f24 100%)}
+  .hero h1{color:#fff;font-size:clamp(2.2rem,5vw,3.6rem)}
+  .hero p{font-size:1.2rem;max-width:36rem}
+  .hero .search{display:flex;gap:.5rem;max-width:560px;background:#fff;border-radius:999px;padding:.4rem;margin-top:1.25rem;box-shadow:var(--el-shadow)}
+  .hero .search input{border:0;border-radius:999px}
+  .hero small{opacity:.85}
+
+  /* cards */
+  .grid{display:grid;gap:1.75rem;grid-template-columns:1fr}
+  @media(min-width:768px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:992px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{background:#fff;border-radius:var(--el-radius);overflow:hidden;box-shadow:var(--el-shadow);transition:transform .2s}
+  .card:hover{transform:translateY(-4px)}
+  @media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+  .img{aspect-ratio:4/3;background:var(--el-sage);position:relative}
+  .img.a{background:linear-gradient(135deg,#7fa38e,#2F4A3A)}
+  .img.b{background:linear-gradient(135deg,#e3d3b5,#c2a679)}
+  .img.c{background:linear-gradient(135deg,#9fb7c9,#4d6f86)}
+  .img.d{background:linear-gradient(135deg,#c9d5c3,#8aa58f)}
+  .img.e{background:linear-gradient(135deg,#d9b99b,#8a5a44)}
+  .img.ph{background:var(--el-sage) center/64px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F4A3A' stroke-width='1.5'%3E%3Cpath d='M3 18l6-7 4 5 3-3 5 5'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3C/svg%3E")}
+  .card-body{padding:1.1rem 1.25rem 1.3rem}
+  .meta{color:var(--el-muted);font-size:.9rem}
+  .badge{display:inline-block;background:var(--el-sage);color:var(--el-forest);border-radius:999px;padding:.15rem .65rem;font-size:.78rem;font-weight:600}
+  .heart{position:absolute;top:.75rem;right:.75rem;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;font-size:1.25rem;color:var(--el-forest)}
+  .heart[aria-pressed="true"]{color:#b23b3b}
+
+  section.block{padding:3rem 0}
+  .bar{display:grid;gap:1rem;grid-template-columns:1fr;background:#fff;padding:1.25rem;border-radius:var(--el-radius);box-shadow:var(--el-shadow);margin-bottom:2rem}
+  @media(min-width:768px){.bar{grid-template-columns:2fr 1fr 1fr}}
+  .pager{display:flex;gap:.4rem;justify-content:center;margin-top:2rem}
+  .pager a{padding:.4rem .85rem;border-radius:.6rem;text-decoration:none;background:#fff}
+  .pager a[aria-current]{background:var(--el-forest);color:#fff}
+  .status{color:var(--el-muted);font-size:.9rem;margin:.25rem 0 1rem}
+
+  /* detail */
+  .detail-hero{aspect-ratio:21/9;border-radius:var(--el-radius);margin-top:2rem}
+  .credit{font-size:.8rem;color:var(--el-muted);margin:.4rem 0 1.5rem}
+  .two{display:grid;gap:2rem}@media(min-width:992px){.two{grid-template-columns:2fr 1fr}}
+  .panel{background:#fff;border-radius:var(--el-radius);padding:1.5rem;box-shadow:var(--el-shadow)}
+
+  /* trip */
+  .day{margin-bottom:1.75rem}
+  .day h3{font-size:1.2rem;border-bottom:2px solid var(--el-sand);padding-bottom:.35rem}
+  .stop{display:flex;align-items:center;gap:1rem;background:#fff;border-radius:.9rem;padding:.75rem;margin:.6rem 0;box-shadow:var(--el-shadow)}
+  .stop .thumb{width:72px;height:56px;border-radius:.6rem;flex:none}
+  .stop .grow{flex:1;min-width:0}
+  .stop .ctrl{display:flex;gap:.3rem}
+  .stop.unavailable{opacity:.65}.stop.unavailable .thumb{filter:grayscale(1)}
+  .warn{background:var(--el-sand);color:var(--el-ink);border-radius:.9rem;padding:.9rem 1.1rem;margin:1rem 0}
+  .ok{background:var(--el-sage);color:var(--el-forest);border-radius:.9rem;padding:.9rem 1.1rem;margin:1rem 0}
+
+  /* import */
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--el-radius);overflow:hidden;box-shadow:var(--el-shadow)}
+  th,td{text-align:left;padding:.8rem 1rem;border-bottom:1px solid #eee5d3}
+  th{background:var(--el-forest);color:#fff;font-weight:600}
+  .done{color:var(--el-forest);font-weight:600}
+  .err{background:#fbe9e7;color:#7a1f14;border-left:4px solid #b23b3b;border-radius:.6rem;padding:.9rem 1.1rem;margin:1rem 0}
+
+  footer{background:var(--el-forest-dark);color:#e8efe6;padding:2rem 0;margin-top:3rem;font-size:.85rem}
+  footer a{color:#fff}
+  .screen{display:none}.screen.active{display:block}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<div class="proto" role="region" aria-label="Prototype screen switcher (not part of the app)">
+  <div class="wrap">
+    <strong>Prototype:</strong>
+    <button type="button" data-screen="home" aria-pressed="true">Home</button>
+    <button type="button" data-screen="browse" aria-pressed="false">Browse</button>
+    <button type="button" data-screen="detail" aria-pressed="false">Detail</button>
+    <button type="button" data-screen="trip" aria-pressed="false">My Trip</button>
+    <button type="button" data-screen="import" aria-pressed="false">Import (staff)</button>
+  </div>
+</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#">Elsewhere</a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#">Browse</a></li>
+        <li><a href="#">My Saved</a></li>
+        <li><a href="#">My Trips</a></li>
+        <li><a href="#">Import <span class="pill">staff</span></a></li>
+        <li><button class="linkbtn" type="button">Log out</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HOME -->
+<div class="screen active" id="home">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <h1 id="hero-title">Find your elsewhere.</h1>
+      <p>Hidden beaches, quiet waterfalls, hot springs, and the landmarks worth the detour.</p>
+      <form class="search" role="search" onsubmit="return false">
+        <label for="hq" class="visually-hidden" style="position:absolute;left:-999px">Search destinations</label>
+        <input id="hq" type="search" placeholder="Search places, regions, or countries…">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+      <small>Hero photo: local static file · credit in footer</small>
+    </div>
+  </section>
+  <section class="block">
+    <div class="wrap">
+      <div>
+        <a class="chip" href="#">National Parks</a><a class="chip" href="#">Beaches</a><a class="chip" href="#">Waterfalls</a>
+        <a class="chip" href="#">Hot Springs</a><a class="chip" href="#">Mountains</a><a class="chip" href="#">Lakes</a>
+        <a class="chip" href="#">Caves</a><a class="chip" href="#">Landmarks</a>
+      </div>
+      <h2 style="margin-top:2rem">Featured destinations</h2>
+      <div class="grid" style="margin-top:1rem">
+        <article class="card"><div class="img a"><button class="heart" aria-pressed="true" aria-label="Remove Zion National Park from saved">♥</button></div>
+          <div class="card-body"><span class="badge">National Park</span><h3 style="margin-top:.5rem">Zion National Park</h3><p class="meta">Utah, United States</p></div></article>
+        <article class="card"><div class="img c"><button class="heart" aria-pressed="false" aria-label="Save Skógafoss">♡</button></div>
+          <div class="card-body"><span class="badge">Waterfall</span><h3 style="margin-top:.5rem">Skógafoss</h3><p class="meta">South Iceland, Iceland</p></div></article>
+        <article class="card"><div class="img ph" role="img" aria-label="Placeholder image"><button class="heart" aria-pressed="false" aria-label="Save Hamilton Pool">♡</button></div>
+          <div class="card-body"><span class="badge">Lake</span><h3 style="margin-top:.5rem">Hamilton Pool</h3><p class="meta">Texas, United States · <em>placeholder shown when the image fails</em></p></div></article>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- BROWSE -->
+<div class="screen" id="browse">
+  <section class="block"><div class="wrap">
+    <h1>Browse destinations</h1>
+    <form class="bar" role="search" onsubmit="return false" aria-label="Filter destinations">
+      <div><label for="q">Search</label><input id="q" type="search" value="falls"></div>
+      <div><label for="cat">Category</label><select id="cat"><option>All categories</option><option selected>Waterfall</option></select></div>
+      <div><label for="sort">Sort</label><select id="sort"><option>A–Z</option><option>Z–A</option><option>Newest first</option></select></div>
+    </form>
+    <p class="status" aria-live="polite">Showing 1–12 of 14 · URL: <code>/destinations/?q=falls&amp;category=waterfall&amp;sort=name&amp;page=1</code></p>
+    <div class="grid">
+      <article class="card"><div class="img c"></div><div class="card-body"><span class="badge">Waterfall</span><h3 style="margin-top:.5rem">Havasu Falls</h3><p class="meta">Arizona, United States</p></div></article>
+      <article class="card"><div class="img d"></div><div class="card-body"><span class="badge">Waterfall</span><h3 style="margin-top:.5rem">Seljalandsfoss</h3><p class="meta">South Iceland, Iceland</p></div></article>
+      <article class="card"><div class="img a"></div><div class="card-body"><span class="badge">Waterfall</span><h3 style="margin-top:.5rem">Multnomah Falls</h3><p class="meta">Oregon, United States</p></div></article>
+    </div>
+    <nav class="pager" aria-label="Pagination"><a href="#" aria-current="page">1</a><a href="#">2</a><a href="#">Next →</a></nav>
+  </div></section>
+</div>
+
+<!-- DETAIL -->
+<div class="screen" id="detail">
+  <div class="wrap">
+    <div class="img e detail-hero" role="img" aria-label="Antelope Canyon"></div>
+    <p class="credit">Photo: Example Author · CC BY-SA 4.0 · Wikimedia Commons</p>
+    <div class="two">
+      <div>
+        <span class="badge">Landmark</span>
+        <h1 style="margin-top:.5rem">Antelope Canyon</h1>
+        <p class="meta">Arizona, United States · 36.8619, −111.3743</p>
+        <p>A slot canyon carved by flash floods, where midday light falls in narrow beams across sandstone waves…</p>
+        <a href="#">Learn more ↗</a>
+      </div>
+      <aside class="panel" aria-label="Actions">
+        <button class="btn btn-outline" type="button" aria-pressed="false">♡ Save</button>
+        <form style="margin-top:1rem" onsubmit="return false">
+          <label for="trip">Add to trip</label>
+          <select id="trip"><option>Southwest Loop (Mar 3–9)</option></select>
+          <label for="day" style="margin-top:.75rem">Day (optional, 1–7)</label>
+          <input id="day" type="number" min="1" max="7">
+          <button class="btn btn-primary" style="margin-top:1rem" type="submit">Add to trip</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- TRIP -->
+<div class="screen" id="trip">
+  <section class="block"><div class="wrap">
+    <h1>Iceland Ring Road</h1>
+    <p class="meta">Jun 1 – Jun 3, 2027 · 3 days · <a href="#">Edit trip</a></p>
+    <div class="warn" role="status">Trip updated. 2 stops were moved to Unscheduled because they're outside the new dates: Dettifoss, Mývatn Nature Baths.</div>
+    <div id="itinerary-stops">
+      <p class="status" aria-live="polite">Moved Skógafoss down.</p>
+      <div class="day"><h3>Day 1 · Tue, Jun 1</h3>
+        <div class="stop"><div class="thumb img c"></div><div class="grow"><strong><a href="#">Seljalandsfoss</a></strong><div class="meta">Waterfall</div></div>
+          <div class="ctrl"><button class="btn btn-outline btn-sm" disabled aria-label="Move Seljalandsfoss up">↑</button><button class="btn btn-outline btn-sm" aria-label="Move Seljalandsfoss down">↓</button><button class="btn btn-outline btn-sm">Remove</button></div></div>
+        <div class="stop"><div class="thumb img d"></div><div class="grow"><strong><a href="#">Skógafoss</a></strong><div class="meta">Waterfall</div></div>
+          <div class="ctrl"><button class="btn btn-outline btn-sm" aria-label="Move Skógafoss up">↑</button><button class="btn btn-outline btn-sm" disabled aria-label="Move Skógafoss down">↓</button><button class="btn btn-outline btn-sm">Remove</button></div></div>
+      </div>
+      <div class="day"><h3>Day 2 · Wed, Jun 2</h3>
+        <div class="stop"><div class="thumb img b"></div><div class="grow"><strong><a href="#">Reynisfjara Beach</a></strong><div class="meta">Beach · single stop: both arrows disabled</div></div>
+          <div class="ctrl"><button class="btn btn-outline btn-sm" disabled aria-label="Move Reynisfjara Beach up">↑</button><button class="btn btn-outline btn-sm" disabled aria-label="Move Reynisfjara Beach down">↓</button><button class="btn btn-outline btn-sm">Remove</button></div></div>
+      </div>
+      <div class="day"><h3>Unscheduled</h3>
+        <div class="stop"><div class="thumb img a"></div><div class="grow"><strong><a href="#">Dettifoss</a></strong><div class="meta">Waterfall</div></div>
+          <div class="ctrl"><button class="btn btn-outline btn-sm" disabled aria-label="Move Dettifoss up">↑</button><button class="btn btn-outline btn-sm" aria-label="Move Dettifoss down">↓</button><button class="btn btn-outline btn-sm">Remove</button></div></div>
+        <div class="stop unavailable"><div class="thumb img e"></div><div class="grow"><strong>Mývatn Nature Baths</strong> <span class="pill">No longer available</span><div class="meta">Hot Spring · not linked</div></div>
+          <div class="ctrl"><button class="btn btn-outline btn-sm" aria-label="Move Mývatn Nature Baths up">↑</button><button class="btn btn-outline btn-sm" disabled aria-label="Move Mývatn Nature Baths down">↓</button><button class="btn btn-outline btn-sm">Remove</button></div></div>
+      </div>
+    </div>
+  </div></section>
+</div>
+
+<!-- IMPORT -->
+<div class="screen" id="import">
+  <section class="block"><div class="wrap">
+    <h1>Import from OpenTripMap</h1>
+    <p class="meta">Staff only. Imported places are saved as <strong>unpublished drafts</strong> for review in admin.</p>
+    <form class="bar" onsubmit="return false" aria-label="Search OpenTripMap">
+      <div><label for="loc">Location</label><input id="loc" value="Reykjavik"></div>
+      <div><label for="icat">Category</label><select id="icat"><option>Waterfall</option></select></div>
+      <div><label for="rad">Radius</label><select id="rad"><option>10 km</option><option selected>50 km</option><option>100 km</option></select></div>
+    </form>
+    <div aria-live="polite">
+      <table>
+        <caption class="status" style="caption-side:top;text-align:left">12 results near Reykjavík, IS (cached for 10 min)</caption>
+        <thead><tr><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Distance</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><td>Þórufoss</td><td>Waterfall</td><td>27 km</td><td><button class="btn btn-primary btn-sm">Import</button></td></tr>
+          <tr><td>Glymur</td><td>Waterfall</td><td>41 km</td><td><span class="done">✓ Imported, <a href="#">review in admin</a></span></td></tr>
+          <tr><td>Öxarárfoss</td><td>Waterfall</td><td>45 km</td><td><span class="meta">Already Imported</span></td></tr>
+        </tbody>
+      </table>
+      <div class="err" role="alert"><strong>OpenTripMap is unavailable right now.</strong> Your existing destinations are unaffected. Try again in a minute.</div>
+    </div>
+  </div></section>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong style="font-family:var(--el-serif);font-size:1.1rem">Elsewhere</strong>, a CIDM 3312 project.</p>
+    <p>Place data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via <a href="https://dev.opentripmap.org">OpenTripMap</a>. Hero photo: credit goes here.</p>
+  </div>
+</footer>
+
+<script>
+  // Prototype-only: switch between mock screens.
+  document.querySelectorAll('.proto button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.proto button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(btn.dataset.screen).classList.add('active');
+      document.getElementById('main').focus?.();
+    });
+  });
+</script>
+</body>
+</html>

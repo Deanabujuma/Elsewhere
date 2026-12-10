@@ -697,3 +697,26 @@ session. A search of the session transcript found only this clarification. Promp
   the developer quoted in this log and says so plainly.
 - Repo visibility checked: PUBLIC. CI on PR #1: passed.
 - No reflection was written. Browser verification continues one step at a time.
+
+### Prompt 31 — Official instructions; requirement-by-requirement audit
+> These are Dr. Dana's official final project instructions. Compare every requirement against our current implementation and documentation.
+>
+> Create a requirement-by-requirement audit identifying what is complete, what still requires verification, and what is missing.
+>
+> Prioritize mandatory grading requirements over optional improvements. Identify the exact files and evidence supporting each completed requirement.
+>
+> Do not claim that unverified functionality has been verified.
+
+*(The developer pasted the full official instructions with this prompt; the course text isn't reproduced here. An earlier
+copy of this prompt arrived without the instructions attached, and Claude asked for them.)*
+
+**Summary (Claude):**
+- Replaced `docs/submission-audit.md` with a requirement-by-requirement audit against the official instructions: status, files,
+  and tests for each.
+- **Missing:** demonstration account access in the README, REFLECTION.md (the developer writes it), pushes for Phases 1–4, and
+  most browser verification. Live OpenTripMap verification has never been done.
+- **Partly met:** the many-to-many requirement uses junction models with no declared `ManyToManyField`. Browser verification
+  wasn't completed before later phases started (recorded honestly).
+- **Done now (docs only):** research questions and the prototype's "decision informed" note, the PRD scope-changes section,
+  and the README map of deliverables.
+- **Code fixes F1 (declare M2M) and F2 (demo accounts; changes D14)** wait for the developer's approval.

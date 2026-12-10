@@ -82,6 +82,21 @@ uv run ruff check . && uv run ruff format --check .
 
 Tests run offline and need no API key.
 
+## Where to find each deliverable
+
+| Deliverable | Location |
+|---|---|
+| Application and tests | `accounts/`, `destinations/`, `trips/`, `importer/` (each with `tests/`), `config/`, `templates/`, `static/`; migrations in each app's `migrations/`; dependencies in `pyproject.toml` and `uv.lock` |
+| Research findings | `docs/research/findings.md` (questions, findings, decisions), `docs/research/opentripmap.md` (API sources), `docs/research/seed-images.md` (image sources and licenses) |
+| Prototype | `prototype/index.html` (open in a browser); the decisions it informed are in `docs/research/findings.md` |
+| PRD (including scope changes) | `docs/PRD.md` (section 10: scope changes) |
+| Phased plan | `docs/implementation-plan.md` |
+| CLAUDE.md | `CLAUDE.md` |
+| PROMPTS.md and Git history | `PROMPTS.md`; one branch and PR per phase (`phase-0-foundation` … `phase-4-submission`) |
+| Verification and review notes | `docs/browser-verification.md` (browser checks), `docs/decisions.md` (D1–D19 plus implementation notes D-impl-1 to D-impl-5), `docs/submission-audit.md`, `docs/deployment.md` (known limitations) |
+| README and sample data | this file; sample data in `destinations/seed/destinations.json` (load with `seed_destinations`) |
+| REFLECTION.md | `REFLECTION.md` (written by the developer) |
+
 ## Project documents
 
 - `docs/PRD.md`: product requirements

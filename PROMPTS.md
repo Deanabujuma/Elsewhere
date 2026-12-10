@@ -1175,3 +1175,41 @@ and that undated trips had no day count. Proposed a plan (generated days, `plann
   - **Not affected:** code, commits, the GitHub repo, and the browser-verification records, which are historical.
   - **Prevention:** never check out or fast-forward a stale local branch in the working folder. Branch from
     `origin/main` in a separate worktree, or `git branch <new> origin/main` without switching.
+
+### Prompt 63 — Approve the database rebuild
+> Yes, I approve the database rebuild.
+>
+> Please:
+> - Restore all 25 seeded destinations.
+> - Recreate the demo and demo-staff accounts with their original credentials, saved destinations, and sample itinerary.
+> - Re-import Tungufoss and restore its country, photograph, image credit, and published status.
+> - Clear the potentially incorrect external Wikipedia URL.
+> - Verify that all restored data works with the new Phase 5 functionality.
+> - Create a timestamped database backup outside the Git repository after restoration.
+> - Never delete, overwrite, or reset my local database without my explicit approval.
+>
+> I will recreate my dabujuma superuser account myself.
+>
+> Keep the database incident documented accurately in PROMPTS.md. Do not claim that the original database was recovered when the data was recreated.
+>
+> Once PR #5 is merged, finish the Phase 5 documentation and proceed with PR #6.
+
+**Summary (Claude). The original database was NOT recovered; the data below was recreated:**
+- **Seed and demo accounts:** `seed_destinations` created 25. `create_demo_accounts` created `demo` (5 saves; trip "Iceland
+  Ring Road (demo)" with 2 stops on Day 1, 1 on Day 2, and 1 Unscheduled) and `demo-staff`, with the same credentials. The
+  `dabujuma` superuser is left for the developer to recreate.
+- **Tungufoss, re-imported** through the app's importer with the live API (Reykjavik / waterfall / 50 km, 10.4 km away), then:
+  - Restored: country "Iceland", the same Wikimedia photo URL, the same credit ("Photo: Bromr, CC BY-SA 4.0 …"), and
+    published.
+  - **External URL cleared**, as instructed. *Correction:* the imported German text says this Tungufoss is on the Kaldakvísl in
+    northern Mosfellsbær, near Reykjavik, so Claude's earlier "may be a different waterfall" flag was probably wrong.
+  - **Description:** the developer's original 103-character text was lost. The import returned German text, so Claude wrote a
+    short English description based on it. It is not the developer's original wording.
+- **Verified on the running server (HTTP, as `demo`):**
+  - The trip page lists Day 1–3 with dates (Sat, Jan 9 – Mon, Jan 11), the empty Day 3, and Unscheduled.
+  - The Tungufoss detail page shows Traveler Reviews (empty state, 5 star inputs), the photo credit, and the OSM attribution.
+  - A test review was created (5.0, "1 review") and then deleted, leaving 0 reviews.
+  - Home and Explore return 200.
+- **Backup:** `C:\Users\deana\elsewhere-db-backups\db-restored-20261210-174238.sqlite3`, made with SQLite's backup API and
+  checked (26 destinations).
+- **New standing rule:** never delete, overwrite, or reset the local database without the developer's explicit approval.

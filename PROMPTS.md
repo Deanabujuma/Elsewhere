@@ -842,3 +842,16 @@ long line in the new test file). That stopped the full test run and the browser-
 "243 OK". The line was then fixed and the checks actually ran: **243 OK, 1 skipped**, Ruff clean, migrations clean. The
 browser-log rows (0.5c, 3.1, 3.2) were applied in the follow-up commit. Claude will run the checks before writing results from
 now on.
+
+### Prompt 37 — Correction to a browser report: keyboard navigation (B3 / 0.6)
+> Before proceeding, I need to correct my previous browser verification report. I double-checked B3, and although the "Skip to main content" link appears, the subsequent keyboard navigation did not work as expected.
+>
+> Please update the verification records, investigate the issue, and make any necessary corrections in a new commit. Do not revert the completed work or change the other confirmed results. Allow me to retest B3 before marking it as passed.
+
+**Summary (Claude):**
+- **Record:** 0.6 was recorded as **Fail (partial), re-test pending**. 0.6 had never been marked Pass in the log, so nothing
+  needed reverting. Other results were unchanged.
+- **Investigation (static):** the skip-link markup and focus CSS are correct. A tab-order scan of the live home page found
+  **107 stops** (8 before `<main>`), because each collection card is 2 stops and most cards are off-screen in horizontal rows.
+  This is a plausible cause but not confirmed.
+- **No code change yet:** asked the developer what exactly happened, so the fix targets the real problem.

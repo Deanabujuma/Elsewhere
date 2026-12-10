@@ -931,3 +931,16 @@ stale-server cause stay in the row's history. No code changed.
 
 **Summary (Claude):** 0.7 and 0.8 recorded as **Pass (User)**; their earlier Partial notes are kept as history. All Phase 0 rows
 are now Pass (User). Checked PR #1 for merge readiness; the developer merges it.
+
+### Prompt 44 — PR #1 merged; push Phase 1 and open its PR
+> PR #1 has been successfully merged into main using a merge commit (4283af4). Both checks passed, and I preserved the branch.
+>
+> Please verify the merge, push phase-1-explore, and open its pull request against main. Provide the remaining Phase 1 browser checks, distinguishing between checks I have already completed and those still requiring verification. Avoid repeating previously confirmed tests.
+
+**Summary (Claude):**
+- **Merge verified:** `4283af4` has two parents (`dd4d082`, `05b1402`), and `phase-0-foundation` is contained in `origin/main`.
+- **Phase 1 checked on its own branch** (temporary worktree): 124 tests OK, Ruff clean, no missing migrations. No secret
+  files in the diff.
+- **Pushed and opened PR #2:** `phase-1-explore` → `main`. Not merged.
+- **Browser checks:** all Phase 1 checks (1.1–1.23) are still Not run. Where they overlap Phase 0 checks the developer already
+  passed (375px width, keyboard search), those parts are left out of the new checks.

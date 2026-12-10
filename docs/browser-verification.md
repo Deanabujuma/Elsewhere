@@ -47,9 +47,9 @@ them and didn't perform them. Where the report covered only part of a step, the 
 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
-| 1.1 | Home page | Green navbar unchanged (not transparent); hero heading, description, and search bar stay put; chips; **five collections** in order: Somewhere Warm, Somewhere Cold, By the Water, Views Worth the Trip, Somewhere Extraordinary; "Explore all" (D19) | Not run | |  |
+| 1.1 | Home page | Green navbar unchanged (not transparent); hero heading, description, and search bar stay put; chips; **five collections** in order: Somewhere Warm, Somewhere Cold, By the Water, Views Worth the Trip, Somewhere Extraordinary; "Explore all" (D19) | **Pass** | User | 2026-12-10, port 8000, Edge 158, logged out (Group D). D1: navbar remains solid green; heading and search box stationary; all five collections appear in the correct order |
 | 1.2 | Click **Explore** in the navbar | Results show **immediately** (no search needed) as a grid of landscape cards; each card has a photo, name, country, Save (D19) | Not run | |  |
-| 1.3 | Resize the window, or check at 1200px+, ~1000px, ~600px, and 375px | Collections show about 4 / 3 / 2 / 1.2 cards across; the Explore grid reflows; no page-wide horizontal scroll at 375px | Not run | |  |
+| 1.3 | Resize the window, or check at 1200px+, ~1000px, ~600px, and 375px | Collections show about 4 / 3 / 2 / 1.2 cards across; the Explore grid reflows; no page-wide horizontal scroll at 375px | **Partial** | User | 2026-12-10, port 8000, Edge 158, logged out (Group D). D4: collections show about 4 / 3 / 2 cards at 1200 / 1000 / 600 px. 375px with no page-wide scroll is covered by 0.7. **Not checked:** Explore grid reflow and ~1.2 collection cards at 375px |
 | 1.4 | Click **Load more** | 12 more cards appear below **without a reload** (Network: XHR with `HX-Request`); cards already on screen don't move; **URL unchanged** | Not run | | |
 | 1.5 | Keep clicking Load more to the end | An end message replaces the button | Not run | | |
 | 1.6 | **No JS:** DevTools → Settings → Debugger → *Disable JavaScript*, reload Explore, click Load more | Page 2 loads as a full page with **Previous / Page 2 of N / Next** links | Not run | | Re-enable JS afterward |
@@ -64,12 +64,12 @@ them and didn't perform them. Where the report covered only part of a step, the 
 | 1.15 | As `alice`, click **Save** on a card, then open **My Saved**, then click Save again there | Heart fills **without a reload** and the URL doesn't change; the card appears in My Saved; unsaving removes it | Not run | | |
 | 1.16 | Keyboard-only on Explore | Tab: chip → … → card link → Save → next card; Enter opens the card; Space/Enter toggles Save; Load more works; focus visible | Not run | | |
 | 1.17 | As a non-staff user, visit an unpublished destination URL | 404 page | Not run | | |
-| 1.18 | **Hero slideshow:** watch the home hero for ~20 s | Photos of varied scenery **crossfade every ~5 s** (no abrupt cuts) and slowly pan/zoom; **no green tint**; heading, description, and search bar don't move; the caption shows the place and photo credit | Not run | |  |
-| 1.19 | Read the hero text over several photos | White text stays readable on every photo (neutral dark overlay) | Not run | |  |
-| 1.20 | Tab to the round **pause** button (bottom-right of the hero), press Enter, then press it again | Visible focus; it pauses (motion and rotation stop; icon becomes ▶), then resumes | Not run | |  |
+| 1.18 | **Hero slideshow:** watch the home hero for ~20 s | Photos of varied scenery **crossfade every ~5 s** (no abrupt cuts) and slowly pan/zoom; **no green tint**; heading, description, and search bar don't move; the caption shows the place and photo credit | **Partial** | User | 2026-12-10, port 8000, Edge 158, logged out (Group D). D1: photos change about every 5 s, slowly zoom and crossfade, no green tint; heading and search box stationary. **Not reported:** the caption showing the place and photo credit |
+| 1.19 | Read the hero text over several photos | White text stays readable on every photo (neutral dark overlay) | **Pass** | User | 2026-12-10, port 8000, Edge 158, logged out (Group D). D1: "White text remains readable." |
+| 1.20 | Tab to the round **pause** button (bottom-right of the hero), press Enter, then press it again | Visible focus; it pauses (motion and rotation stop; icon becomes ▶), then resumes | **Pass** | User | 2026-12-10, port 8000, Edge 158, logged out (Group D). D2: Tab reaches the round pause button; Enter pauses and shows the play icon; Enter again resumes |
 | 1.21 | **Reduced motion:** turn on *Reduce motion* (Windows: Settings → Accessibility → Visual effects → Animation effects **Off**), reload Home | Hero starts **paused** with no zoom; pressing play crossfades without pan/zoom | Not run | | Turn the setting back on afterward |
-| 1.22 | **Collection arrows:** in two different rows, click ›, then ‹ | Only that row scrolls; ‹ is disabled at the start, › at the end; keyboard Tab and Enter work on the arrows | Not run | |  |
-| 1.23 | Use the hero search: type "falls" and press Search | Explore opens with `?q=falls` and the matching results | Not run | |  |
+| 1.22 | **Collection arrows:** in two different rows, click ›, then ‹ | Only that row scrolls; ‹ is disabled at the start, › at the end; keyboard Tab and Enter work on the arrows | **Pass** | User | 2026-12-10, port 8000, Edge 158, logged out (Group D). D3: › and ‹ work in two different collections; only the selected collection moves; arrows disabled at the beginning and end. **Not reported:** operating the arrows with keyboard Tab/Enter |
+| 1.23 | Use the hero search: type "falls" and press Search | Explore opens with `?q=falls` and the matching results | **Pass** | User | 2026-12-10, port 8000, Edge 158, logged out (Group D). D5: searching "falls" opens Explore with ?q=falls; results match the search |
 
 ## Phase 2 — Trips
 

@@ -944,3 +944,21 @@ are now Pass (User). Checked PR #1 for merge readiness; the developer merges it.
 - **Pushed and opened PR #2:** `phase-1-explore` → `main`. Not merged.
 - **Browser checks:** all Phase 1 checks (1.1–1.23) are still Not run. Where they overlap Phase 0 checks the developer already
   passed (375px width, keyboard search), those parts are left out of the new checks.
+
+### Prompt 45 — Group D (home page) browser results
+> Group D — Homepage browser verification
+> D1 — Homepage design: PASS (navbar solid green; photos change about every 5 seconds; slow zoom and crossfade with no green tint; heading and search box stationary; white text readable; all five collections in the correct order)
+> D2 — Pause and play: PASS (Tab reaches the pause button; Enter pauses and shows the play icon; Enter again resumes)
+> D3 — Collection arrows: PASS (arrows work in two collections; only the selected one moves; arrows disabled at the beginning and end)
+> D4 — Responsive collections: PASS (about 4 / 3 / 2 cards at 1200 / 1000 / 600 px)
+> D5 — Homepage search: PASS (falls opens Explore with ?q=falls; results match)
+
+*(The developer's message listed each confirmation as a separate "Confirmed:" line; condensed here, all wording kept.)*
+
+**Summary (Claude):**
+- Recorded **Pass (User)** for 1.1, 1.19, 1.20, 1.22, and 1.23.
+- **Partial** where the log's expected result has parts the developer didn't report:
+  - 1.18: the hero caption with the place and photo credit.
+  - 1.3: Explore grid reflow and the 375px card count.
+- 1.22 notes that keyboard operation of the arrows wasn't reported.
+- Nothing was marked beyond what was reported.

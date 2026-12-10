@@ -29,14 +29,15 @@ them and didn't perform them. Where the report covered only part of a step, the 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
 | 0.1a | Open http://127.0.0.1:8000/ | Themed navbar (forest), cream background | **Pass** | User | "I also like the existing forest-green and cream styling." |
-| 0.1b | Scroll to the footer | Footer credits OpenStreetMap contributors and OpenTripMap | Not run | | Not covered by the report |
+| 0.1b | Scroll to the footer | Footer credits OpenStreetMap contributors and OpenTripMap | **Pass** | User | 2026-12-10, on port 8002 (PR #1 code). "I visually verified that the footer displays the correct OpenStreetMap and OpenTripMap attribution." Screenshot held by the developer. Browser version not yet recorded |
 | 0.2a | Open **Sign up** | The password rules are shown | **Pass** | User | "the sign-up page displays the required password rules" |
 | 0.2b | Submit sign-up with a weak or invalid password | Form rejects it with errors; no account created | **Pass** | User | "password validation works" |
-| 0.2c | Complete sign-up as `alice` with a strong password | Redirected and logged in; navbar shows Log out, My Saved, My Trips; **no Import** link | Not run | | Not covered by the report |
+| 0.2c | Complete sign-up as a new regular user | Account created; redirected and logged in | **Pass** | User | 2026-12-10. "I also created a separate regular user account to test registration, which worked successfully." The port 8002 database shows accounts created through sign-up at 17:10 and 17:13 (usernames `demo`, `demo-staff`, both regular). The planned username `alice` was never created, so the developer's `alice` login attempt failed as expected; this is not an app defect |
+| 0.2d | While logged in as a regular user, check the navbar | Log out, My Saved, My Trips shown; **no Import** link | Not run | | Split from 0.2c: not covered by the report |
 | 0.3 | Click **Log out** | Logged out; navbar shows Log in / Sign up | **Pass** | User | "logout works" |
 | 0.4 | Log in with a wrong password | Error message; still logged out | **Pass** | User | "an incorrect password is rejected" |
 | 0.5a | Log in as the staff (superuser) account | Login succeeds | **Pass** | User | "The administrator login works" |
-| 0.5b | While logged in as staff, check the navbar and click **Import** | **Import** shown; placeholder page opens | Not run | | Not covered by the report |
+| 0.5b | While logged in as staff, check the navbar and click **Import** | **Import** shown; the import page opens (on port 8000 this is the real Phase 3 import page, not the Phase 0 placeholder) | **Pass** | User | 2026-12-10, port 8000, as superuser `dabujuma`. "The Import link, location field, category selector, radius selector, and Search button are visible." Screenshot held by the developer. The page loads only; the **live API search was not tested**. The `demo-staff` account's access is still unverified |
 | 0.5c | Logged in as `alice`, visit http://127.0.0.1:8000/import/ | **403 Forbidden** | Not run | | |
 | 0.6 | Keyboard: press Tab from the top of the page | First stop is "Skip to main content"; focus ring visible on every link and button | Not run | | |
 | 0.7 | 375px viewport | Navbar collapses to a hamburger; menu opens with Enter/Space | Not run | | |
@@ -118,3 +119,4 @@ them and didn't perform them. Where the report covered only part of a step, the 
 |---|---|---|---|---|---|
 | 4.1 | Fresh clone → follow the README exactly | App runs; seed loads 20–30 destinations | Not run | | |
 | 4.2 | Repeat the key flows: 1.2, 1.4, 1.12, 1.15, 2.9, 2.12, 3.4, 3.5, 3.9 | As above | Not run | | |
+| 4.3 | Log in with the README demo accounts (`demo`, `demo-staff`) | Both log in | **Pass** (authentication only) | User | 2026-12-10. "I successfully logged in using both the demo and demo-staff accounts." The server wasn't stated. **Staff access is NOT verified:** on port 8002 `demo-staff` is a regular account created through sign-up; the staff demo account exists only on port 8000 |

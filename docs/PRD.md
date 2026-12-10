@@ -129,3 +129,10 @@ workspace edit, PROMPTS.md status, manual-only browser verification, and seed im
 | **Cut:** "add from saved" shortcut on the trip page, dates on day headings, focus restore after reorder (an `aria-live` status is kept), per-stop notes in the UI (admin only) | Phase 2 | The deadline; these were marked Cut in the plan | D-impl-3 |
 | **Cut:** import management command | Phase 3 | Optional in D2; the deadline | D-impl-4 |
 | OpenTripMap built and tested against the **official spec**, not live traffic | Phase 3 | No API key was available during development | D-impl-4; `docs/research/opentripmap.md` |
+
+## 11. Future enhancements (not in v1 scope)
+- **Travel Journals / Traveler Stories:** the developer's idea, recorded 2026-12-10.
+  - Users share personal experiences, photographs, recommendations, and travel tips tied to destinations, and other users can
+    interact with these stories.
+  - **Not implemented and not in current scope.** It would need file uploads (media storage), moderation, and new
+    ownership rules, and would get its own grill-me and design pass.

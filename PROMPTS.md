@@ -750,3 +750,26 @@ copy of this prompt arrived without the instructions attached, and Claude asked 
   **D20** (amends D14).
 - **F6:** REFLECTION.md has Dr. Dana's headings and instructions; the answers are blank.
 - **No further features** after this, per the developer.
+
+### Prompt 33 — Future idea recorded; grouped browser verification
+> I have an idea for a future optional feature called Travel Journals or Traveler Stories, where users can share personal experiences, photographs, recommendations, and travel tips associated with destinations. Other users could interact with these stories.
+>
+> Record this as a future enhancement only. Do not implement it yet or expand the current project scope.
+>
+> Our immediate priority is completing all mandatory grading requirements, browser verification, live API testing, GitHub merges, reflection, and fresh-clone verification.
+>
+> Please guide me efficiently through the remaining browser checks, explaining exactly where to click and what behavior I should observe. Group related checks together when practical.
+>
+> Do not mark anything as passed unless I have actually verified it.
+
+**Summary (Claude):**
+- Recorded Travel Journals in PRD section 11 as **future only**; nothing was implemented.
+- **Browser results the developer has reported so far** (recorded in `docs/browser-verification.md` with their wording):
+  - 0.1b footer: Pass on 8002.
+  - 0.2c registration: Pass.
+  - 4.3 demo logins: Pass, authentication only.
+  - 0.5b staff Import page: Pass on 8000 as superuser, page load only.
+- **Correction found while recording:** on the 8002 (Phase 0 copy) database, `demo` and `demo-staff` were created through
+  sign-up as regular users. The developer's `alice` login failed because that account never existed. From here on,
+  verification uses port 8000 only.
+- Checks are now given in groups.

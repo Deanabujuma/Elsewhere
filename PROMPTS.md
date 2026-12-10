@@ -471,3 +471,14 @@ It asked for approvals.
   password validation (0.2b), logout (0.3), wrong password rejected (0.4), and admin login (0.5a). Steps the report didn't cover were
   split out and left **Not run**: footer (0.1b), completing sign-up and the regular nav (0.2c), the staff Import link (0.5b),
   non-staff 403 (0.5c), keyboard (0.6), 375px (0.7), and no-CDN (0.8). The browser/version wasn't reported.
+
+### Prompt 22 — D18 approved
+> I approve the D18 Pinterest-style Explore design, including newest-first ordering, two columns on mobile, and no random shuffle.
+>
+> Keep the destination feed visual and discovery-first, with beautiful imagery, category browsing, saving, and Load More.
+>
+> I understand the prototype is not the finished application. Please preserve these design decisions for Phase 1.
+>
+> For Phase 0, I will report the remaining browser-verification results. Record only checks I actually performed, and do not merge PR #1 until I approve it.
+
+**Summary (Claude):** Marked D18 as approved in `docs/decisions.md`. No browser results recorded (none reported yet). PR #1 stays open, unmerged.

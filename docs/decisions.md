@@ -1137,6 +1137,9 @@ final approver.
 
 ## D18 — Explore: Pinterest-style discovery feed (user-directed change after the Phase 0 browser review)
 
+**Status: APPROVED by the developer (2026-12-10)**, including newest-first ordering, 2 columns on mobile, and no random
+shuffle. To be implemented in Phase 1, keeping the feed visual and discovery-first: imagery, category browsing, saving, and Load more.
+
 **Trigger:** the developer's **actual Phase 0 browser review** (2026-12-10). The developer asked that discovery work like
 "Pinterest for travel inspiration": a visually rich feed is the main experience, and search, sort, and filter are secondary.
 This **changes parts of D5, D6, D17, and the phase plan.** Phase 0 authentication is unchanged and isn't rebuilt.

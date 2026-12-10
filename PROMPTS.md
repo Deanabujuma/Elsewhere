@@ -773,3 +773,42 @@ copy of this prompt arrived without the instructions attached, and Claude asked 
   sign-up as regular users. The developer's `alice` login failed because that account never existed. From here on,
   verification uses port 8000 only.
 - Checks are now given in groups.
+
+### Prompt 34 — Investigate a 403 on Import as the superuser
+> I confirmed that the regular demo account does not display the Import link, while my superuser account, dabujuma, does.
+>
+> However, when attempting to use Import as dabujuma on port 8000, I encountered a 403 Forbidden error.
+>
+> Please investigate whether this is a Django authorization issue or an OpenTripMap API authentication issue. Check the server logs, my account's staff and superuser permissions, the importer view, and whether the API key is configured without exposing its value.
+>
+> Do not weaken the existing authorization rules. Regular users must remain blocked from the importer.
+>
+> Identify the root cause before making changes, and run the relevant tests if a fix is necessary.
+
+**Summary (Claude). Investigation only; no code changed:**
+- **Account:** `dabujuma` has is_staff and is_superuser. `staff_required` allows any staff user.
+- **API key:** `OPENTRIPMAP_API_KEY` is **empty** in `.env`. With no key, the importer returns a **200** page saying "not
+  configured" and makes no HTTP call. No OpenTripMap error ever produces a 403 status (`importer/tests/test_views.py`). So
+  **this isn't an API authentication issue**.
+- **Reproduced against port 8000 over HTTP:** `demo-staff` → `/import/` 200 (4 of 4 requests) and search → 200 "not configured";
+  `demo` → 403 (4 of 4). Permission tests: 14 OK. **Django authorization works as designed.**
+- **Likely cause** (to be confirmed by the developer from the navbar's "Log out (username)"): browsers share one session
+  cookie for `127.0.0.1` across **all ports and tabs**. Logging in as `demo` for checks A1/A2 replaced the superuser's session,
+  so a page still showing the earlier navbar sent the Import request as `demo` → a correct 403. The
+  developer's terminal log isn't readable from this session, so this is inferred, not proven.
+- **Also found:** two `runserver` processes (the developer's own, started 11:05 and 11:28) were both listening on port 8000.
+  They serve the same code and database, so they aren't the cause, but one should be stopped. Claude stopped only its own
+  servers on 8001 and 8002 to remove cross-port cookie confusion.
+
+### Prompt 35 — Confirmed results after the 403 investigation
+> I confirmed that the regular demo account does not display Import in the navigation bar. When logged in as dabujuma, the Import link appears and successfully opens the Import from OpenTripMap page, including the Location, Category, and Radius fields.
+>
+> The previous 403 occurred when I accessed the protected URL while logged out. Superuser access is working correctly.
+>
+> Record these confirmed results as Pass. Direct URL access while logged in as demo and live API functionality remain unverified.
+
+**Summary (Claude):**
+- Recorded **0.2d Pass** and **0.5b reconfirmed** (User). **0.5c stays Not run.**
+- **Discrepancy noted, not changed:** an anonymous GET to `/import/` on port 8000 returned **302 → login** in 4 of 4 HTTP
+  requests. A logged-out 403 happens only for a POST without a CSRF token. The earlier 403 therefore most likely came while the
+  browser's shared `127.0.0.1` session belonged to `demo`. This is inferred; the developer's server log wasn't available.

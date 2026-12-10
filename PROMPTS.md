@@ -1073,3 +1073,16 @@ readiness.
   request. The key was most likely not saved.
 - `.env.example` also has no value (good: it's public). `.env` is git-ignored and nothing is staged.
 - No key value was displayed.
+
+### Prompt 56 — Verify the key and run the live API test
+> Saved the .env file and restarted the server. Please verify the API key is present without displaying it, run the live API test, and confirm whether the integration works.
+
+**Summary (Claude). The key was never displayed:**
+- **Key present:** `.env` was saved at 17:03; the key is 57 characters, with no quotes or spaces.
+- **Live test:** `OPENTRIPMAP_LIVE_TESTS=1 ... test importer.tests.test_isolation.LiveSmokeTest` **FAILED**. OpenTripMap returned
+  **HTTP 401 Unauthorized**, which the client maps to `NotConfigured`, the friendly "missing or invalid" message, as designed.
+- **Cause:** the first 56 characters are a valid-looking key (lowercase hex). Position 57 is **one extra uppercase letter**,
+  likely a stray keystroke after pasting. A diagnostic request with only the first 56 characters (in memory; `.env` not
+  modified) returned **HTTP 200** for "Reykjavik".
+- **Not yet verified:** the live test passing with the corrected `.env`, and the browser import flow. The developer was asked to
+  remove the extra character, since Claude doesn't edit the secret file.

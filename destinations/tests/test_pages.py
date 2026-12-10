@@ -10,14 +10,105 @@ from .factories import make_destination
 
 
 class HomeTests(TestCase):
-    def test_home_shows_hero_chips_and_real_feed(self):
-        make_destination(name="Navagio Beach")
+    def test_home_keeps_hero_text_search_and_links(self):
+        make_destination(name="Navagio Beach", category="beach")
         response = self.client.get(reverse("home"))
         self.assertContains(response, "Find your elsewhere")
         self.assertContains(response, "Navagio Beach")
         self.assertContains(response, f'action="{reverse("destinations:explore")}"')
         self.assertContains(response, "?category=beach")
         self.assertContains(response, "Explore all")
+        self.assertNotContains(response, "el-masonry")
+
+
+class CollectionTests(TestCase):
+    """Horizontal home collections with independent arrows (D19)."""
+
+    def setUp(self):
+        self.beach = make_destination(name="Warm Beach", category="beach", climate="warm")
+        self.peak = make_destination(name="Cold Peak", category="mountain", climate="cold")
+        self.cave = make_destination(name="Odd Cave", category="cave", climate="mild")
+        self.hidden = make_destination(
+            name="Draft Lake", category="lake", climate="warm", is_published=False, description=""
+        )
+
+    def rows(self):
+        return {
+            c["key"]: [d.name for d in c["destinations"]]
+            for c in self.client.get(reverse("home")).context["collections"]
+        }
+
+    def test_membership(self):
+        rows = self.rows()
+        self.assertEqual(rows["warm"], ["Warm Beach"])
+        self.assertEqual(rows["cold"], ["Cold Peak"])
+        self.assertEqual(rows["water"], ["Warm Beach"])
+        self.assertEqual(rows["views"], ["Cold Peak"])
+        self.assertEqual(rows["extraordinary"], ["Odd Cave"])
+
+    def test_titles_in_order(self):
+        html = self.client.get(reverse("home")).content.decode()
+        titles = [
+            "Somewhere Warm",
+            "Somewhere Cold",
+            "By the Water",
+            "Views Worth the Trip",
+            "Somewhere Extraordinary",
+        ]
+        positions = [html.index(t) for t in titles]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_unpublished_never_listed(self):
+        self.assertNotIn("Draft Lake", self.client.get(reverse("home")).content.decode())
+
+    def test_empty_collection_hidden(self):
+        self.cave.delete()
+        self.assertNotIn("extraordinary", self.rows())
+        self.assertNotContains(self.client.get(reverse("home")), "Somewhere Extraordinary")
+
+    def test_each_row_has_its_own_arrows(self):
+        html = self.client.get(reverse("home")).content.decode()
+        for key in ["warm", "cold", "water", "views", "extraordinary"]:
+            self.assertIn(f'id="row-{key}"', html)
+            self.assertEqual(html.count(f'aria-controls="row-{key}"'), 2, key)
+        self.assertIn('aria-label="Scroll Somewhere Warm left"', html)
+        self.assertIn('aria-label="Scroll Somewhere Warm right"', html)
+
+    def test_row_cap(self):
+        for _ in range(15):
+            make_destination(category="beach", climate="warm")
+        self.assertEqual(len(self.rows()["warm"]), 12)
+
+
+class HeroTests(TestCase):
+    """Rotating, attributed destination photos behind the hero (D19)."""
+
+    def test_slides_use_published_destination_photos_with_credits(self):
+        from destinations.views import HERO_SLUGS
+
+        a = make_destination(name="Navagio Beach", slug=HERO_SLUGS[0], image_credit="Photo: A")
+        b = make_destination(name="Matterhorn", slug=HERO_SLUGS[1], image_credit="Photo: B")
+        make_destination(name="Hidden", slug=HERO_SLUGS[2], is_published=False, description="")
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertEqual(html.count('class="el-hero-slide'), 2)
+        self.assertIn(a.image_url, html)
+        self.assertIn(b.image_url, html)
+        self.assertIn("Photo: A", html)
+        self.assertIn('data-credit="Photo: B"', html)
+        self.assertIn("el-hero-slide is-active", html)  # first slide visible without JS
+
+    def test_pause_control_and_no_slides_fallback(self):
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertNotIn("el-hero-slide", html)
+        self.assertNotIn("el-hero-toggle", html)
+        from destinations.views import HERO_SLUGS
+
+        make_destination(slug=HERO_SLUGS[0])
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertIn('class="el-hero-toggle', html)
+        self.assertIn('aria-pressed="false"', html)
+        self.assertIn("Pause background slideshow", html)
+        self.assertIn("js/elsewhere.js", html)
 
     def test_nav_says_explore(self):
         html = self.client.get(reverse("home")).content.decode()

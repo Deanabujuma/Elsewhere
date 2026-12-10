@@ -2,7 +2,13 @@
 {% block title %}Find your elsewhere{% endblock %}
 {% block content %}
 <section class="el-hero" aria-labelledby="hero-title">
-  <div class="container py-5">
+  {% if hero_slides %}
+    {% comment %}Rotating destination photos (D19). Decorative: the visible caption carries the credit.{% endcomment %}
+    <div class="el-hero-media" aria-hidden="true">
+      {% for slide in hero_slides %}<img class="el-hero-slide{% if forloop.first %} is-active{% endif %}" src="{{ slide.image_url }}" alt="" decoding="async"{% if not forloop.first %} loading="lazy"{% endif %} data-name="{{ slide.name }}" data-credit="{{ slide.image_credit }}" onerror="this.remove()">{% endfor %}
+    </div>
+  {% endif %}
+  <div class="container pt-5 el-hero-content">
     <h1 id="hero-title">Find your elsewhere.</h1>
     <p class="lead">Hidden beaches, quiet waterfalls, hot springs, and the landmarks worth the detour.</p>
     <form class="el-hero-search d-flex gap-2 mt-4" role="search" method="get" action="{% url 'destinations:explore' %}">
@@ -11,20 +17,23 @@
       <button class="btn btn-primary px-4" type="submit">Search</button>
     </form>
   </div>
+  {% if hero_slides %}
+    <div class="el-hero-footer">
+      <p class="el-hero-credit" id="hero-credit">{{ hero_slides.0.name }} · {{ hero_slides.0.image_credit }}</p>
+      <button type="button" class="el-hero-toggle" aria-pressed="false" aria-label="Pause background slideshow" title="Pause or play the background slideshow" hidden><span class="el-icon-pause" aria-hidden="true">❚❚</span><span class="el-icon-play" aria-hidden="true">▶</span></button>
+    </div>
+  {% endif %}
 </section>
+
 <div class="container py-5">
-  <nav class="el-chips mb-3" aria-label="Explore by category">
+  <nav class="el-chips mb-4" aria-label="Explore by category">
     {% for value, label in categories %}<a class="el-chip" href="{% url 'destinations:explore' %}?category={{ value }}">{{ label }}</a>{% endfor %}
   </nav>
-  <div class="d-flex justify-content-between align-items-baseline">
-    <h2>Fresh inspiration</h2>
-    <a href="{% url 'destinations:explore' %}">Explore all →</a>
-  </div>
-  {% if page_obj.object_list %}
-    {% include "destinations/partials/masonry.html" with destinations=page_obj.object_list %}
-    <p class="text-center mt-3"><a class="btn btn-outline-primary px-4" href="{% url 'destinations:explore' %}">Explore all</a></p>
-  {% else %}
+  {% for collection in collections %}
+    {% include "destinations/partials/collection.html" %}
+  {% empty %}
     <p class="el-muted">No destinations yet. Run <code>manage.py seed_destinations</code>.</p>
-  {% endif %}
+  {% endfor %}
+  <p class="text-center mt-4"><a class="btn btn-outline-primary px-4" href="{% url 'destinations:explore' %}">Explore all</a></p>
 </div>
 {% endblock %}

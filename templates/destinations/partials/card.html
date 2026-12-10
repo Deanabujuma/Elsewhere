@@ -1,5 +1,5 @@
-{% comment %}Masonry card (D18): photo, name, country, Save. Whole card opens detail via stretched-link.{% endcomment %}<article class="el-pin{% if not destination.is_published %} el-unavailable{% endif %}">
-  <div class="el-img-box {{ destination.aspect_class }}">{% include "destinations/partials/destination_image.html" %}</div>
+{% comment %}Landscape card (D19): photo, name, country, Save. Whole card opens detail via stretched-link.{% endcomment %}<article class="el-pin{% if not destination.is_published %} el-unavailable{% endif %}">
+  <div class="el-img-box">{% include "destinations/partials/destination_image.html" %}</div>
   <div class="el-pin-body">
     <div class="flex-grow-1 min-w-0">
       {% if destination.is_published %}

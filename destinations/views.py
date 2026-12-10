@@ -19,6 +19,44 @@ SORTS = {
 }
 DEFAULT_SORT = "newest"
 
+C = Destination.Category
+# Home collections (D19): (key, title, blurb, filter). Rows overlap on purpose.
+COLLECTIONS = [
+    ("warm", "Somewhere Warm", "Sun, sand, and sun-baked stone.", Q(climate="warm")),
+    ("cold", "Somewhere Cold", "Ice, snow, and crisp mountain air.", Q(climate="cold")),
+    (
+        "water",
+        "By the Water",
+        "Beaches, lakes, and waterfalls.",
+        Q(category__in=[C.BEACH, C.LAKE, C.WATERFALL]),
+    ),
+    (
+        "views",
+        "Views Worth the Trip",
+        "Peaks and parks that earn the climb.",
+        Q(category__in=[C.MOUNTAIN, C.NATIONAL_PARK]),
+    ),
+    (
+        "extraordinary",
+        "Somewhere Extraordinary",
+        "Caves, hot springs, and landscapes that look unreal.",
+        Q(category__in=[C.CAVE, C.HOT_SPRING, C.LANDMARK]),
+    ),
+]
+ROW_SIZE = 12
+# Hero slideshow (D19): seed destinations chosen for visual variety. Photos and credits come
+# from the destination records; missing or unpublished slugs are skipped.
+HERO_SLUGS = [
+    "navagio-beach",  # tropical beach
+    "matterhorn",  # snowy mountain
+    "moraine-lake",  # colorful lake
+    "plitvice-lakes",  # waterfalls and forest
+    "grand-prismatic-spring",  # unusual landscape
+    "lake-hillier",  # pink lake
+    "skogafoss",  # waterfall
+    "antelope-canyon",  # unusual landscape
+]
+
 
 def _saved_ids(user):
     if not user.is_authenticated:
@@ -74,11 +112,26 @@ def _feed_context(request):
 
 
 def home(request):
-    context = _feed_context(request)
-    context["page_obj"] = Paginator(
-        Destination.objects.published().order_by("-created_at", "-pk"), PAGE_SIZE
-    ).get_page(1)
-    return render(request, "home.html", context)
+    published = Destination.objects.published().order_by("-created_at", "-pk")
+    collections = []
+    for key, title, blurb, rule in COLLECTIONS:
+        destinations = list(published.filter(rule)[:ROW_SIZE])
+        if destinations:  # an empty row would only show two dead arrows
+            collections.append(
+                {"key": key, "title": title, "blurb": blurb, "destinations": destinations}
+            )
+    by_slug = {d.slug: d for d in published.filter(slug__in=HERO_SLUGS).exclude(image_url="")}
+    return render(
+        request,
+        "home.html",
+        {
+            "collections": collections,
+            "hero_slides": [by_slug[s] for s in HERO_SLUGS if s in by_slug],
+            "categories": [c for c in Destination.Category.choices if c[0] != "other"],
+            "saved_ids": _saved_ids(request.user),
+            "next_url": request.get_full_path(),
+        },
+    )
 
 
 @vary_on_headers("HX-Request", "HX-Target")

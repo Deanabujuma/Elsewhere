@@ -1,0 +1,16 @@
+{% comment %}One horizontal home collection (D19). Arrows are hidden until elsewhere.js enables them;
+without JS the row still scrolls by touch, trackpad, or Shift+wheel, and Tab moves through its cards.{% endcomment %}<section class="el-collection" aria-labelledby="col-{{ collection.key }}">
+  <div class="el-collection-head">
+    <div>
+      <h2 class="h3 mb-0" id="col-{{ collection.key }}">{{ collection.title }}</h2>
+      <p class="el-muted mb-0">{{ collection.blurb }}</p>
+    </div>
+    <div class="el-row-nav">
+      <button type="button" class="el-row-btn" data-dir="-1" aria-controls="row-{{ collection.key }}" aria-label="Scroll {{ collection.title }} left" hidden><span aria-hidden="true">‹</span></button>
+      <button type="button" class="el-row-btn" data-dir="1" aria-controls="row-{{ collection.key }}" aria-label="Scroll {{ collection.title }} right" hidden><span aria-hidden="true">›</span></button>
+    </div>
+  </div>
+  <ul class="el-row" id="row-{{ collection.key }}">
+    {% for destination in collection.destinations %}<li class="el-row-item">{% include "destinations/partials/card.html" %}</li>{% endfor %}
+  </ul>
+</section>

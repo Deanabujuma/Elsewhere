@@ -5,7 +5,7 @@
   <h1>My Saved</h1>
   <p class="el-muted">Places you've kept for later.</p>
   {% if saves %}
-    <div class="el-masonry">{% for save in saves %}{% with destination=save.destination %}{% include "destinations/partials/card.html" %}{% endwith %}{% endfor %}</div>
+    <div class="el-grid">{% for save in saves %}{% with destination=save.destination %}{% include "destinations/partials/card.html" %}{% endwith %}{% endfor %}</div>
   {% else %}
     <div class="el-panel text-center">
       <p class="fw-semibold mb-1">Nothing saved yet.</p>

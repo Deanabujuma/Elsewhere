@@ -1,4 +1,4 @@
-"""Explore feed: masonry, chips, search, sort, Load more, non-JS pagination (D5, D18)."""
+"""Explore: card grid, chips, search, sort, Load more, non-JS pagination (D5, D18, D19)."""
 
 import responses
 from django.test import TestCase
@@ -41,7 +41,8 @@ class FeedTests(TestCase):
         self.assertIn("Iceland", html)
         self.assertIn(reverse("destinations:detail", args=[d.slug]), html)
         self.assertIn("stretched-link", html)
-        self.assertIn(d.aspect_class, html)
+        self.assertIn('class="el-grid"', html)  # landscape grid, not masonry (D19)
+        self.assertNotIn("el-masonry", html)
         self.assertIn("img/placeholder.svg", html)  # onerror fallback (D12)
 
     def test_empty_state(self):

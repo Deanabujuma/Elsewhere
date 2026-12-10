@@ -1,0 +1,11 @@
+{% comment %}The action cell after an Import (D7). Swapped into the result row by HTMX.{% endcomment %}<div aria-live="polite">
+{% if error %}
+  <span class="text-danger small" role="alert">{{ error }}</span>
+{% elif created %}
+  <span class="badge text-bg-success">Imported</span>
+  <a class="small" href="{% url 'admin:destinations_destination_change' destination.pk %}">Review {{ destination.name }} in admin</a>
+{% else %}
+  <span class="badge text-bg-secondary">Already imported</span>
+  <a class="small" href="{% url 'admin:destinations_destination_change' destination.pk %}">Open in admin</a>
+{% endif %}
+</div>

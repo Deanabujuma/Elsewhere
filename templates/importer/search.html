@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Import from OpenTripMap{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1>Import from OpenTripMap</h1>
+  <p class="el-muted">Staff only. Imports arrive as <strong>unpublished drafts</strong>: review the name, description, category, region, image, and credit in the admin, then publish.</p>
+  <form class="el-panel row g-3 align-items-end" method="get" action="{% url 'importer:search' %}"
+        hx-get="{% url 'importer:search' %}" hx-target="#import-results" hx-push-url="true" hx-indicator="#import-loading">
+    <div class="col-md-5">
+      <label class="form-label fw-semibold" for="{{ form.location.id_for_label }}">Location</label>
+      <input class="form-control" type="text" name="location" id="{{ form.location.id_for_label }}" value="{{ form.location.value|default_if_none:'' }}" placeholder="e.g. Reykjavik" required maxlength="100">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold" for="{{ form.category.id_for_label }}">Category</label>
+      <select class="form-select" name="category" id="{{ form.category.id_for_label }}">
+        {% for value, label in form.fields.category.choices %}<option value="{{ value }}"{% if form.category.value == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold" for="{{ form.radius.id_for_label }}">Radius</label>
+      <select class="form-select" name="radius" id="{{ form.radius.id_for_label }}">
+        {% for value, label in form.fields.radius.choices %}<option value="{{ value }}"{% if form.radius.value|stringformat:'s' == value|stringformat:'s' %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button class="btn btn-primary w-100" type="submit">Search</button></div>
+  </form>
+  <p id="import-loading" class="htmx-indicator el-muted mt-2" role="status">Searching OpenTripMap…</p>
+  <div id="import-results" class="mt-3">{% include "importer/partials/results.html" %}</div>
+  <p class="small el-muted mt-4">Place data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via <a href="https://opentripmap.com">OpenTripMap</a>.</p>
+</div>
+{% endblock %}

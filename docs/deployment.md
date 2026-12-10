@@ -25,8 +25,9 @@ When `DEBUG` is off, `config/settings.py` enables secure cookies, HSTS, SSL redi
 - **Email:** password reset and verification are out of scope (D3). Email uses the console backend.
 
 ## Known limitations (v1)
-- **OpenTripMap:** the import code and tests follow the official OpenAPI spec. **No live API call has been verified yet**
-  (no key was available during development). The live checklist in `docs/research/opentripmap.md` is pending.
+- **OpenTripMap:** the import code and tests follow the official OpenAPI spec. **Live API verified 2026-12-10** with the developer's key
+  (in local `.env` only): the `OPENTRIPMAP_LIVE_TESTS=1` smoke test passed, and a staff search through the running server
+  returned results. Offline tests still use fixtures synthesized from the spec.
   - Imported places get a 2-letter country code and no region; staff complete these in the admin before publishing.
 - **Images** are hot-linked from Wikimedia Commons (1280px). If the host is unreachable, a local placeholder appears; the home
   hero falls back to a dark background. 21 of 25 seed photos were awaiting the developer's visual review when this was written

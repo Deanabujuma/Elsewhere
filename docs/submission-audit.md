@@ -40,7 +40,7 @@ default), Ruff clean, `makemigrations --check` clean, coverage 97%.
 | # | Feature | Evidence | Status |
 |---|---|---|---|
 | C1 | **HTMX:** partial-page updates | `django-htmx` middleware; `templates/destinations/partials/save_button.html` (Save), `feed_block.html` (Load more), `chips.html` and `explore.html` (filters/search), `templates/trips/partials/item_list.html` (reorder, day, remove), `templates/importer/partials/results.html` and `row.html` (search, import). Tests assert partial templates and the `Vary` header | 🟡 rows 1.4, 1.7, 1.15, 2.9, 2.19, 3.3, 3.4 Not run |
-| C2 | **External API:** consumes OpenTripMap | `importer/services/opentripmap.py` (client), `mapping.py`, `importing.py`, `importer/views.py`. Tests mock HTTP with `responses` (`importer/tests/`). Research: `docs/research/opentripmap.md` | 🟡 **Never called live.** No key was available, and the fixtures are synthesized from the spec. **Live verification is a priority** (rows 3.3–3.11; `OPENTRIPMAP_LIVE_TESTS=1` smoke test) |
+| C2 | **External API:** consumes OpenTripMap | `importer/services/opentripmap.py` (client), `mapping.py`, `importing.py`, `importer/views.py`. Tests mock HTTP with `responses` (`importer/tests/`). Research: `docs/research/opentripmap.md` | ✅ **Live call verified 2026-12-10:** `LiveSmokeTest` passed with `OPENTRIPMAP_LIVE_TESTS=1`, and a staff search through the running server returned results (an HTTP check by Claude). The browser import flow (rows 3.3–3.7, 3.11) is pending the developer |
 
 ## D. Mandatory: process (Phase 2, Design and Build)
 

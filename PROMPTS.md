@@ -1086,3 +1086,17 @@ readiness.
   modified) returned **HTTP 200** for "Reykjavik".
 - **Not yet verified:** the live test passing with the corrected `.env`, and the browser import flow. The developer was asked to
   remove the extra character, since Claude doesn't edit the secret file.
+
+### Prompt 57 — Rerun the live test; PR #3 merged; open PR #4
+> API key typo fixed, .env saved, server restarted, and PR #3 merged. Please rerun the live API test, confirm the merge, and open PR #4 for Phase 3.
+
+**Summary (Claude). The key was never displayed:**
+- **Key:** now 56 characters, lowercase hex.
+- **Live test:** `OPENTRIPMAP_LIVE_TESTS=1 ... LiveSmokeTest` **passed** (geoname → radius → details).
+- **Running server (port 8000, one listener):** logged in as `demo-staff` over HTTP and searched Reykjavik / waterfalls / 50 km
+  → HTTP 200 with 9 importable results (e.g. Tungufoss, with distances). Nothing was imported. The key does not appear in the
+  page. This was an HTTP check, not a browser check.
+- **Merge verified:** `e396535` (parents `7f053c0` + `ed2db3e`); `phase-2-trips` is in `main`.
+- **Pushed `phase-3-import` and opened PR #4** against `main` (230 tests OK, 1 skipped on that branch). Not merged.
+- **Docs updated:** `docs/deployment.md` (known limitations) and `docs/submission-audit.md` row C2 now record the live
+  verification. Browser rows 3.3–3.7 and 3.11 stay Not run until the developer reports them.

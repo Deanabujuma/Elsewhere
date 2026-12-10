@@ -1309,3 +1309,31 @@ navigation bar**. That earlier message never reached Claude's session; the clari
   Claude).
 - `elsewhere.js` can't be syntax-checked automatically here (no Node.js). It was reviewed by hand and must be confirmed in the
   browser.
+
+### D-impl-3 — Phase 2 Trips (2026-12-10)
+- **Branching:** `phase-2-trips` was branched from `phase-1-explore`, which includes the D19 approval commit. PR #1 is still
+  open. The Phase 2 PR is opened only after the Phase 1 PR is merged.
+- **Models:** `Itinerary` has a `CheckConstraint` (end ≥ start) and `clean()`. `ItineraryItem` has
+  `UniqueConstraint(itinerary, destination)`, a `CheckConstraint` (day ≥ 1 or NULL), and PROTECT on the destination.
+  Default ordering is (day NULLS LAST, position, pk). Error messages are user-facing ("This destination is already in this
+  trip.", "Day 6 is outside this 5-day trip…").
+- **Services** (`trips/services.py`, plain functions):
+  - `add_stop`, `set_stop_day`, `move_stop`, and `update_itinerary_dates` each run in `transaction.atomic()`.
+  - `move_stop` locks rows with `select_for_update`.
+  - `group_stops` builds the day groups for the template.
+  - `moved_message` builds the singular or plural D10 message.
+- **Add a stop:** a POST from the destination page to `/trips/add-stop/` with `itinerary`, `destination`, and an optional
+  `day_number`.
+  - The trip is looked up by owner (another user's trip → 404); the destination through `published()` (D11 → 404).
+  - Validation errors are shown as messages on the destination page.
+  - Non-numeric ids → 404, never 500.
+- **HTMX:** move, set-day, and remove return `trips/partials/item_list.html`, which includes an `aria-live` status line.
+  Without HTMX they redirect with a message. Trip create, edit, and delete are normal forms.
+- **Cut, per the plan:** the "add from saved" shortcut on the trip page, dates on day headings, focus restore after a swap
+  (the `aria-live` status is kept), D10 #10 as a view test (the atomicity test is kept at the service level), and per-stop notes
+  in the UI (the field exists, admin only).
+- **Test results:** 62 new trip tests, written first. The first run failed with import errors, as expected. After the code,
+  one test failed because of the test itself: it matched the word "Unscheduled" in hidden help text instead of the heading. The
+  test was tightened to match headings.
+  - Final: **186 tests OK**, Ruff clean, `makemigrations --check` clean, `check` clean, coverage **97%** (trips 95–97%).
+- **Browser checks:** Phase 2 rows 2.4–2.22 are **Not run**.

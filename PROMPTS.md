@@ -639,3 +639,12 @@ session. A search of the session transcript found only this clarification. Promp
 - **Design:** D19 marked visually approved in `decisions.md`. Browser rows 1.1–1.23 stay Not run.
 - **Phase 2:** started on `phase-2-trips`, branched from `phase-1-explore`. PRs for Phases 1 and 2 are opened only after the
   previous PR is merged.
+
+**Phase 2 implementation summary (Claude), for Prompt 28:**
+- Branch `phase-2-trips`. Tests were written first (62 new): models, services (D9 reorder, D10 date changes, atomicity), views
+  (CRUD, ownership 404s, add/remove/set-day, HTMX partials, D11 unpublished stops).
+- **Results:** the first run failed with import errors (no code yet), as expected. One later failure was a test bug (it matched
+  hidden help text, not the "Unscheduled" heading); the test was fixed.
+- **Final:** 186 tests OK; Ruff clean; migrations check clean; coverage 97%.
+- **Cuts (per the plan):** "add from saved" shortcut, dates on day headings, focus restore after a reorder.
+- The local database was migrated. Browser rows 2.4–2.22 stay **Not run**.

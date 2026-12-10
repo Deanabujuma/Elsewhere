@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete {{ trip.title }}{% endblock %}
+{% block content %}
+<div class="container py-5 el-narrow">
+  <div class="el-panel">
+    <h1 class="h3">Delete “{{ trip.title }}”?</h1>
+    <p>This removes the trip and its {{ trip.items.count }} stop{{ trip.items.count|pluralize }}. The destinations themselves stay in Elsewhere.</p>
+    <form method="post">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">Delete trip</button>
+      <a class="btn btn-link" href="{{ trip.get_absolute_url }}">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

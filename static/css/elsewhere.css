@@ -211,3 +211,27 @@ h1, h2, h3, .el-serif { font-family: var(--el-serif); color: var(--el-forest); }
 @media (min-width: 992px) { .el-row-item { flex-basis: calc((100% - 2rem) / 3); } }
 @media (min-width: 1200px) { .el-row-item { flex-basis: calc((100% - 3rem) / 4); } }
 .el-hero-content { padding-bottom: 4.75rem; } /* room for the credit and pause button */
+
+/* ---- Trips (Phase 2: D4, D9, D10, D11) ---- */
+.el-trip-card { position: relative; }
+.el-trip-card a { color: var(--el-forest); text-decoration: none; }
+.el-trip-status:empty { display: none; }
+.el-trip-status { font-weight: 600; color: var(--el-forest); margin: 0.75rem 0; }
+.el-day { margin-top: 1.75rem; }
+.el-day-heading { border-bottom: 2px solid var(--el-sand); padding-bottom: 0.35rem; }
+.el-stops { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+.el-stop {
+  display: grid; grid-template-columns: 96px 1fr auto; gap: 0.9rem; align-items: center;
+  background: #fff; border-radius: var(--el-radius); box-shadow: var(--el-shadow); padding: 0.6rem;
+}
+.el-stop-thumb { border-radius: calc(var(--el-radius) - 4px); }
+.el-stop-main h3 a { color: var(--el-forest); }
+.el-stop-day { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.el-stop-day input { width: 5rem; }
+.el-stop-actions { display: flex; gap: 0.4rem; align-items: center; }
+.el-move { min-width: 2.5rem; min-height: 2.5rem; font-size: 1.1rem; }
+.el-move:disabled { opacity: 0.35; }
+@media (max-width: 575.98px) {
+  .el-stop { grid-template-columns: 72px 1fr; }
+  .el-stop-actions { grid-column: 1 / -1; justify-content: flex-end; }
+}

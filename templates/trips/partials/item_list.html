@@ -1,0 +1,53 @@
+{% comment %}Stops grouped by day, Unscheduled last (D9). Swapped whole by HTMX after move/day/remove.{% endcomment %}<div id="itinerary-stops">
+  <p class="el-trip-status" role="status" aria-live="polite">{{ status }}</p>
+  {% if error %}<div class="alert alert-danger py-2" role="alert">{{ error }}</div>{% endif %}
+  {% for group in groups %}
+    <section class="el-day" aria-labelledby="day-heading-{{ forloop.counter }}">
+      <h2 class="h4 el-day-heading" id="day-heading-{{ forloop.counter }}">{{ group.label }}</h2>
+      <ol class="el-stops">
+        {% for item in group.items %}{% with destination=item.destination %}
+          <li class="el-stop{% if not destination.is_published %} el-unavailable{% endif %}">
+            <div class="el-stop-thumb el-img-box">{% include "destinations/partials/destination_image.html" %}</div>
+            <div class="el-stop-main">
+              {% if destination.is_published %}
+                <h3 class="h6 mb-0"><a href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></h3>
+              {% else %}
+                <h3 class="h6 mb-0">{{ destination.name }}</h3>
+                <span class="badge text-bg-warning">No longer available</span>
+              {% endif %}
+              <p class="el-muted small mb-2">{{ destination.country }}</p>
+              <form class="el-stop-day" method="post" action="{% url 'trips:set_day' trip.pk item.pk %}"
+                    hx-post="{% url 'trips:set_day' trip.pk item.pk %}" hx-target="#itinerary-stops" hx-swap="outerHTML">
+                {% csrf_token %}
+                <label class="small" for="day-{{ item.pk }}">Day</label>
+                <input class="form-control form-control-sm" type="number" min="1"{% if trip.length %} max="{{ trip.length }}"{% endif %}
+                       id="day-{{ item.pk }}" name="day_number" value="{{ item.day_number|default_if_none:'' }}" aria-describedby="day-help-{{ item.pk }}">
+                <button class="btn btn-sm btn-outline-primary" type="submit">Set day<span class="visually-hidden"> for {{ destination.name }}</span></button>
+                <span class="visually-hidden" id="day-help-{{ item.pk }}">Leave blank for Unscheduled.</span>
+              </form>
+            </div>
+            <div class="el-stop-actions">
+              <form method="post" action="{% url 'trips:move_stop' trip.pk item.pk 'up' %}"
+                    hx-post="{% url 'trips:move_stop' trip.pk item.pk 'up' %}" hx-target="#itinerary-stops" hx-swap="outerHTML">
+                {% csrf_token %}<button class="btn btn-sm btn-outline-primary el-move" type="submit" aria-label="Move {{ destination.name }} up"{% if forloop.first %} disabled{% endif %}><span aria-hidden="true">↑</span></button>
+              </form>
+              <form method="post" action="{% url 'trips:move_stop' trip.pk item.pk 'down' %}"
+                    hx-post="{% url 'trips:move_stop' trip.pk item.pk 'down' %}" hx-target="#itinerary-stops" hx-swap="outerHTML">
+                {% csrf_token %}<button class="btn btn-sm btn-outline-primary el-move" type="submit" aria-label="Move {{ destination.name }} down"{% if forloop.last %} disabled{% endif %}><span aria-hidden="true">↓</span></button>
+              </form>
+              <form method="post" action="{% url 'trips:remove_stop' trip.pk item.pk %}"
+                    hx-post="{% url 'trips:remove_stop' trip.pk item.pk %}" hx-target="#itinerary-stops" hx-swap="outerHTML">
+                {% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Remove<span class="visually-hidden"> {{ destination.name }}</span></button>
+              </form>
+            </div>
+          </li>
+        {% endwith %}{% endfor %}
+      </ol>
+    </section>
+  {% empty %}
+    <div class="el-panel text-center">
+      <p class="fw-semibold mb-1">No stops yet.</p>
+      <p class="mb-0">Open any destination and use <strong>Add to trip</strong>.</p>
+    </div>
+  {% endfor %}
+</div>

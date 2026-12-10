@@ -89,6 +89,11 @@ them and didn't perform them. Where the report covered only part of a step, the 
 | 2.15 | As staff in admin, unpublish a destination `alice` saved; view as `alice` | Muted card, "No longer available," no link, Remove works | Not run | | |
 | 2.16 | Keyboard-only: heart toggle and ↑/↓ | Operable; focus stays near the moved stop | Not run | | |
 | 2.17 | 375px viewport on My Saved and the trip page | Readable; buttons large enough to tap | Not run | | |
+| 2.18 | As `alice`, open a destination page (e.g. Skógafoss), choose a trip, day 1, and click **Add** | Message "Added … to … (Day 1)"; the stop appears on the trip page | Not run | | |
+| 2.19 | On the trip page, click **Remove** on a stop | Stop disappears **without a reload**; the status line says "Removed …" | Not run | | |
+| 2.20 | Edit the trip title and notes | Saved; message "Trip updated." | Not run | | |
+| 2.21 | Delete a trip (confirm page → **Delete trip**) | Back on My Trips; the trip is gone; destinations still exist | Not run | | |
+| 2.22 | Check that Phase 1 still works: Home hero and collections, Explore, Save, My Saved | Unchanged from the approved D19 design | Not run | | |
 
 ## Phase 3 — OpenTripMap import
 

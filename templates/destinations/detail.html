@@ -22,6 +22,27 @@
       <div class="el-panel">
         <h2 class="h5">Keep it for later</h2>
         {% include "destinations/partials/save_button.html" %}
+        {% if destination.is_published %}
+          <hr>
+          {% if not user.is_authenticated %}
+            <a class="btn btn-outline-primary btn-sm" href="{% url 'accounts:login' %}?next={{ next_url|urlencode }}">Log in to plan a trip</a>
+          {% elif user_trips %}
+            <form method="post" action="{% url 'trips:add_stop' %}">
+              {% csrf_token %}
+              <input type="hidden" name="destination" value="{{ destination.pk }}">
+              <h3 class="h6">Add to trip</h3>
+              <label class="form-label small mb-1" for="add-trip">Trip</label>
+              <select class="form-select form-select-sm mb-2" id="add-trip" name="itinerary">
+                {% for trip in user_trips %}<option value="{{ trip.pk }}">{{ trip.title }}</option>{% endfor %}
+              </select>
+              <label class="form-label small mb-1" for="add-day">Day <span class="el-muted">(optional)</span></label>
+              <input class="form-control form-control-sm mb-2" type="number" min="1" id="add-day" name="day_number">
+              <button class="btn btn-primary btn-sm" type="submit">Add {{ destination.name }}<span class="visually-hidden"> to the selected trip</span></button>
+            </form>
+          {% else %}
+            <p class="small mb-0">Planning a trip? <a href="{% url 'trips:create' %}">Create a trip</a> first, then come back to add this place.</p>
+          {% endif %}
+        {% endif %}
         <p class="small el-muted mt-3 mb-0">{{ destination.latitude }}, {{ destination.longitude }}</p>
       </div>
     </aside>

@@ -482,3 +482,51 @@ It asked for approvals.
 > For Phase 0, I will report the remaining browser-verification results. Record only checks I actually performed, and do not merge PR #1 until I approve it.
 
 **Summary (Claude):** Marked D18 as approved in `docs/decisions.md`. No browser results recorded (none reported yet). PR #1 stays open, unmerged.
+
+### Prompt 23 — Seed image research
+> Yes, please begin researching and verifying the photographs for our initial 20–25 destinations while I complete Phase 0 browser verification.
+>
+> Prioritize visually striking destinations, including hidden gems, waterfalls, beaches, caves, hot springs, mountains, and unusual natural landmarks.
+>
+> I want Elsewhere's Explore feed to feel like Pinterest, so image quality and visual variety are especially important.
+>
+> Use trustworthy image sources with verified reuse permissions. Record the photographer, source URL, license, required attribution, and destination information in docs/research/seed-images.md.
+>
+> Do not assume that an image is freely reusable just because it's publicly accessible.
+>
+> Please prepare the seed-data research without implementing Phase 1 application code or making unapproved changes to PR #1.
+>
+> Keep PR #1 open until I finish the remaining browser checks and approve the merge.
+
+**Summary (Claude):**
+- Direct scripted requests to the Wikipedia and Commons APIs returned **HTTP 429** (robot policy). Claude didn't add personal
+  details to the request header to get past it. It batched the queries (2 requests) and read them through the web-fetch tool.
+- License, author, and credit for every candidate were copied from Commons metadata.
+- 25 destinations were selected (9 US, 16 international, ≥3 per category). Rejected: Salar de Uyuni (FAL license, 856 px),
+  Eisriesenwelt (no author), Waitomo (1902 photo), Carlsbad (800 px), Kirkjufellsfoss/Benagil/Marble Caves (no article).
+  Kaieteur Falls ("own work assumed") and Blue Grotto (small) are backups.
+- Thumbnail downloads were blocked after 6. **Only 4 selected images were actually viewed by Claude**; 21 are marked
+  **Pending**. Claude made a browser review page so the developer can look at all 25.
+
+### Prompt 24 — Don't let images delay implementation
+> If Wikimedia continues returning HTTP 429 errors, do not repeatedly retry or attempt to bypass its restrictions.
+>
+> Use alternative sources with verified reusable image licenses where necessary. Prioritize visually appealing destinations that fit the Pinterest-style Explore feed.
+>
+> Keep the image source, author, license, and attribution documented. Use the local placeholder for images that cannot be retrieved or verified.
+>
+> Do not let image research delay the remaining implementation phases. Prioritize working functionality, business rules, automated tests, and the required project features.
+>
+> Keep any unverified images marked as pending rather than claiming they have been reviewed.
+
+**Summary (Claude), Phase 1 implementation:**
+- Recorded the image rules in `seed-images.md`; no further Wikimedia requests were made.
+- Started Phase 1 on `phase-1-explore`, branched from `phase-0-foundation`. Its PR waits until PR #1 is merged.
+- **Test-first:** 79 new tests (models, Explore feed, Load more, non-JS pagination, chips, search/sort, detail, image fallback,
+  saving, My Saved unavailable state, seed command, real seed file). The first full run had **9 errors**: the real seed file was
+  rejected by the new validator (JSON floats → long decimals). After fixing the command: **114 tests pass**.
+- **Ruff:** 17 issues (long lines, Django model method order), fixed and re-run clean. `makemigrations --check` is clean.
+- **Coverage:** 97% (via `python -m coverage`; Windows Application Control blocks `coverage.exe` on this machine).
+- **Server correction:** switching branches in the project folder changed what the developer's own `runserver` on port 8000
+  serves. Claude didn't stop the developer's server. It moved the Phase 0 verification server to a separate worktree on **port 8002**.
+- Browser verification for Phase 1: **not yet performed**.

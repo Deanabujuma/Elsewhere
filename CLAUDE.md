@@ -10,10 +10,10 @@ The decisions are binding. If code needs to deviate, stop and ask, then record a
 uv sync                                              # install from uv.lock
 uv run --env-file .env manage.py runserver
 uv run --env-file .env manage.py migrate
-uv run --env-file .env manage.py seed_destinations   # add --update to refresh seed-managed records
+uv run --env-file .env manage.py seed_destinations   # create-only; --update refreshes seed records
 uv run --env-file .env manage.py test                # all tests (offline, no API key needed)
 uv run --env-file .env manage.py test trips          # one app
-uv run coverage run manage.py test && uv run coverage report
+uv run --env-file .env python -m coverage run manage.py test && uv run python -m coverage report
 uv run ruff check . && uv run ruff format .
 uv run --env-file .env manage.py makemigrations --check --dry-run
 ```

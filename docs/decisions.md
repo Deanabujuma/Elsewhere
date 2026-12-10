@@ -1212,3 +1212,31 @@ This **changes parts of D5, D6, D17, and the phase plan.** Phase 0 authenticatio
 **Rationale:** Matches how the developer wants people to use Elsewhere (inspiration first) while keeping every D5 rule
 (published-only, search, filter, sort, pagination) and working without JavaScript. CSS-only masonry adds no dependencies.
 Appending blocks avoids layout jumps, and deterministic heights avoid layout shift.
+
+### D-impl-2 — Phase 1 (2026-12-10)
+- **Branching:** to avoid waiting on image research and Phase 0 review, `phase-1-explore` was branched from
+  `phase-0-foundation` (PR #1 still open). Its PR is opened only **after** the developer merges PR #1, so each PR shows only
+  its own phase (no stacked PRs).
+- **Phase 0 verification server:** a git worktree of `phase-0-foundation` (in the session scratchpad) serves the exact PR #1
+  code on **port 8002**, so the developer's Phase 0 browser checks aren't affected by Phase 1 changes. The developer's own
+  `runserver` on port 8000 follows the working folder, which is now the Phase 1 branch.
+- **Explore HTMX routing:** one view, three responses. `HX-Target: load-more` → `partials/feed_block.html` (next block + next
+  button). Any other HTMX request (chips via `hx-boost`, search/sort form) → `partials/feed.html`. Otherwise the full page.
+  `Vary: HX-Request, HX-Target`. Category chips are real links upgraded with `hx-boost`; an out-of-band hidden input keeps the
+  search form's `category` in sync after a chip swap.
+- **Seed order:** records are created in **reverse** file order, so the file's first record is the newest (top of the feed).
+- **Seed numbers:** JSON floats are converted via `str()` before `Decimal`. The validator caught `63.4035` becoming a
+  long binary fraction. Updates compare values, not text (`37.3 == 37.300000`).
+- **Hero photo:** still the CSS gradient; a licensed local `hero.jpg` is pending (Wikimedia 429 block). See
+  `docs/research/seed-images.md`.
+- **Coverage on Windows:** this machine's Application Control policy blocks the `coverage.exe` launcher, so the documented
+  command is `uv run python -m coverage ...`, which works on every OS. CI is unaffected.
+- **Test results (2026-12-10):** 114 tests OK (35 Phase 0 + 79 Phase 1); the first run before the seed fix had 9 errors.
+  Ruff clean, `makemigrations --check` clean, `manage.py check` clean, coverage 97%.
+- **Known limitations:**
+  - 21 of 25 seed images are **Pending** the developer's visual review. Only 4 were viewed by Claude.
+  - The hero is a gradient, not a photo.
+  - Images are hot-linked from Wikimedia, so the `onerror` placeholder covers outages.
+  - Search uses `icontains`, so on SQLite it is accent- and case-sensitive for non-ASCII text (e.g. "Skogafoss" doesn't match
+    "Skógafoss").
+  - Phase 1 browser checks (1.1–1.17) are **Not run** until the developer reports results.

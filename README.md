@@ -9,14 +9,17 @@ CIDM 3312.
 
 ## Features
 
+- **Design (Phase 6):** a Cinematic Dark look (midnight navy, slate, electric blue, glacier accents) with vendored
+  Cormorant Garamond and Manrope fonts, rounded full-bleed photo cards, and a **quick view** pop-up on every card
+  (keyboard accessible, Esc to close). The original design is kept as the git tag `v1-original-design`.
 - **Home:** a cinematic hero with rotating, credited destination photos (pause/play, respects reduced motion) and five
   horizontal collections: Somewhere Warm, Somewhere Cold, By the Water, Views Worth the Trip, and Somewhere Extraordinary.
-- **Explore:** search (name, region, country, description), category chips, sorting (newest, A–Z, Z–A), and HTMX
-  **Load more**, with normal `?page=N` links when JavaScript is off.
+- **Explore:** search (name, region, country, description), a **climate** filter, category chips,
+  sorting (newest, A–Z, Z–A), and HTMX **Load more**, with normal `?page=N` links when JavaScript is off.
 - **Destination pages:** a large photo with its credit, description, location, and links. Logged-in users can **Save** a place
   (an HTMX toggle) and **Add to trip**.
-- **Traveler Reviews (Phase 5):** every destination page shows its average star rating, the number of reviews, and each
-  review (username, date, rating, text). Anyone can read reviews; logged-in travelers rate 1–5 stars and write one review per
+- **Traveler Experiences (Phases 5–6):** every destination page shows its average star rating, the number of reviews, a
+  five-star distribution, and each review (username, date, rating, text). Anyone can read reviews; logged-in travelers rate 1–5 stars and write one review per
   place, which they can edit or delete (HTMX, and works without JavaScript).
 - **My Saved** and **My Trips:**
   - Trips have optional dates. Dated trips list **every day** (with its date), including empty days, up to 60 days; stops can

@@ -1494,3 +1494,26 @@ merge.
   `C:\Users\deana\elsewhere-db-backups\db-before-phase6-20261210-183902.sqlite3`, plus independent copies in both worktrees.
   Each has `integrity_check = ok` and identical row counts. The original file's SHA-1 was unchanged.
 - **Prototypes:** all four copied into this branch.
+
+### Prompt 76 — Phase 6 implementation (Claude's report; no new developer prompt)
+Continuing Prompt 75's approval ("You have my approval to proceed with Phase 6").
+
+**Summary (Claude):**
+- **Tests first:** `destinations/tests/test_phase6.py` (31 tests) failed before the code existed, then passed. One Phase 5
+  test changed only its expected heading and empty-state text.
+- **Built:**
+  - Vendored fonts (OFL).
+  - The Cinematic Dark theme on Bootstrap's dark mode, with measured contrast. Buttons use `#3567D6` because white on
+    `#4379ED` is only 4.04:1.
+  - The cinematic home hero with a Destination, Experience, and Climate search, plus a new Explore climate filter.
+  - Rounded photo cards with an HTMX quick view in a native `<dialog>`, and Save synced across repeated cards.
+  - The two-column detail page with **Plan your visit**.
+  - Traveler Experiences with laurels, an independently rounded distribution from real reviews, and a review modal.
+  - Every other page restyled.
+- **Unchanged:** no models, migrations, business rules, permissions, or API code.
+- **Checks:** 330 tests OK (1 skipped), coverage 97%, Ruff check and format clean, `manage.py check` clean,
+  `makemigrations --check` reports no changes.
+- **Claude's own visual check:** headless Edge screenshots at desktop and phone widths. These are **not** the developer's
+  browser checks. Rows 6.1–6.12 in `docs/browser-verification.md` are **Not run** until the developer performs them.
+- **Docs:** D23 and D-impl-8, the PRD scope table, Phase 6 in the implementation plan, README features, and the browser log.
+- PR #7 opened for review; **not merged**. Nothing submitted.

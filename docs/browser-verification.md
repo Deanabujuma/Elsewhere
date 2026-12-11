@@ -158,3 +158,22 @@ them and didn't perform them. Where the report covered only part of a step, the 
   - a cached page was shown.
 
   The developer retested 5.1–5.3 after a hard refresh (Ctrl+F5); all passed.
+
+## Phase 6 — Cinematic Dark redesign (D23)
+
+Run on **http://127.0.0.1:8002/** (the `Elsewhere-phase6` worktree with its own copy of the database). The original design is at http://127.0.0.1:8001/ for comparison. Claude's headless screenshots are **not** recorded as results here.
+
+| # | Steps | Expected | Result | By | Notes |
+|---|---|---|---|---|---|
+| 6.1 | Open **http://127.0.0.1:8002/** at desktop width | Full-height photo hero; transparent nav turns to glass on scroll; photos crossfade with progress ticks; credit updates; pause/play works | Not run | — | |
+| 6.2 | Hero search: type `ice`, pick **Waterfall** and **Cold**, **Search** | Explore opens filtered by all three; the climate select shows Cold; chips and Load more keep the filters | Not run | — | |
+| 6.3 | On Explore, press **Tab** to a card title and **Enter** | Quick view opens with photo, facts, and description; focus is inside; Tab stays in the dialog; **Esc** closes it and focus returns to the card | Not run | — | |
+| 6.4 | In the quick view (as `demo`), click **Save**, then close | The pill shows Saved, a toast appears, and the card's heart is filled too, without reloading | Not run | — | |
+| 6.5 | In the quick view, click **Explore destination** | The full destination page opens | Not run | — | |
+| 6.6 | Destination page as `demo`: use **Plan your visit** to add the place to a trip on a day | Added; the trip shows it on that day; **Create a new trip** opens the trip form | Not run | — | |
+| 6.7 | Scroll to **Traveler Experiences** on a place with reviews | Average with laurels and gold stars; count; five bars whose percentages match the reviews | Not run | — | |
+| 6.8 | As `demo` on a place you haven't reviewed: **Write a review**, submit with no stars, then with stars and text | The modal opens; the error shows inside the modal; then the review appears without a reload and the numbers update; the counter counts characters | Not run | — | |
+| 6.9 | **Edit** then **Delete** your review | Edit opens the modal with your values; changes save; after delete the empty state returns | Not run | — | |
+| 6.10 | Logged out, open a destination page | **Join the Elsewhere community** invite with Log in and Create account; no review form; Plan panel says to log in | Not run | — | |
+| 6.11 | Resize to phone width (about 400 px): home, Explore, detail, My Trips, login | Menu button works; search fields stack; detail columns stack; nothing overflows sideways | Not run | — | |
+| 6.12 | Turn on Windows **Settings → Accessibility → Visual effects → Animation effects: Off**, reload home and Explore | No drift, zoom, or lift animations; the hero starts paused and Play still works | Not run | — | |

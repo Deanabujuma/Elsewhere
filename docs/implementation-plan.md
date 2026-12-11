@@ -133,6 +133,26 @@ Added after PR #5 at the developer's request (approved 2026-12-10, about 90 minu
 
 **Cut (not built):** photo uploads, likes, comments/replies, review sorting and pagination, dates on undated days.
 
+## Phase 6 — Cinematic Dark redesign (D23)
+Added after PR #6 at the developer's request (approved 2026-12-10). Branch `phase-6-design`, PR #7. Worktree on port 8002;
+the original design is kept as tag `v1-original-design` (port 8001).
+
+**Must**
+1. Vendored fonts with licenses; dark palette with measured contrast; glass navigation; footer.
+2. Home: cinematic rotating hero with a working Destination, Experience, and Climate search (adds a tested Explore climate
+   filter); horizontal collections.
+3. Rounded full-bleed cards with hover motion; a quick-view modal (keyboard, focus trap, Esc, focus return) with Explore
+   destination; Save synced across repeated cards.
+4. Detail page: cinematic hero, two columns, and a **Plan your visit** panel (existing trip, optional day, Add to trip,
+   Create a new trip). No booking.
+5. Traveler Experiences as prototyped, using real data: independently rounded distribution, review modal, character
+   counter, empty and logged-out states.
+6. Restyle Saved, Trips, itinerary, trip forms, auth, importer, and error pages. Reduced motion respected.
+7. Tests first; full checks; docs (PRD, D23, plan, PROMPTS, browser log); PR #7, not merged.
+
+**Cut (not built):** booking or payments of any kind, review photos, likes, replies, sorting, and pagination (still
+future work, D22).
+
 ## Definition of done (per phase)
 - [ ] Must items implemented; any Cut items dropped are recorded
 - [ ] `uv run ruff check .` and `uv run ruff format --check .` are clean

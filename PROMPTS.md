@@ -1605,3 +1605,43 @@ Clarification sent while Claude was working:
   - 3.9 is covered by automated tests only.
 - **Submission audit:** updated to match.
 - Documentation only; no application changes. PR #7 is not merged; nothing has been submitted.
+
+### Prompt 82 — Commit the reflection; final audit
+> I have completed and reviewed my REFLECTION.md. Please confirm that PR #7 was successfully merged into main. Locate my
+> completed REFLECTION.md and commit and push it to main without rewriting or modifying my answers. Ensure that no .env
+> files, database files, credentials, or unrelated changes are included. Perform a final read-only audit against
+> Dr. Dana's original assignment requirements. Report any outstanding requirements or documented limitations. Do not make
+> further application changes or submit anything on my behalf.
+
+**Summary (Claude):**
+- **PR #7:** confirmed merged by the developer (`d328bbd`).
+- **Reflection:** `REFLECTION.md` committed to `main` unchanged (`00c352f`). Only that file was included, and CI passed.
+- **Read-only audit, which reported:**
+  - a placeholder quotation still in REFLECTION.md;
+  - sections A–G of the submission audit still showed the Phase 4 status;
+  - no PROMPTS.md entry yet for this step;
+  - the browser rows not fully verified manually;
+  - the limitations documented in `docs/deployment.md`.
+
+### Prompt 83 — Corrected reflection; finalize the documentation
+> I have corrected the quotation in REFLECTION.md using my original approved proposal. Please complete the following
+> documentation-only updates: 1. Commit and push my corrected REFLECTION.md without rewriting my answers. 2. Update sections
+> A–G of docs/submission-audit.md to accurately reflect the final project status. 3. Append the final reflection and audit
+> activities to PROMPTS.md. 4. Update outdated information in docs/deployment.md, including the itinerary day headings added
+> during Phase 5. 5. Preserve all documented limitations and distinguish automated verification from manual verification.
+> Confirm that the changes are pushed to main and CI passes. Do not modify application code, reset any databases, switch my
+> existing worktrees, introduce additional testing requirements, or submit anything on my behalf.
+
+**Summary (Claude):**
+- **REFLECTION.md:** the developer's corrected file is committed as written. The only change is the quotation from the
+  approved proposal.
+- **`docs/submission-audit.md`:** sections A–G rewritten to the final status.
+  - Automated evidence (tests, Ruff, CI) and manual evidence (the developer's browser rows) are kept in separate columns.
+  - Every partial, not-verified, and skipped row is listed.
+  - The dated Phase 4–6 sections are kept as history.
+- **`docs/deployment.md`:**
+  - Dates on day headings moved out of the cut list (added in Phase 5, D21).
+  - The JavaScript note updated for Phase 6.
+  - Every existing limitation kept, and the manual verification gaps listed.
+- **Scope:** documentation only, committed from a temporary checkout of `main`. No application code, databases,
+  worktrees, or servers were touched, and nothing was submitted.

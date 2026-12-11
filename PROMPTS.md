@@ -1573,3 +1573,17 @@ Clarification sent while Claude was working:
 - **Submission audit:** Phase 5 rows updated to Pass (developer), as already recorded in the log. Added a Phase 6 section.
 - **No application or design changes.** Prototypes, worktrees, and database backups were left untouched. PR #7 is not
   merged; nothing has been submitted.
+
+### Prompt 80 — Clarify the 22 checks and row 6.11
+> To clarify, the 22 checks were individual observations derived from your grouped verification rows. They were not seven
+> additional tests. I also explicitly confirmed that mobile navigation opens and closes under section 5 of my verification
+> results. Please update row 6.11 accordingly. Correct the discrepancy note [...] Afterward, guide me through the remaining
+> fresh-clone verification for rows 4.1 and 4.2. Use a separate directory without modifying any existing worktrees,
+> databases, backups, or running servers. Do not merge or submit anything on my behalf.
+
+**Summary (Claude):**
+- **Row 6.11:** now **Pass (User)**, covering the mobile layout and the navigation opening and closing.
+- **Discrepancy note:** replaced. The 22 observations came from rows 6.1–6.10 and 6.12–6.16.
+- **Submission audit:** all Phase 6 rows are Pass (developer).
+- **Fresh clone:** step-by-step instructions given for rows 4.1 and 4.2, using a new folder and port 8003; existing folders,
+  databases, backups, and servers are untouched. Results will be recorded only as the developer reports them.

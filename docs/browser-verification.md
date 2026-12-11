@@ -175,7 +175,7 @@ Run on **http://127.0.0.1:8002/** (the `Elsewhere-phase6` worktree with its own 
 | 6.8 | As `demo` on a place you haven't reviewed: **Write a review**, submit with no stars, then with stars and text | The modal opens; the error shows inside the modal; then the review appears without a reload and the numbers update; the counter counts characters | Pass | User | Reported passed by the developer (2026-12-10). |
 | 6.9 | **Edit** then **Delete** your review | Edit opens the modal with your values; changes save; after delete the empty state returns | Pass | User | Reported passed by the developer (2026-12-10). |
 | 6.10 | Logged out, open a destination page | **Join the Elsewhere community** invite with Log in and Create account; no review form; Plan panel says to log in | Pass | User | Reported passed by the developer (2026-12-10). |
-| 6.11 | Resize to phone width (about 400 px): home, Explore, detail, My Trips, login | Menu button works; search fields stack; detail columns stack; nothing overflows sideways | Pass (appearance) | User | 2026-12-10: the developer reviewed the mobile layout and is satisfied with its appearance. Tapping the menu button was not separately reported. |
+| 6.11 | Resize to phone width (about 400 px): home, Explore, detail, My Trips, login | Menu button works; search fields stack; detail columns stack; nothing overflows sideways | Pass | User | 2026-12-10: the developer reviewed the mobile layout and is satisfied with its appearance, and confirmed that the mobile navigation menu opens and closes (section 5 of their verification results). |
 | 6.12 | Turn on Windows **Settings → Accessibility → Visual effects → Animation effects: Off**, reload home and Explore | No drift, zoom, or lift animations; the hero starts paused and Play still works | Pass | User | Reported passed by the developer (2026-12-10). |
 | 6.13 | On home, click **Experience**, then **Climate**; pick an option in each and **Search** | A rounded frosted menu opens below the field (not cut off), with icons and a checkmark on the current choice; it fades and closes smoothly; Explore opens with both filters | Pass | User | Reported passed by the developer (2026-12-10). |
 | 6.14 | Keyboard: Tab to Explore **Climate**, press ↓ to open, arrows to move, **Enter** to choose; reopen and press **Esc**; type `c` while closed | The highlighted option moves; Enter selects and the feed updates; Esc closes without changing; typing picks Cold; focus stays on the control | Pass | User | Reported passed by the developer (2026-12-10). |
@@ -187,7 +187,7 @@ menus, and asked for no further aesthetic changes. This approves the look; it do
 passed. Rows still **Not run**: 6.1–6.10 and 6.12–6.16.
 
 **Functional verification (2026-12-10):** the developer reported completing the remaining manual checks, all passing, and
-approved Phase 6 aesthetically and functionally. Rows 6.1–6.10 and 6.12–6.16 (15 rows) are recorded as **Pass** from that
-report. The report said "22 manual verification checks"; the list Claude gave had 15 rows, so only those 15 are recorded.
-Row 6.11 stays **Pass (appearance)**: it wasn't in that list, so tapping the phone menu button is still not separately
-confirmed. Claude recorded no observations of its own as results.
+approved Phase 6 aesthetically and functionally. Their "22 manual verification checks" are individual observations drawn
+from rows 6.1–6.10 and 6.12–6.16, not extra tests; those 15 rows are recorded as **Pass**. Row 6.11 is **Pass**: the
+developer confirmed the mobile layout and that the mobile navigation opens and closes. Claude recorded no observations
+of its own as results.

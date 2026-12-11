@@ -114,9 +114,8 @@ default), Ruff clean, `makemigrations --check` clean, coverage 97%.
   - No model or migration changes; the original design is preserved as tag `v1-original-design`.
 - **Tests:** `destinations/tests/test_phase6.py` (33 tests, written first). Full suite **332 OK, 1 skipped**; Ruff check and
   format clean; `makemigrations --check` and `manage.py check` clean; CI passes on PR #7.
-- **Browser verification:** the developer approved the design and reported the remaining manual checks as passed. Rows
-  6.1–6.10 and 6.12–6.16 are **Pass (developer)**; 6.11 is **Pass (appearance)**; the phone menu button is not separately
-  confirmed.
+- **Browser verification:** the developer approved the design and reported the remaining manual checks as passed. All rows
+  6.1–6.16 are **Pass (developer)**. The developer's 22 observations came from these rows.
 - **Preserved:** all four design prototypes (`docs/prototypes/`), the `Elsewhere-original` worktree, and the database
   backups in `C:\Users\deana\elsewhere-db-backups\` (local only, never committed).
 - **Not done by Claude:** merging PR #7, the personal reflection, and submission. These are the developer's.

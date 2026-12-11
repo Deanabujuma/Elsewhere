@@ -100,5 +100,23 @@ default), Ruff clean, `makemigrations --check` clean, coverage 97%.
 - **Flexible itineraries (D21)** and **Traveler Reviews (D22)**: an extra one-to-many relationship (Destination → Review),
   another user-owned resource with full CRUD, ownership 404s, and DB constraints (`one_review_per_user_destination`,
   `review_rating_1_to_5`, `itinerary_planned_days_max`).
-- Tests: `trips/tests/test_flexible_days.py`, `destinations/tests/test_reviews.py`. Browser rows 5.1–5.8 are pending the
-  developer.
+- Tests: `trips/tests/test_flexible_days.py`, `destinations/tests/test_reviews.py`. Browser rows 5.1–5.8: **Pass
+  (developer)**, recorded in `docs/browser-verification.md`.
+
+## Phase 6 additions (2026-12-10, `phase-6-design`, PR #7)
+- **Cinematic Dark redesign (D23):**
+  - Every page restyled, with vendored fonts and measured contrast.
+  - Card quick view in an accessible modal, with Save synced across cards.
+  - Climate filter on Explore and the hero search.
+  - Two-column detail page with **Plan your visit**.
+  - Traveler Experiences with a rating distribution computed from real reviews.
+  - Accessible floating menus for the hero and Explore dropdowns.
+  - No model or migration changes; the original design is preserved as tag `v1-original-design`.
+- **Tests:** `destinations/tests/test_phase6.py` (33 tests, written first). Full suite **332 OK, 1 skipped**; Ruff check and
+  format clean; `makemigrations --check` and `manage.py check` clean; CI passes on PR #7.
+- **Browser verification:** the developer approved the design and reported the remaining manual checks as passed. Rows
+  6.1–6.10 and 6.12–6.16 are **Pass (developer)**; 6.11 is **Pass (appearance)**; the phone menu button is not separately
+  confirmed.
+- **Preserved:** all four design prototypes (`docs/prototypes/`), the `Elsewhere-original` worktree, and the database
+  backups in `C:\Users\deana\elsewhere-db-backups\` (local only, never committed).
+- **Not done by Claude:** merging PR #7, the personal reflection, and submission. These are the developer's.

@@ -165,23 +165,29 @@ Run on **http://127.0.0.1:8002/** (the `Elsewhere-phase6` worktree with its own 
 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
-| 6.1 | Open **http://127.0.0.1:8002/** at desktop width | Full-height photo hero; transparent nav turns to glass on scroll; photos crossfade with progress ticks; credit updates; pause/play works | Not run | — | |
-| 6.2 | Hero search: type `ice`, pick **Waterfall** and **Cold**, **Search** | Explore opens filtered by all three; the climate select shows Cold; chips and Load more keep the filters | Not run | — | |
-| 6.3 | On Explore, press **Tab** to a card title and **Enter** | Quick view opens with photo, facts, and description; focus is inside; Tab stays in the dialog; **Esc** closes it and focus returns to the card | Not run | — | |
-| 6.4 | In the quick view (as `demo`), click **Save**, then close | The pill shows Saved, a toast appears, and the card's heart is filled too, without reloading | Not run | — | |
-| 6.5 | In the quick view, click **Explore destination** | The full destination page opens | Not run | — | |
-| 6.6 | Destination page as `demo`: use **Plan your visit** to add the place to a trip on a day | Added; the trip shows it on that day; **Create a new trip** opens the trip form | Not run | — | |
-| 6.7 | Scroll to **Traveler Experiences** on a place with reviews | Average with laurels and gold stars; count; five bars whose percentages match the reviews | Not run | — | |
-| 6.8 | As `demo` on a place you haven't reviewed: **Write a review**, submit with no stars, then with stars and text | The modal opens; the error shows inside the modal; then the review appears without a reload and the numbers update; the counter counts characters | Not run | — | |
-| 6.9 | **Edit** then **Delete** your review | Edit opens the modal with your values; changes save; after delete the empty state returns | Not run | — | |
-| 6.10 | Logged out, open a destination page | **Join the Elsewhere community** invite with Log in and Create account; no review form; Plan panel says to log in | Not run | — | |
+| 6.1 | Open **http://127.0.0.1:8002/** at desktop width | Full-height photo hero; transparent nav turns to glass on scroll; photos crossfade with progress ticks; credit updates; pause/play works | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.2 | Hero search: type `ice`, pick **Waterfall** and **Cold**, **Search** | Explore opens filtered by all three; the climate select shows Cold; chips and Load more keep the filters | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.3 | On Explore, press **Tab** to a card title and **Enter** | Quick view opens with photo, facts, and description; focus is inside; Tab stays in the dialog; **Esc** closes it and focus returns to the card | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.4 | In the quick view (as `demo`), click **Save**, then close | The pill shows Saved, a toast appears, and the card's heart is filled too, without reloading | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.5 | In the quick view, click **Explore destination** | The full destination page opens | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.6 | Destination page as `demo`: use **Plan your visit** to add the place to a trip on a day | Added; the trip shows it on that day; **Create a new trip** opens the trip form | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.7 | Scroll to **Traveler Experiences** on a place with reviews | Average with laurels and gold stars; count; five bars whose percentages match the reviews | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.8 | As `demo` on a place you haven't reviewed: **Write a review**, submit with no stars, then with stars and text | The modal opens; the error shows inside the modal; then the review appears without a reload and the numbers update; the counter counts characters | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.9 | **Edit** then **Delete** your review | Edit opens the modal with your values; changes save; after delete the empty state returns | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.10 | Logged out, open a destination page | **Join the Elsewhere community** invite with Log in and Create account; no review form; Plan panel says to log in | Pass | User | Reported passed by the developer (2026-12-10). |
 | 6.11 | Resize to phone width (about 400 px): home, Explore, detail, My Trips, login | Menu button works; search fields stack; detail columns stack; nothing overflows sideways | Pass (appearance) | User | 2026-12-10: the developer reviewed the mobile layout and is satisfied with its appearance. Tapping the menu button was not separately reported. |
-| 6.12 | Turn on Windows **Settings → Accessibility → Visual effects → Animation effects: Off**, reload home and Explore | No drift, zoom, or lift animations; the hero starts paused and Play still works | Not run | — | |
-| 6.13 | On home, click **Experience**, then **Climate**; pick an option in each and **Search** | A rounded frosted menu opens below the field (not cut off), with icons and a checkmark on the current choice; it fades and closes smoothly; Explore opens with both filters | Not run | — | |
-| 6.14 | Keyboard: Tab to Explore **Climate**, press ↓ to open, arrows to move, **Enter** to choose; reopen and press **Esc**; type `c` while closed | The highlighted option moves; Enter selects and the feed updates; Esc closes without changing; typing picks Cold; focus stays on the control | Not run | — | |
-| 6.15 | Phone width: open the hero **Climate** menu and Explore **Sort** menu, tap an option | The menu fits the screen with large touch targets and the choice applies | Not run | — | |
-| 6.16 | Disable JavaScript (Edge: Settings → Cookies and site permissions → JavaScript), reload home and Explore | The original native dropdowns appear and filtering still works | Not run | — | |
+| 6.12 | Turn on Windows **Settings → Accessibility → Visual effects → Animation effects: Off**, reload home and Explore | No drift, zoom, or lift animations; the hero starts paused and Play still works | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.13 | On home, click **Experience**, then **Climate**; pick an option in each and **Search** | A rounded frosted menu opens below the field (not cut off), with icons and a checkmark on the current choice; it fades and closes smoothly; Explore opens with both filters | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.14 | Keyboard: Tab to Explore **Climate**, press ↓ to open, arrows to move, **Enter** to choose; reopen and press **Esc**; type `c` while closed | The highlighted option moves; Enter selects and the feed updates; Esc closes without changing; typing picks Cold; focus stays on the control | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.15 | Phone width: open the hero **Climate** menu and Explore **Sort** menu, tap an option | The menu fits the screen with large touch targets and the choice applies | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.16 | Disable JavaScript (Edge: Settings → Cookies and site permissions → JavaScript), reload home and Explore | The original native dropdowns appear and filtering still works | Pass | User | Reported passed by the developer (2026-12-10). |
 
 **Design approval (2026-12-10):** the developer approved the final Cinematic Dark design, including the custom dropdown
 menus, and asked for no further aesthetic changes. This approves the look; it does not mark the functional rows above as
 passed. Rows still **Not run**: 6.1–6.10 and 6.12–6.16.
+
+**Functional verification (2026-12-10):** the developer reported completing the remaining manual checks, all passing, and
+approved Phase 6 aesthetically and functionally. Rows 6.1–6.10 and 6.12–6.16 (15 rows) are recorded as **Pass** from that
+report. The report said "22 manual verification checks"; the list Claude gave had 15 rows, so only those 15 are recorded.
+Row 6.11 stays **Pass (appearance)**: it wasn't in that list, so tapping the phone menu button is still not separately
+confirmed. Claude recorded no observations of its own as results.

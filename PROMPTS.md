@@ -1546,3 +1546,16 @@ Clarification sent while Claude was working:
   clean, no migrations.
 - **Claude's own checks:** headless Edge at 1440 and 500 px, including a scripted keyboard run on the real page. These are
   **not** the developer's browser checks; rows 6.13–6.16 are Not run.
+
+### Prompt 78 — Design approved; finalize Phase 6
+> I approve the final Cinematic Dark design, including the updated custom dropdown menus. I have also reviewed the mobile
+> layout and am satisfied with its appearance. Do not make any further aesthetic changes. Please finalize Phase 6 and
+> prepare a concise report of the remaining functional verification requirements. Record only the browser checks I have
+> actually completed, and leave any unverified checks accurately marked. [...] Do not merge or submit anything on my behalf.
+
+**Summary (Claude):**
+- **Browser log:** row 6.11 is recorded as **Pass (appearance)** by the developer; tapping the menu button wasn't separately
+  reported. The design approval is noted. Rows 6.1–6.10 and 6.12–6.16 remain **Not run**.
+- **Preserved:** all four prototypes, tag `v1-original-design`, the `Elsewhere-original` folder, and the three database
+  backups in `C:\Users\deana\elsewhere-db-backups\`.
+- **No further aesthetic changes.** PR #7 is not merged; nothing has been submitted.

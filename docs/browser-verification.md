@@ -175,9 +175,13 @@ Run on **http://127.0.0.1:8002/** (the `Elsewhere-phase6` worktree with its own 
 | 6.8 | As `demo` on a place you haven't reviewed: **Write a review**, submit with no stars, then with stars and text | The modal opens; the error shows inside the modal; then the review appears without a reload and the numbers update; the counter counts characters | Not run | — | |
 | 6.9 | **Edit** then **Delete** your review | Edit opens the modal with your values; changes save; after delete the empty state returns | Not run | — | |
 | 6.10 | Logged out, open a destination page | **Join the Elsewhere community** invite with Log in and Create account; no review form; Plan panel says to log in | Not run | — | |
-| 6.11 | Resize to phone width (about 400 px): home, Explore, detail, My Trips, login | Menu button works; search fields stack; detail columns stack; nothing overflows sideways | Not run | — | |
+| 6.11 | Resize to phone width (about 400 px): home, Explore, detail, My Trips, login | Menu button works; search fields stack; detail columns stack; nothing overflows sideways | Pass (appearance) | User | 2026-12-10: the developer reviewed the mobile layout and is satisfied with its appearance. Tapping the menu button was not separately reported. |
 | 6.12 | Turn on Windows **Settings → Accessibility → Visual effects → Animation effects: Off**, reload home and Explore | No drift, zoom, or lift animations; the hero starts paused and Play still works | Not run | — | |
 | 6.13 | On home, click **Experience**, then **Climate**; pick an option in each and **Search** | A rounded frosted menu opens below the field (not cut off), with icons and a checkmark on the current choice; it fades and closes smoothly; Explore opens with both filters | Not run | — | |
 | 6.14 | Keyboard: Tab to Explore **Climate**, press ↓ to open, arrows to move, **Enter** to choose; reopen and press **Esc**; type `c` while closed | The highlighted option moves; Enter selects and the feed updates; Esc closes without changing; typing picks Cold; focus stays on the control | Not run | — | |
 | 6.15 | Phone width: open the hero **Climate** menu and Explore **Sort** menu, tap an option | The menu fits the screen with large touch targets and the choice applies | Not run | — | |
 | 6.16 | Disable JavaScript (Edge: Settings → Cookies and site permissions → JavaScript), reload home and Explore | The original native dropdowns appear and filtering still works | Not run | — | |
+
+**Design approval (2026-12-10):** the developer approved the final Cinematic Dark design, including the custom dropdown
+menus, and asked for no further aesthetic changes. This approves the look; it does not mark the functional rows above as
+passed. Rows still **Not run**: 6.1–6.10 and 6.12–6.16.

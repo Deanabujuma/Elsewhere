@@ -1418,3 +1418,79 @@ merge.
 - **60-day maximum:** confirmed for dated and undated trips, as already enforced.
 - **Committed and pushed to `phase-5-enhancements` (PR #6):** the regression tests, the browser log, and this log. The
   prototypes stay uncommitted for Phase 6.
+
+### Prompt 74 — Traveler Experiences standalone prototype
+> *(Condensed.)* Create `docs/prototypes/traveler-experiences.html` in the Luxury Editorial Refined style, following the
+> approved Airbnb-inspired design:
+> - A centered average rating with gold laurels, gold stars, and the total count.
+> - Five forest-green distribution bars with percentages.
+> - Cream background, rounded white containers, refined type, and subtle shadows.
+> - Reviewer cards with initials avatars, names, dates, ratings, and text.
+> - A rounded "Write a review" button that opens a modal with interactive stars and a text field.
+> - Polished empty and logged-out states; responsive.
+> - Previews of the populated, empty, and logged-out states, with clearly labeled fictional data in the prototype only.
+>
+> No changes to Django or the database; keep the earlier prototypes. "Submission will be the final step after Phase 6
+> implementation, verification, and reflection."
+
+**Summary (Claude):**
+- **Built:** a standalone prototype on the real Skógafoss header photo, with its credit.
+- **Preview toolbar:** Populated, Empty, and Logged out. The reviews are 7 fictional reviewers, labeled as fictional.
+- **Ratings:** the average, counts, and percentages are computed from the reviews shown; empty shows no numbers at all.
+- **Modal:** a native `<dialog>`, focus-trapped. Esc, ×, Cancel, or a backdrop click closes it, and focus returns to the
+  button that opened it.
+- **Star picker:** radio buttons in natural order, so the arrow keys match what you see.
+- **Validation:** the app's messages ("Choose a rating from 1 to 5 stars." and a required body).
+- **Your own review:** pinned first and gold-outlined. Edit and Delete are subtle text buttons, and Delete asks for an inline
+  confirmation.
+- **Logged out:** a forest-green sign-in invitation. Each bar has a screen-reader sentence, and reduced motion is supported.
+- **Checks:** rendered in headless Edge in every state, at desktop and phone widths, plus the modal with a validation error
+  and the own-review delete confirmation.
+- **Untouched:** the earlier prototypes (SHA-1 match), Django, and the database. Nothing committed.
+- **Rounding:** percentages are rounded per bar, so they can total 99–101% (for example 50/38/13 with 8 reviews).
+
+### Prompt 75 — Phase 6 approved: Cinematic Dark redesign
+> *(The developer's message, condensed. It approved Phase 6.)*
+>
+> **Visual direction.** "The final visual direction is Cinematic Dark, combined with the clean, contemporary layout of Modern
+> Digital Editorial. This supersedes the original cream, forest-green, and champagne-gold aesthetic."
+> - **Palette:** midnight navy `#0B1019`, slate surfaces `#141E2D`, electric blue actions `#4379ED`, glacier-blue accents
+>   `#91B9FF`, and crisp white text.
+> - **Style:** expressive type, subtle glass, refined shadows, rounded corners, and smooth animation.
+> - **Contrast:** verify it, and adjust shades where needed. "Should feel like an established, contemporary travel technology
+>   platform."
+>
+> **What to keep.** The approved Luxury Editorial Refined layout and behavior: the rotating hero, transparent nav, working search
+> and filters, horizontal collections, rounded full-bleed cards, hover effects, quick-view modals, and Save.
+>
+> **Destination pages.**
+> - The quick view's Explore Destination opens the full detail page.
+> - The detail page has cinematic photography, information, and Save. It has a prominent trip-planning panel (trip selection,
+>   an optional day, Add to trip, and Create a new trip). Traveler Experiences sits below. Two columns on desktop, stacked on
+>   mobile, and no booking.
+>
+> **Traveler Experiences.** Fully approved as prototyped (independently rounded percentages), adapted to the dark palette with
+> subtle gold stars and laurels. Production numbers come from real records.
+>
+> **Scope.** Apply the look to every page: home, Explore, Saved, Trips, itinerary, trip forms, detail, auth, importer, error
+> pages, nav, and footer.
+>
+> **Rules.**
+> - Keep all business rules, auth, permissions, validation, the API, HTMX, accessibility, and the 60-day maximum.
+> - No unnecessary migrations or unrelated features. Keep every prototype.
+> - Follow the worktree plan (tag plus port 8001, worktree on port 8002, port 8000 untouched, verified backups, no database
+>   overwrite). Confirm PR #6 is merged first.
+>
+> **Finish.** Run tests, Ruff, format, check, and migrations. Verify layouts, the keyboard, reduced motion, modals, and
+> workflows. Update the PRD, decisions, plan, PROMPTS, and the verification log. Open PR #7 and don't merge it. Don't claim
+> the developer's browser checks. "Submission is the last step. Do not submit anything."
+
+**Summary (Claude):**
+- **PR #6:** confirmed merged (`a0d4e50`).
+- **Tag:** `v1-original-design` (annotated, on `a0d4e50`) pushed to GitHub.
+- **Worktrees:** `Elsewhere-original` (detached at the tag) runs on **8001**. `Elsewhere-phase6` (branch `phase-6-design` from
+  `origin/main`) runs on **8002**. Port 8000 is untouched.
+- **Database:** backed up with the SQLite backup API from a read-only connection. The backup is
+  `C:\Users\deana\elsewhere-db-backups\db-before-phase6-20261210-183902.sqlite3`, plus independent copies in both worktrees.
+  Each has `integrity_check = ok` and identical row counts. The original file's SHA-1 was unchanged.
+- **Prototypes:** all four copied into this branch.

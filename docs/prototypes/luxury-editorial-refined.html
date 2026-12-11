@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elsewhere · Prototype A2 — Luxury Editorial, refined cards</title>
+<meta name="description" content="Design prototype A for Elsewhere: a luxury editorial travel discovery home page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Prototype A2 — Luxury Editorial with refined destination cards and a detail pop-up.
+   Everything outside the card section is identical to Prototype A. Standalone; not part of the Django app. */
+:root {
+  --forest: #2f4a3a; --forest-deep: #1b2b21; --cream: #faf6ee; --cream-2: #f3ecdf; --ink: #1f2420;
+  --muted: #5e6b60; --gold: #b8945a; --gold-text: #8a6a32; --gold-soft: rgba(212, 182, 128, 0.9);
+  --serif: "Cormorant Garamond", "Didot", "Bodoni 72", Georgia, serif;
+  --sans: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--sans); color: var(--ink); background: var(--cream); -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: -999px; top: 1rem; z-index: 100; background: var(--forest); color: #fff; padding: .6rem 1rem; border-radius: 999px; }
+.skip:focus { left: 1rem; }
+
+/* ---------- Navigation: transparent over the hero, cream once scrolled ---------- */
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; align-items: center; justify-content: space-between;
+  padding: 1.6rem clamp(1.25rem, 4vw, 3.5rem); color: #fff; transition: background .5s var(--ease), padding .5s var(--ease), color .5s var(--ease), box-shadow .5s; }
+.nav.scrolled { background: rgba(250, 246, 238, .92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--ink); padding-block: .9rem; box-shadow: 0 1px 0 rgba(47,74,58,.08); }
+.brand { font-family: var(--serif); font-size: 1.9rem; font-weight: 500; letter-spacing: .02em; text-decoration: none; display: flex; align-items: baseline; gap: .35rem; }
+.brand i { font-size: .7rem; letter-spacing: .32em; font-style: normal; font-family: var(--sans); text-transform: uppercase; opacity: .75; }
+.nav-links { display: flex; gap: 2.4rem; list-style: none; margin: 0; padding: 0; }
+.nav-links a { text-decoration: none; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; position: relative; padding: .3rem 0; }
+.nav-links a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -2px; height: 1px; background: currentColor; transition: right .4s var(--ease); }
+.nav-links a:hover::after, .nav-links a:focus-visible::after { right: 0; }
+.nav-actions { display: flex; align-items: center; gap: 1rem; }
+.pill { border: 1px solid currentColor; border-radius: 999px; padding: .55rem 1.25rem; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; text-decoration: none; background: transparent; color: inherit; cursor: pointer; transition: background .3s, color .3s; }
+.pill:hover { background: #fff; color: var(--ink); }
+.nav.scrolled .pill:hover { background: var(--forest); color: #fff; border-color: var(--forest); }
+.saved-count { display: inline-flex; align-items: center; gap: .4rem; font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; }
+.saved-count b { font-weight: 600; min-width: 1.4em; height: 1.4em; border-radius: 999px; display: inline-grid; place-items: center; background: var(--gold); color: var(--forest-deep); font-size: .72rem; }
+.menu-btn { display: none; background: none; border: 1px solid currentColor; color: inherit; border-radius: 999px; width: 2.6rem; height: 2.6rem; cursor: pointer; }
+
+/* ---------- Hero ---------- */
+.hero { position: relative; height: 100svh; min-height: 640px; overflow: hidden; color: #fff; display: grid; place-items: center; text-align: center; background: #1c2420; }
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity 2.2s var(--ease); }
+.slide.active { opacity: 1; }
+.slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); }
+.slide.active img { animation: drift 14s ease-out forwards; }
+@keyframes drift { from { transform: scale(1.12) translate3d(0, 0, 0); } to { transform: scale(1.02) translate3d(-1%, -1%, 0); } }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(10,14,12,.18) 0%, rgba(10,14,12,.45) 70%), linear-gradient(180deg, rgba(10,14,12,.55) 0%, rgba(10,14,12,0) 28%, rgba(10,14,12,0) 60%, rgba(10,14,12,.65) 100%); }
+.hero-inner { position: relative; z-index: 2; width: min(1100px, 92vw); margin-top: -3vh; }
+.eyebrow { font-size: .78rem; letter-spacing: .42em; text-transform: uppercase; color: var(--gold-soft); margin: 0 0 1.6rem; display: inline-flex; align-items: center; gap: 1rem; }
+.eyebrow::before, .eyebrow::after { content: ""; width: 2.4rem; height: 1px; background: currentColor; opacity: .7; }
+.hero h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(3rem, min(9.2vw, 12.5vh), 8.6rem); line-height: .92; letter-spacing: -.015em; margin: 0; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+.hero h1 em { font-style: italic; color: #f6e7c8; }
+.lede { font-size: clamp(1rem, 1.35vw, 1.18rem); line-height: 1.75; font-weight: 300; max-width: 38rem; margin: 1.5rem auto 2.2rem; color: rgba(255,255,255,.88); }
+.reveal { opacity: 0; transform: translateY(18px); animation: rise 1.3s var(--ease) forwards; }
+.reveal.d1 { animation-delay: .15s; } .reveal.d2 { animation-delay: .35s; } .reveal.d3 { animation-delay: .55s; } .reveal.d4 { animation-delay: .75s; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+/* Frosted-glass search */
+.search { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; align-items: stretch; max-width: 860px; margin: 0 auto;
+  background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.32); border-radius: 999px; padding: .5rem; text-align: left;
+  backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.field { display: flex; flex-direction: column; justify-content: center; padding: .45rem 1.4rem; border-right: 1px solid rgba(255,255,255,.22); min-width: 0; }
+.field:nth-child(3) { border-right: 0; }
+.field label { font-size: .64rem; letter-spacing: .28em; text-transform: uppercase; color: rgba(255,255,255,.75); margin-bottom: .15rem; }
+.field input, .field select { background: transparent; border: 0; color: #fff; font-size: .98rem; padding: .1rem 0; width: 100%; outline: none; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.field input { cursor: text; }
+.field input::placeholder { color: rgba(255,255,255,.7); }
+.field select option { color: var(--ink); }
+.field:focus-within { background: rgba(255,255,255,.1); border-radius: 999px; }
+.search button { border: 0; border-radius: 999px; padding: 0 2rem; background: linear-gradient(135deg, #d8bd8a, #b8945a); color: var(--forest-deep); font-weight: 600; letter-spacing: .18em; text-transform: uppercase; font-size: .76rem; cursor: pointer; transition: transform .3s var(--ease), box-shadow .3s; }
+.search button:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(184,148,90,.45); }
+
+/* Hero footer: caption, slide index, scroll cue */
+.hero-foot { position: absolute; z-index: 3; left: 0; right: 0; bottom: 2.2rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; padding: 0 clamp(1.25rem, 4vw, 3.5rem); }
+.caption { text-align: left; font-size: .8rem; line-height: 1.5; color: rgba(255,255,255,.85); max-width: 24rem; }
+.caption strong { display: block; font-family: var(--serif); font-size: 1.45rem; font-weight: 400; letter-spacing: .01em; color: #fff; }
+.caption small { display: block; font-size: .68rem; color: rgba(255,255,255,.65); margin-top: .25rem; }
+.caption a { color: inherit; }
+.scroll-cue { display: flex; flex-direction: column; align-items: center; gap: .7rem; font-size: .64rem; letter-spacing: .38em; text-transform: uppercase; color: rgba(255,255,255,.8); text-decoration: none; }
+.scroll-cue span { position: relative; width: 1px; height: 54px; background: rgba(255,255,255,.25); overflow: hidden; }
+.scroll-cue span::after { content: ""; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: #fff; animation: cue 2.4s var(--ease) infinite; }
+@keyframes cue { to { top: 100%; } }
+.slides-ctl { justify-self: end; display: flex; align-items: center; gap: 1.1rem; color: #fff; }
+.counter { font-family: var(--serif); font-size: 1.1rem; letter-spacing: .08em; }
+.counter b { font-size: 1.6rem; font-weight: 400; }
+.ticks { display: flex; gap: .45rem; }
+.tick { width: 26px; height: 2px; border: 0; padding: 0; background: rgba(255,255,255,.35); cursor: pointer; position: relative; overflow: hidden; }
+.tick::before { content: ""; position: absolute; inset: -10px 0; } /* bigger hit area */
+.tick.on { background: rgba(255,255,255,.35); }
+.tick.on::after { content: ""; position: absolute; inset: 0; background: var(--gold-soft); transform-origin: left; animation: fill var(--dur, 7s) linear forwards; }
+.paused .tick.on::after { animation-play-state: paused; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.round { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.08); color: #fff; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(8px); transition: background .3s; }
+.round:hover { background: rgba(255,255,255,.22); }
+
+/* ---------- Sections ---------- */
+main section { padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 4vw, 3.5rem) 0; }
+.intro { text-align: center; max-width: 760px; margin: 0 auto; }
+.kicker { font-size: .72rem; letter-spacing: .38em; text-transform: uppercase; color: var(--gold-text); margin: 0 0 1rem; }
+.intro h2, .row-head h2, .results-head h2 { font-family: var(--serif); font-weight: 400; color: var(--forest); margin: 0; }
+.intro h2 { font-size: clamp(2.4rem, 4.6vw, 3.8rem); line-height: 1.05; }
+.intro h2 em { color: var(--gold-text); }
+.intro p { color: var(--muted); line-height: 1.8; font-size: 1.05rem; margin: 1.4rem auto 0; max-width: 34rem; }
+.ornament { display: block; margin: 2.2rem auto 0; width: 1px; height: 64px; background: linear-gradient(var(--gold), transparent); }
+
+.row { margin: 0 auto clamp(3.5rem, 6vw, 5rem); max-width: 1440px; }
+.row-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.6rem; }
+.row-head h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); }
+.row-head p { margin: .35rem 0 0; color: var(--muted); font-size: .95rem; }
+.arrows { display: flex; gap: .6rem; }
+.arrow { width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid rgba(47,74,58,.3); background: transparent; color: var(--forest); cursor: pointer; font-size: 1.1rem; transition: background .3s, color .3s, border-color .3s; }
+.arrow:hover:not(:disabled) { background: var(--forest); color: #fff; border-color: var(--forest); }
+.arrow:disabled { opacity: .3; cursor: default; }
+.track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 1.6rem) / 4); gap: 1.6rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 1rem .75rem 2.75rem; margin: -1rem -.75rem -1.75rem; scroll-padding-inline: .75rem; }
+.track::-webkit-scrollbar { display: none; }
+
+/* Destination card (A2): rounded, full-bleed, all text inside, lifts off the page */
+.card { scroll-snap-align: start; position: relative; aspect-ratio: 4 / 5; border-radius: 1.25rem; overflow: hidden; isolation: isolate; background: var(--cream-2);
+  box-shadow: 0 1px 2px rgba(27,43,33,.06), 0 10px 24px -8px rgba(27,43,33,.22);
+  transition: transform .55s var(--ease), box-shadow .55s var(--ease); }
+.card:hover, .card:focus-within { transform: translateY(-7px); box-shadow: 0 2px 4px rgba(27,43,33,.06), 0 22px 40px -14px rgba(27,43,33,.38); }
+.card:active { transform: translateY(-3px) scale(.985); transition-duration: .18s; }
+.card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.card:hover img, .card:focus-within img { transform: scale(1.05); }
+.card::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(12,18,14,.28) 0%, rgba(12,18,14,0) 26%, rgba(12,18,14,0) 46%, rgba(12,18,14,.72) 100%); }
+.card-open { position: absolute; inset: 0; z-index: 2; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: inherit; }
+.card-open:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+.card-tag { position: absolute; z-index: 3; top: 1rem; left: 1rem; pointer-events: none; font-size: .62rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: #fff;
+  padding: .38rem .7rem; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.card-body { position: absolute; z-index: 3; left: 1.2rem; right: 1.2rem; bottom: 1.1rem; color: #fff; pointer-events: none; }
+.card h3 { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; line-height: 1.05; margin: 0; letter-spacing: .005em; text-shadow: 0 1px 12px rgba(0,0,0,.25); }
+.card .place { display: inline-flex; align-items: center; gap: .35rem; margin: .55rem 0 0; font-size: .74rem; letter-spacing: .06em; color: rgba(255,255,255,.88); }
+.card .place svg { width: .8rem; height: .8rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.card .more { display: block; margin-top: .55rem; font-size: .62rem; letter-spacing: .26em; text-transform: uppercase; color: var(--gold-soft);
+  opacity: 0; transform: translateY(4px); transition: opacity .45s var(--ease), transform .45s var(--ease); }
+.card:hover .more, .card:focus-within .more { opacity: 1; transform: none; }
+.save { position: absolute; top: .85rem; right: .85rem; z-index: 4; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.16); color: #fff; cursor: pointer; display: grid; place-items: center; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: transform .35s var(--ease), background .35s; }
+.save:hover { transform: scale(1.08); background: rgba(255,255,255,.3); }
+.save svg { width: 1.05rem; height: 1.05rem; fill: none; stroke: currentColor; stroke-width: 1.6; transition: fill .3s; }
+.save[aria-pressed="true"] { background: rgba(250,246,238,.95); color: #a23b3b; border-color: transparent; }
+.save[aria-pressed="true"] svg { fill: currentColor; }
+.save.pop { animation: pop .45s var(--ease); }
+@keyframes pop { 40% { transform: scale(1.22); } }
+
+/* Destination details pop-up */
+.detail { border: 0; padding: 0; width: min(940px, calc(100% - 2rem)); max-height: calc(100svh - 2rem); border-radius: 1.5rem; overflow: hidden; background: var(--cream); color: var(--ink);
+  box-shadow: 0 30px 80px -20px rgba(10,16,12,.5); }
+.detail::backdrop { background: rgba(14,20,16,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.detail[open] { animation: detail-in .5s var(--ease); }
+.detail[open]::backdrop { animation: fade-in .5s var(--ease); }
+.detail.closing { animation: detail-out .32s var(--ease) forwards; }
+.detail.closing::backdrop { animation: fade-out .32s var(--ease) forwards; }
+@keyframes detail-in { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+@keyframes detail-out { to { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+.detail-grid { display: grid; grid-template-columns: 1.05fr 1fr; min-height: 520px; }
+.detail-media { position: relative; overflow: hidden; background: var(--cream-2); }
+.detail-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: settle 1.4s var(--ease); }
+@keyframes settle { from { transform: scale(1.08); } }
+.detail-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 65%, rgba(0,0,0,.55)); }
+.detail-credit { position: absolute; z-index: 1; left: 1.1rem; right: 1.1rem; bottom: .9rem; margin: 0; color: rgba(255,255,255,.88); font-size: .68rem; line-height: 1.4; }
+.detail-body { padding: clamp(1.75rem, 4vw, 3rem); display: flex; flex-direction: column; overflow-y: auto; }
+.detail-body > * { animation: rise .7s var(--ease) both; }
+.detail-body > *:nth-child(2) { animation-delay: .06s; } .detail-body > *:nth-child(3) { animation-delay: .12s; } .detail-body > *:nth-child(4) { animation-delay: .18s; } .detail-body > *:nth-child(5) { animation-delay: .24s; }
+.detail-kicker { font-size: .7rem; letter-spacing: .32em; text-transform: uppercase; color: var(--gold-text); margin: 0 0 .8rem; }
+.detail h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 4vw, 3.2rem); line-height: 1; color: var(--forest); margin: 0; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1.2rem; margin: 1.4rem 0 0; padding: 1rem 0; border-block: 1px solid rgba(184,148,90,.35); font-size: .88rem; }
+.facts dt { font-size: .64rem; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); align-self: center; }
+.facts dd { margin: 0; color: var(--ink); }
+.detail-desc { margin: 1.3rem 0 1.8rem; line-height: 1.8; color: #3d463f; font-size: 1rem; }
+.detail-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: .75rem; }
+.btn-save { display: inline-flex; align-items: center; gap: .55rem; border: 1px solid rgba(47,74,58,.35); background: transparent; color: var(--forest); border-radius: 999px; padding: .85rem 1.4rem; font-size: .76rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+.btn-save svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.btn-save:hover { border-color: var(--forest); }
+.btn-save[aria-pressed="true"] { background: var(--forest); color: #fff; border-color: var(--forest); }
+.btn-save[aria-pressed="true"] svg { fill: currentColor; }
+.btn-explore { display: inline-flex; align-items: center; gap: .6rem; border-radius: 999px; padding: .85rem 1.5rem; background: linear-gradient(135deg, #d8bd8a, #b8945a); color: var(--forest-deep); text-decoration: none; font-size: .76rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; transition: transform .3s var(--ease), box-shadow .3s; }
+.btn-explore:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -8px rgba(184,148,90,.7); }
+.detail-close { position: absolute; z-index: 5; top: 1rem; right: 1rem; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 1px solid rgba(47,74,58,.2); background: rgba(250,246,238,.9); color: var(--forest); font-size: 1.3rem; line-height: 1; cursor: pointer; backdrop-filter: blur(8px); transition: transform .3s var(--ease), background .3s; }
+.detail-close:hover { transform: rotate(90deg); background: #fff; }
+
+/* Results */
+.results { display: none; }
+.results.show { display: block; }
+.results-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.6rem; max-width: 1440px; margin-inline: auto; }
+.results-head h2 { font-size: clamp(2rem, 3.4vw, 2.9rem); }
+.results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.8rem 1.6rem; max-width: 1440px; margin: 0 auto 4rem; }
+.empty { text-align: center; padding: 3rem 1rem; border: 1px solid rgba(184,148,90,.45); color: var(--muted); grid-column: 1 / -1; font-family: var(--serif); font-size: 1.4rem; }
+.linkish { background: none; border: 0; color: var(--forest); text-decoration: underline; cursor: pointer; font-size: .9rem; }
+
+/* Editorial quote band */
+.band { margin-top: 2rem; position: relative; min-height: 70vh; display: grid; place-items: center; color: #fff; text-align: center; overflow: hidden; }
+.band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.band::after { content: ""; position: absolute; inset: 0; background: rgba(15,22,18,.45); }
+.band blockquote { position: relative; z-index: 1; margin: 0; padding: 0 1.5rem; font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(2rem, 4.4vw, 3.8rem); line-height: 1.15; max-width: 960px; }
+.band cite { display: block; margin-top: 1.6rem; font-family: var(--sans); font-style: normal; font-size: .72rem; letter-spacing: .36em; text-transform: uppercase; color: var(--gold-soft); }
+.band small { position: absolute; z-index: 1; right: 1rem; bottom: .8rem; font-size: .66rem; opacity: .75; }
+
+footer { background: var(--forest-deep); color: rgba(255,255,255,.78); padding: 4rem clamp(1.25rem, 4vw, 3.5rem) 2.5rem; margin-top: 0; }
+.foot-grid { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: start; }
+footer .brand { color: #fff; }
+footer p { line-height: 1.7; font-size: .9rem; max-width: 30rem; }
+footer details { font-size: .78rem; }
+footer summary { cursor: pointer; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-soft); }
+footer ul { padding-left: 1rem; line-height: 1.6; max-height: 16rem; overflow: auto; }
+footer a { color: #fff; }
+
+.toast { position: fixed; left: 50%; bottom: 1.6rem; transform: translate(-50%, 140%); background: var(--forest-deep); color: #fff; padding: .85rem 1.4rem; border-radius: 999px; font-size: .88rem; box-shadow: 0 16px 40px rgba(0,0,0,.25); transition: transform .5s var(--ease); z-index: 80; }
+.toast { visibility: hidden; }
+.toast.show { transform: translate(-50%, 0); visibility: visible; }
+.proto-flag { position: fixed; right: 1rem; top: 5.6rem; z-index: 90; background: rgba(255,255,255,.92); color: var(--ink); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; padding: .45rem .8rem; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) { .track { grid-auto-columns: calc((100% - 2 * 1.4rem) / 3); gap: 1.4rem; } }
+@media (max-width: 860px) {
+  .nav-links { display: none; position: absolute; top: 100%; left: 1rem; right: 1rem; flex-direction: column; gap: 0; background: var(--cream); color: var(--ink); border-radius: 1rem; padding: .5rem 1.25rem; box-shadow: 0 20px 40px rgba(0,0,0,.18); }
+  .nav-links.open { display: flex; }
+  .nav-links a { display: block; padding: .9rem 0; border-bottom: 1px solid rgba(47,74,58,.1); }
+  .menu-btn { display: inline-grid; place-items: center; }
+  .nav-actions .pill { display: none; }
+  .search { grid-template-columns: 1fr 1fr; border-radius: 1.6rem; gap: .25rem; }
+  .field { border-right: 0; padding: .55rem 1rem; }
+  .field:first-child { grid-column: 1 / -1; border-bottom: 1px solid rgba(255,255,255,.22); }
+  .search button { grid-column: 1 / -1; padding: .95rem; }
+  .track { grid-auto-columns: calc((100% - 1.2rem) / 2.15); gap: 1.2rem; }
+  .hero-foot { grid-template-columns: 1fr auto; }
+  .scroll-cue { display: none; }
+  .foot-grid { grid-template-columns: 1fr; }
+}
+@media (max-height: 760px) { .scroll-cue { display: none; } }
+@media (max-width: 760px) {
+  .detail-grid { grid-template-columns: 1fr; min-height: 0; }
+  .detail-media { aspect-ratio: 16 / 10; }
+  .detail { max-height: calc(100svh - 1rem); overflow-y: auto; }
+}
+@media (max-width: 520px) {
+  .track { grid-auto-columns: 78%; }
+  .hero-foot { bottom: 1.2rem; }
+  .lede { font-size: .95rem; }
+  .eyebrow::before, .eyebrow::after { display: none; }
+  .caption { max-width: 60vw; }
+  .ticks { display: none; }
+  .row-head .arrows { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .slide.active img { animation: none; transform: none; }
+  .reveal { opacity: 1; transform: none; }
+  .card:hover, .card:focus-within, .card:active { transform: none; }
+  .card:hover img, .card:focus-within img { transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Elsewhere, home">Elsewhere<i>Est. 2026</i></a>
+  <nav aria-label="Primary">
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#collections">Collections</a></li>
+      <li><a href="#explore">Explore</a></li>
+      <li><a href="#journal">Journal</a></li>
+      <li><a href="#footer">About</a></li>
+    </ul>
+  </nav>
+  <div class="nav-actions">
+    <span class="saved-count" aria-live="polite"><span>Saved</span> <b id="saved-count">0</b></span>
+    <a class="pill" href="http://127.0.0.1:8000/accounts/login/">Sign in</a>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">☰</button>
+  </div>
+</header>
+
+<section class="hero" id="top" aria-label="Featured destinations">
+  <div id="slides" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="eyebrow reveal d1">Curated places · quietly extraordinary</p>
+    <h1 class="reveal d2">Go somewhere<br><em>elsewhere.</em></h1>
+    <p class="lede reveal d3">Twenty-five hand-picked waterfalls, coastlines, caves, and summits, each one photographed, credited, and worth the long way round. Save the ones that stay with you, then plan the journey.</p>
+    <form class="search reveal d4" id="search" role="search" aria-label="Find a destination">
+      <div class="field"><label for="q">Destination</label><input id="q" name="q" placeholder="Iceland, falls, canyon…" autocomplete="off"></div>
+      <div class="field"><label for="mood">Experience</label>
+        <select id="mood" name="mood"><option value="">Any experience</option></select></div>
+      <div class="field"><label for="climate">Climate</label>
+        <select id="climate" name="climate"><option value="">Any climate</option><option value="warm">Somewhere warm</option><option value="cold">Somewhere cold</option><option value="mild">Somewhere mild</option></select></div>
+      <button type="submit">Discover</button>
+    </form>
+  </div>
+  <div class="hero-foot">
+    <p class="caption" id="caption" aria-live="polite"></p>
+    <a class="scroll-cue" href="#main">Scroll <span aria-hidden="true"></span></a>
+    <div class="slides-ctl">
+      <span class="counter" aria-hidden="true"><b id="cur">01</b> / <span id="tot">08</span></span>
+      <div class="ticks" id="ticks" role="group" aria-label="Choose a photo"></div>
+      <button class="round" id="pause" aria-pressed="false" aria-label="Pause slideshow">❚❚</button>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+  <section class="intro" id="journal">
+    <p class="kicker">The Elsewhere edit</p>
+    <h2>Places that ask you to <em>slow down.</em></h2>
+    <p>Every destination is chosen for how it feels to stand there: the hush before a waterfall, the light on a canyon wall, the cold air above a glacier lake. Browse the collections, save what moves you, and build a trip day by day.</p>
+    <span class="ornament" aria-hidden="true"></span>
+  </section>
+
+  <section class="results" id="explore" aria-labelledby="results-title" tabindex="-1">
+    <div class="results-head">
+      <div><p class="kicker">Your search</p><h2 id="results-title">Results</h2></div>
+      <button class="linkish" id="clear">Clear search</button>
+    </div>
+    <div class="results-grid" id="results-grid"></div>
+  </section>
+
+  <section id="collections" aria-label="Collections"><div id="rows"></div></section>
+
+  <section class="band" aria-label="Editorial">
+    <img id="band-img" alt="" loading="lazy">
+    <blockquote>“The world is wide, and the best of it is a little out of the way.”<cite>Elsewhere · Field notes</cite></blockquote>
+    <small id="band-credit"></small>
+  </section>
+</main>
+
+<footer id="footer">
+  <div class="foot-grid">
+    <div>
+      <a class="brand" href="#top">Elsewhere</a>
+      <p>A travel discovery and trip-planning project. Place data © OpenStreetMap contributors (ODbL) via OpenTripMap for imported places. Photographs via Wikimedia Commons; each photo's author and license are shown on the image and listed here.</p>
+      <p><strong>Prototype A2 — Luxury Editorial, refined cards.</strong> A standalone design study: saving here is a preview only and is not stored in the app.</p>
+    </div>
+    <details><summary>Photo credits</summary><ul id="credits"></ul></details>
+  </div>
+</footer>
+
+<dialog class="detail" id="detail" aria-labelledby="detail-name">
+  <button class="detail-close" id="detail-close" type="button" aria-label="Close details">×</button>
+  <div class="detail-grid">
+    <div class="detail-media"><img id="detail-img" alt=""><p class="detail-credit" id="detail-credit"></p></div>
+    <div class="detail-body">
+      <p class="detail-kicker" id="detail-kicker"></p>
+      <h2 id="detail-name"></h2>
+      <dl class="facts" id="detail-facts"></dl>
+      <p class="detail-desc" id="detail-desc"></p>
+      <div class="detail-actions">
+        <button class="btn-save" id="detail-save" type="button" aria-pressed="false"></button>
+        <a class="btn-explore" id="detail-link" href="#">Explore destination <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<span class="proto-flag" aria-hidden="true">Prototype A2 · Refined cards</span>
+
+<script>
+const DATA = {"destinations": [{"slug": "navagio-beach", "name": "Navagio Beach", "category": "beach", "categoryLabel": "Beach", "country": "Greece", "region": "Zakynthos", "climate": "warm", "description": "A cove of white pebbles and turquoise water on Zakynthos, framed by sheer limestone cliffs. The rusting wreck of the ship Panagiotis has rested on the sand since 1980; the classic view is from the clifftop above.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Navagio%2C_Zante_01.jpg/1280px-Navagio%2C_Zante_01.jpg", "credit": "Photo: Wilnel José Verdú Guerrero · CC BY-SA 4.0 · via Wikimedia Commons", "lat": 37.8596, "lon": 20.6245}, {"slug": "skogafoss", "name": "Skógafoss", "category": "waterfall", "categoryLabel": "Waterfall", "country": "Iceland", "region": "South Region", "climate": "cold", "description": "One of Iceland's best-known waterfalls, dropping about 60 meters from former sea cliffs on the Skógá river. On sunny days its heavy spray throws single and double rainbows across the plunge pool.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/2008-05-24_35_Sk%C3%B3gafoss.jpg/1280px-2008-05-24_35_Sk%C3%B3gafoss.jpg", "credit": "Photo: Hansueli Krapf · CC BY-SA 3.0 · via Wikimedia Commons", "lat": 63.532111, "lon": -19.511139}, {"slug": "grand-prismatic-spring", "name": "Grand Prismatic Spring", "category": "hot_spring", "categoryLabel": "Hot Spring", "country": "United States", "region": "Wyoming", "climate": "mild", "description": "The largest hot spring in the United States, in Yellowstone's Midway Geyser Basin. Heat-loving microbes paint its edges in bands of orange, yellow, and green around a deep blue center.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Aerial_image_of_Grand_Prismatic_Spring_%28view_from_the_south%29.jpg/1280px-Aerial_image_of_Grand_Prismatic_Spring_%28view_from_the_south%29.jpg", "credit": "Photo: Carsten Steger · CC BY-SA 4.0 · via Wikimedia Commons", "lat": 44.525, "lon": -110.8381}, {"slug": "moraine-lake", "name": "Moraine Lake", "category": "lake", "categoryLabel": "Lake", "country": "Canada", "region": "Alberta", "climate": "cold", "description": "A glacier-fed lake in Banff National Park's Valley of the Ten Peaks. Fine rock flour suspended in the water gives it an intense turquoise color through the summer.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Moraine_Lake_17092005.jpg/1280px-Moraine_Lake_17092005.jpg", "credit": "Photo: Gorgo · Public domain · via Wikimedia Commons", "lat": 51.3225, "lon": -116.185556}, {"slug": "antelope-canyon", "name": "Antelope Canyon", "category": "landmark", "categoryLabel": "Landmark", "country": "United States", "region": "Arizona", "climate": "warm", "description": "A slot canyon on Navajo land near Page, Arizona, carved from sandstone by flash floods. Beams of light slip through its narrow openings and turn the wave-like walls orange, red, and violet. Visits are by guided tour.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/USA_Antelope-Canyon.jpg/1280px-USA_Antelope-Canyon.jpg", "credit": "Photo: Lucas Löffler · Public domain · via Wikimedia Commons", "lat": 36.861964, "lon": -111.374342}, {"slug": "son-doong-cave", "name": "Hang Sơn Đoòng", "category": "cave", "categoryLabel": "Cave", "country": "Vietnam", "region": "Quảng Bình", "climate": "warm", "description": "Hang Sơn Đoòng, in Vietnam's Phong Nha-Kẻ Bàng National Park, holds the largest known cave passage on Earth, with its own river, jungle, and clouds. It was surveyed in 2009, and access is limited to small guided expeditions.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Son_Doong_Cave_5.jpg/1280px-Son_Doong_Cave_5.jpg", "credit": "Photo: Doug Knuth (Woodstock, IL) · CC BY-SA 2.0 · via Wikimedia Commons", "lat": 17.456944, "lon": 106.2875}, {"slug": "mount-fuji", "name": "Mount Fuji", "category": "mountain", "categoryLabel": "Mountain", "country": "Japan", "region": "Shizuoka / Yamanashi", "climate": "cold", "description": "Japan's highest mountain at 3,776 meters, a nearly symmetrical volcano and a UNESCO World Heritage cultural site. The classic snow-capped view appears from late autumn through spring.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg/1280px-View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg", "credit": "Photo: Suicasmo · CC BY-SA 4.0 · via Wikimedia Commons", "lat": 35.360833, "lon": 138.7275}, {"slug": "plitvice-lakes", "name": "Plitvice Lakes National Park", "category": "national_park", "categoryLabel": "National Park", "country": "Croatia", "region": "Lika-Senj", "climate": "mild", "description": "Croatia's oldest national park: sixteen terraced lakes joined by waterfalls and travertine barriers, crossed on wooden boardwalks. The water shifts between emerald, azure, and gray with the minerals and light.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/View_in_Plitvice_Lakes_National_Park.jpg/1280px-View_in_Plitvice_Lakes_National_Park.jpg", "credit": "Photo: Zysko serhii · CC BY-SA 4.0 · via Wikimedia Commons", "lat": 44.880556, "lon": 15.616111}, {"slug": "reynisfjara", "name": "Reynisfjara Black Sand Beach", "category": "beach", "categoryLabel": "Beach", "country": "Iceland", "region": "South Region", "climate": "cold", "description": "A black-sand beach near Vík with basalt-column caves and the Reynisdrangar sea stacks just offshore. Its powerful sneaker waves are dangerous, so stay well back from the water.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Reynisfjara_Beach_Looking_West_Towards_Dyrh%C3%B3laey.jpg/1280px-Reynisfjara_Beach_Looking_West_Towards_Dyrh%C3%B3laey.jpg", "credit": "Photo: Strwiki2017 · CC BY-SA 4.0 · via Wikimedia Commons", "lat": 63.4035, "lon": -19.0474}, {"slug": "havasu-falls", "name": "Havasu Falls", "category": "waterfall", "categoryLabel": "Waterfall", "country": "United States", "region": "Arizona", "climate": "warm", "description": "Blue-green water plunges about 30 meters into travertine pools in Havasu Canyon on the Havasupai Reservation. Reaching it takes a permit and a hike of roughly ten miles.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/New_havasu_falls.JPG/1280px-New_havasu_falls.JPG", "credit": "Photo: Gonzo fan2007 · CC BY-SA 3.0 · via Wikimedia Commons", "lat": 36.255278, "lon": -112.698056}, {"slug": "pamukkale", "name": "Pamukkale", "category": "hot_spring", "categoryLabel": "Hot Spring", "country": "Türkiye", "region": "Denizli", "climate": "warm", "description": "Brilliant white travertine terraces step down a hillside in southwestern Türkiye, filled with warm, mineral-rich spring water. The ruins of the ancient spa city of Hierapolis sit above them in a UNESCO World Heritage Site.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Pamukkale%2C_Denizli_2026_68.jpg/1280px-Pamukkale%2C_Denizli_2026_68.jpg", "credit": "Photo: Biologg · CC BY-SA 4.0 · via Wikimedia Commons", "lat": 37.923889, "lon": 29.123333}, {"slug": "lake-hillier", "name": "Lake Hillier", "category": "lake", "categoryLabel": "Lake", "country": "Australia", "region": "Western Australia", "climate": "warm", "description": "A bubblegum-pink lake on Middle Island off Western Australia's south coast, separated from the blue Southern Ocean by a thin strip of sand and forest. Salt-loving algae give it its color; it's best seen from the air.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Lake_Hillier_2_Middle_Island_Recherche_Archipelago_NR_IV-2011.JPG/1280px-Lake_Hillier_2_Middle_Island_Recherche_Archipelago_NR_IV-2011.JPG", "credit": "Photo: Aussie Oc · CC BY-SA 4.0 · via Wikimedia Commons", "lat": -34.095833, "lon": 123.202778}, {"slug": "giants-causeway", "name": "Giant's Causeway", "category": "landmark", "categoryLabel": "Landmark", "country": "United Kingdom", "region": "Northern Ireland", "climate": "mild", "description": "About 40,000 interlocking basalt columns, most of them hexagonal, step down into the sea on Northern Ireland's Antrim coast. They formed from an ancient lava flow, though legend credits the giant Finn McCool.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Causeway-code_poet-4.jpg/1280px-Causeway-code_poet-4.jpg", "credit": "Photo: code poet (Flickr) · CC BY-SA 2.0 · via Wikimedia Commons", "lat": 55.240833, "lon": -6.511667}, {"slug": "reed-flute-cave", "name": "Reed Flute Cave", "category": "cave", "categoryLabel": "Cave", "country": "China", "region": "Guangxi (Guilin)", "climate": "warm", "description": "A limestone cave in Guilin, China, filled with stalactites, stalagmites, and stone curtains lit in vivid colors. Inscriptions on its walls date back more than a thousand years to the Tang dynasty.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Stone_curtains_on_display_at_Reed_Flute_Cave.JPG/1280px-Stone_curtains_on_display_at_Reed_Flute_Cave.JPG", "credit": "Photo: Fremantle99 · CC BY-SA 4.0 · via Wikimedia Commons", "lat": 25.304444, "lon": 110.275556}, {"slug": "matterhorn", "name": "Matterhorn", "category": "mountain", "categoryLabel": "Mountain", "country": "Switzerland", "region": "Valais", "climate": "cold", "description": "The pyramid-shaped 4,478-meter peak on the Swiss–Italian border above Zermatt. Its four steep faces make it one of the most recognizable mountains in the Alps.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Matterhorn_from_Domh%C3%BCtte_-_2.jpg/1280px-Matterhorn_from_Domh%C3%BCtte_-_2.jpg", "credit": "Photo: chil (Camptocamp.org); derivative work: Zacharie Grossen · CC BY-SA 3.0 · via Wikimedia Commons", "lat": 45.976389, "lon": 7.658611}, {"slug": "zion-national-park", "name": "Zion National Park", "category": "national_park", "categoryLabel": "National Park", "country": "United States", "region": "Utah", "climate": "warm", "description": "Utah's first national park, where the Virgin River has cut a deep canyon through red and cream sandstone. Hikes range from wading the Narrows to the exposed chains of Angels Landing, which requires a permit.", "image": "https://upload.wikimedia.org/wikipedia/commons/1/10/Zion_angels_landing_view.jpg", "credit": "Photo: Diliff · CC BY-SA 3.0 · via Wikimedia Commons", "lat": 37.3, "lon": -113.0}, {"slug": "praia-da-marinha", "name": "Praia da Marinha", "category": "beach", "categoryLabel": "Beach", "country": "Portugal", "region": "Algarve", "climate": "warm", "description": "A golden-sand cove on Portugal's Algarve coast, ringed by honey-colored limestone cliffs, arches, and sea stacks. A clifftop trail toward Benagil gives sweeping views of the coast.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Praia_da_Marinha_%282012-09-27%29%2C_by_Klugschnacker_in_Wikipedia_%2886%29.JPG/1280px-Praia_da_Marinha_%282012-09-27%29%2C_by_Klugschnacker_in_Wikipedia_%2886%29.JPG", "credit": "Photo: Klugschnacker · CC BY-SA 3.0 · via Wikimedia Commons", "lat": 37.090083, "lon": -8.4125}, {"slug": "multnomah-falls", "name": "Multnomah Falls", "category": "waterfall", "categoryLabel": "Waterfall", "country": "United States", "region": "Oregon", "climate": "mild", "description": "Oregon's tallest waterfall drops about 620 feet in two tiers in the Columbia River Gorge. A historic footbridge crosses between the upper and lower falls.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Multnomah_Falls_on_2_August_2012.jpg/1280px-Multnomah_Falls_on_2_August_2012.jpg", "credit": "Photo: John Fowler (Placitas, NM, USA) · CC BY 2.0 · via Wikimedia Commons", "lat": 45.57595, "lon": -122.11536}, {"slug": "strokkur", "name": "Strokkur Geyser", "category": "hot_spring", "categoryLabel": "Hot Spring", "country": "Iceland", "region": "Haukadalur", "climate": "cold", "description": "A geyser in Iceland's Haukadalur valley that erupts every few minutes, typically shooting boiling water 15 to 20 meters high. It sits beside the Great Geysir, which gave all geysers their name.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Strokkur_Geysir_%2814135319580%29_%28cropped%29.jpg/1280px-Strokkur_Geysir_%2814135319580%29_%28cropped%29.jpg", "credit": "Photo: Christoph Strässler (Oberdorf BL, Schweiz) · CC BY-SA 2.0 · via Wikimedia Commons", "lat": 64.313056, "lon": -20.300556}, {"slug": "crater-lake", "name": "Crater Lake", "category": "lake", "categoryLabel": "Lake", "country": "United States", "region": "Oregon", "climate": "cold", "description": "The deepest lake in the United States, about 594 meters deep, filling the caldera left when Mount Mazama collapsed roughly 7,700 years ago. Fed almost entirely by rain and snow, its water is famously clear and blue.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Crater_Lake_National_Park_%282023%29.jpg/1280px-Crater_Lake_National_Park_%282023%29.jpg", "credit": "Photo: John Manard · CC BY-SA 2.0 · via Wikimedia Commons", "lat": 42.95, "lon": -122.1}, {"slug": "the-wave-arizona", "name": "The Wave", "category": "landmark", "categoryLabel": "Landmark", "country": "United States", "region": "Arizona", "climate": "warm", "description": "Swirling bands of red, orange, and cream sandstone form a natural wave in Coyote Buttes North on the Arizona–Utah border. Visitors are limited by a permit lottery.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/TheWave_1600pixels.jpg/1280px-TheWave_1600pixels.jpg", "credit": "Photo: Gb11111 · CC0 · via Wikimedia Commons", "lat": 36.9961, "lon": -112.0061}, {"slug": "fingals-cave", "name": "Fingal's Cave", "category": "cave", "categoryLabel": "Cave", "country": "United Kingdom", "region": "Scotland (Staffa)", "climate": "mild", "description": "A sea cave on the uninhabited island of Staffa in Scotland's Inner Hebrides, lined with towering hexagonal basalt columns. The echo of its waves inspired Mendelssohn's Hebrides Overture.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Scotland-Staffa-Fingals-Cave-1900.jpg/1280px-Scotland-Staffa-Fingals-Cave-1900.jpg", "credit": "Photo: Unknown author (Photochrom print, c. 1900; Library of Congress ppmsc.07617) · Public domain · via Wikimedia Commons", "lat": 56.433889, "lon": -6.336111}, {"slug": "mount-rainier", "name": "Mount Rainier", "category": "mountain", "categoryLabel": "Mountain", "country": "United States", "region": "Washington", "climate": "cold", "description": "An ice-capped volcano rising to 4,392 meters above the Seattle area, the most glaciated peak in the contiguous United States. Its lower slopes bloom with subalpine wildflower meadows in midsummer.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Rainier20200906.jpg/1280px-Rainier20200906.jpg", "credit": "Photo: Caleb Riston · CC0 · via Wikimedia Commons", "lat": 46.8517, "lon": -121.7603}, {"slug": "torres-del-paine", "name": "Torres del Paine National Park", "category": "national_park", "categoryLabel": "National Park", "country": "Chile", "region": "Magallanes", "climate": "cold", "description": "Granite towers, glaciers, and turquoise lakes in Chilean Patagonia. The park's famous W and O treks lead to the base of the three Paine towers and past the dark-capped Cuernos del Paine.", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Torres_del_Paine_y_cuernos_del_Paine%2C_montaje.jpg/1280px-Torres_del_Paine_y_cuernos_del_Paine%2C_montaje.jpg", "credit": "Photo: Karen Chan 16 and Miguel.v (originals); Jorge Morales Piderit (montage) · CC BY 4.0 · via Wikimedia Commons", "lat": -51.0, "lon": -73.0}, {"slug": "glass-beach-fort-bragg", "name": "Glass Beach", "category": "beach", "categoryLabel": "Beach", "country": "United States", "region": "California", "climate": "mild", "description": "Decades of discarded glass, worn smooth by the Pacific, turned this Fort Bragg cove into a beach of colorful sea-glass pebbles. It's now part of MacKerricher State Park; please leave the glass for others.", "image": "https://upload.wikimedia.org/wikipedia/commons/2/23/Glass_Beach_Fort_Bragg.jpg", "credit": "Photo: Gustavo Gerdel (Ggerdel) · CC BY-SA 4.0 · via Wikimedia Commons", "lat": 39.453611, "lon": -123.813056}], "hero": ["navagio-beach", "matterhorn", "moraine-lake", "plitvice-lakes", "grand-prismatic-spring", "lake-hillier", "skogafoss", "antelope-canyon"]};
+const ALL = DATA.destinations;
+const bySlug = Object.fromEntries(ALL.map(d => [d.slug, d]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SLIDE_MS = 7000;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const appUrl = d => `http://127.0.0.1:8000/destinations/${d.slug}/`;
+
+/* ---- Save previews (stored in this browser only) ---- */
+const KEY = "elsewhere-prototype-saved";
+const saved = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.8 3.6 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.4 0 5.6 3.3 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400); }
+function syncSaves() {
+  document.getElementById("saved-count").textContent = saved.size;
+  document.querySelectorAll(".save, .btn-save").forEach(b => {
+    if (!b.dataset.slug) return;
+    const on = saved.has(b.dataset.slug), d = bySlug[b.dataset.slug];
+    b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", (on ? "Remove " : "Save ") + d.name + (on ? " from saved" : ""));
+    if (b.classList.contains("btn-save")) b.innerHTML = heart + (on ? "Saved" : "Save");
+  });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".save, .btn-save"); if (!b) return;
+  const slug = b.dataset.slug, d = bySlug[slug];
+  saved.has(slug) ? saved.delete(slug) : saved.add(slug);
+  localStorage.setItem(KEY, JSON.stringify([...saved]));
+  syncSaves(); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+  toast(saved.has(slug) ? `Saved ${d.name} · preview only` : `Removed ${d.name}`);
+});
+
+const pin = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+function card(d) {
+  return `<article class="card">
+    <img src="${esc(d.image)}" alt="${esc(d.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.removeAttribute('src')">
+    <button class="card-open" type="button" data-open="${d.slug}" aria-haspopup="dialog" aria-label="View details for ${esc(d.name)}, ${esc(d.country)}"></button>
+    <span class="card-tag" aria-hidden="true">${esc(d.categoryLabel)}</span>
+    <button class="save" type="button" data-slug="${d.slug}" aria-pressed="false">${heart}</button>
+    <div class="card-body" aria-hidden="true"><h3>${esc(d.name)}</h3>
+      <span class="place">${pin}${esc(d.country)}</span><span class="more">View details</span></div>
+  </article>`;
+}
+
+/* ---- Destination details pop-up ---- */
+const CLIMATE = { warm: "Warm", cold: "Cold", mild: "Mild" };
+const detail = document.getElementById("detail");
+function openDetail(slug) {
+  const d = bySlug[slug];
+  const img = document.getElementById("detail-img");
+  img.src = d.image; img.alt = d.name;
+  document.getElementById("detail-credit").textContent = d.credit;
+  document.getElementById("detail-kicker").textContent = d.categoryLabel;
+  document.getElementById("detail-name").textContent = d.name;
+  const facts = [["Region", d.region], ["Country", d.country], ["Category", d.categoryLabel], ["Climate", CLIMATE[d.climate]],
+    ["Coordinates", d.lat && d.lon ? `${Number(d.lat).toFixed(3)}, ${Number(d.lon).toFixed(3)}` : ""]].filter(f => f[1]);
+  document.getElementById("detail-facts").innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
+  document.getElementById("detail-desc").textContent = d.description;
+  document.getElementById("detail-save").dataset.slug = d.slug;
+  const link = document.getElementById("detail-link"); link.href = appUrl(d); link.setAttribute("aria-label", `Explore ${d.name}`);
+  syncSaves();
+  detail.classList.remove("closing");
+  detail.showModal();
+  document.getElementById("detail-close").focus();
+}
+function closeDetail() {
+  if (!detail.open || detail.classList.contains("closing")) return;
+  if (reduce) return detail.close();
+  detail.classList.add("closing");
+  detail.addEventListener("animationend", () => { detail.classList.remove("closing"); detail.close(); }, { once: true });
+}
+document.addEventListener("click", e => { const o = e.target.closest("[data-open]"); if (o) openDetail(o.dataset.open); });
+document.getElementById("detail-close").addEventListener("click", closeDetail);
+detail.addEventListener("cancel", e => { e.preventDefault(); closeDetail(); });  // Esc animates closed too
+detail.addEventListener("click", e => { if (e.target === detail) closeDetail(); });  // click on the backdrop
+
+/* ---- Collections (same rules as the app's home page, D19) ---- */
+const ROWS = [
+  ["Somewhere Warm", "Sun, sand, and sun-baked stone.", d => d.climate === "warm"],
+  ["Somewhere Cold", "Ice, snow, and crisp mountain air.", d => d.climate === "cold"],
+  ["By the Water", "Beaches, lakes, and waterfalls.", d => ["beach", "lake", "waterfall"].includes(d.category)],
+  ["Views Worth the Trip", "Peaks and parks that earn the climb.", d => ["mountain", "national_park"].includes(d.category)],
+  ["Somewhere Extraordinary", "Caves, hot springs, and landscapes that look unreal.", d => ["cave", "hot_spring", "landmark"].includes(d.category)],
+];
+document.getElementById("rows").innerHTML = ROWS.map(([title, blurb, rule], i) => `
+  <div class="row" aria-labelledby="row-${i}">
+    <div class="row-head"><div><p class="kicker">Collection ${String(i + 1).padStart(2, "0")}</p><h2 id="row-${i}">${title}</h2><p>${blurb}</p></div>
+      <div class="arrows"><button class="arrow" data-dir="-1" data-row="${i}" aria-label="Scroll ${title} left">←</button><button class="arrow" data-dir="1" data-row="${i}" aria-label="Scroll ${title} right">→</button></div></div>
+    <div class="track" id="track-${i}">${ALL.filter(rule).slice(0, 12).map(card).join("")}</div>
+  </div>`).join("");
+function arrowState(i) {
+  const t = document.getElementById("track-" + i), [l, r] = document.querySelectorAll(`.arrow[data-row="${i}"]`);
+  l.disabled = t.scrollLeft < 4; r.disabled = t.scrollLeft + t.clientWidth >= t.scrollWidth - 4;
+}
+ROWS.forEach((_, i) => { document.getElementById("track-" + i).addEventListener("scroll", () => arrowState(i), { passive: true }); arrowState(i); });
+addEventListener("resize", () => ROWS.forEach((_, i) => arrowState(i)));
+document.addEventListener("click", e => {
+  const a = e.target.closest(".arrow"); if (!a) return;
+  const t = document.getElementById("track-" + a.dataset.row);
+  t.scrollBy({ left: Number(a.dataset.dir) * t.clientWidth * 0.9, behavior: reduce ? "auto" : "smooth" });
+});
+
+/* ---- Hero slideshow ---- */
+const hero = DATA.hero.map(s => bySlug[s]).filter(Boolean);
+const slides = document.getElementById("slides"), ticks = document.getElementById("ticks");
+slides.innerHTML = hero.map((d, i) => `<div class="slide${i ? "" : " active"}"><img src="${esc(d.image)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></div>`).join("");
+ticks.innerHTML = hero.map((d, i) => `<button class="tick${i ? "" : " on"}" aria-label="Show ${esc(d.name)}" aria-current="${!i}"></button>`).join("");
+document.getElementById("tot").textContent = String(hero.length).padStart(2, "0");
+ticks.style.setProperty("--dur", SLIDE_MS + "ms");
+let idx = 0, timer = null, paused = reduce;
+function show(i) {
+  idx = (i + hero.length) % hero.length;
+  slides.querySelectorAll(".slide").forEach((s, n) => s.classList.toggle("active", n === idx));
+  ticks.querySelectorAll(".tick").forEach((t, n) => { t.classList.remove("on"); t.setAttribute("aria-current", n === idx); });
+  void ticks.offsetWidth; ticks.children[idx].classList.add("on");
+  const d = hero[idx];
+  document.getElementById("cur").textContent = String(idx + 1).padStart(2, "0");
+  document.getElementById("caption").innerHTML = `<strong>${esc(d.name)}</strong>${esc(d.region ? d.region + ", " : "")}${esc(d.country)}<small>${esc(d.credit)}</small>`;
+  restart();
+}
+function restart() { clearTimeout(timer); if (!paused) timer = setTimeout(() => show(idx + 1), SLIDE_MS); }
+const pauseBtn = document.getElementById("pause");
+function setPaused(p) {
+  paused = p; document.getElementById("top").classList.toggle("paused", p);
+  pauseBtn.setAttribute("aria-pressed", p); pauseBtn.setAttribute("aria-label", p ? "Play slideshow" : "Pause slideshow");
+  pauseBtn.textContent = p ? "▶" : "❚❚"; restart();
+}
+pauseBtn.addEventListener("click", () => setPaused(!paused));
+ticks.addEventListener("click", e => { const b = e.target.closest(".tick"); if (b) show([...ticks.children].indexOf(b)); });
+document.addEventListener("visibilitychange", () => document.hidden ? clearTimeout(timer) : restart());
+setPaused(paused); show(0);
+
+/* ---- Search (client-side preview of the app's Explore search) ---- */
+const mood = document.getElementById("mood");
+[...new Map(ALL.map(d => [d.category, d.categoryLabel])).entries()].sort((a, b) => a[1].localeCompare(b[1]))
+  .forEach(([v, l]) => mood.insertAdjacentHTML("beforeend", `<option value="${v}">${l}</option>`));
+const results = document.getElementById("explore");
+document.getElementById("search").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = document.getElementById("q").value.trim().toLowerCase(), m = mood.value, c = document.getElementById("climate").value;
+  const hits = ALL.filter(d => (!q || [d.name, d.country, d.region, d.description].join(" ").toLowerCase().includes(q)) && (!m || d.category === m) && (!c || d.climate === c));
+  document.getElementById("results-title").textContent = `${hits.length} place${hits.length === 1 ? "" : "s"} found`;
+  document.getElementById("results-grid").innerHTML = hits.length ? hits.map(card).join("") : '<p class="empty">Nothing quite like that yet. Try another word or climate.</p>';
+  results.classList.add("show"); syncSaves();
+  results.scrollIntoView({ behavior: reduce ? "auto" : "smooth" }); results.focus({ preventScroll: true });
+});
+document.getElementById("clear").addEventListener("click", () => { results.classList.remove("show"); document.getElementById("search").reset(); document.getElementById("q").focus(); });
+
+/* ---- Nav, band, credits ---- */
+const nav = document.getElementById("nav");
+addEventListener("scroll", () => nav.classList.toggle("scrolled", scrollY > innerHeight * 0.6), { passive: true });
+const menu = document.getElementById("menu-btn"), links = document.getElementById("nav-links");
+menu.addEventListener("click", () => { const o = links.classList.toggle("open"); menu.setAttribute("aria-expanded", o); menu.setAttribute("aria-label", o ? "Close menu" : "Open menu"); });
+links.addEventListener("click", e => { if (e.target.closest("a")) { links.classList.remove("open"); menu.setAttribute("aria-expanded", false); } });
+const bandD = bySlug["torres-del-paine"] || ALL[0];
+document.getElementById("band-img").src = bandD.image; document.getElementById("band-credit").textContent = `${bandD.name} · ${bandD.credit}`;
+document.getElementById("credits").innerHTML = ALL.map(d => `<li>${esc(d.name)}: ${esc(d.credit)}</li>`).join("");
+syncSaves();
+</script>
+</body>
+</html>

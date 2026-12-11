@@ -127,11 +127,34 @@ them and didn't perform them. Where the report covered only part of a step, the 
 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
-| 5.1 | As `demo`, open **My Trips → Iceland Ring Road (demo)** | Day 1–3 each with a date; empty Day 3 says "Nothing planned yet"; Unscheduled last | Not run | | |
-| 5.2 | Edit the trip's end date to make it 10 days, save | Days 1–10 listed; existing stops stay on their days | Not run | | |
-| 5.3 | Create an undated trip; click **+ Add day** twice, then **Remove last day** | Day 1 and Day 2 appear without a page reload, then Day 2 is removed | Not run | | |
-| 5.4 | Try a trip longer than 60 days | A friendly error mentioning 60 days; nothing saved | Not run | | |
-| 5.5 | Logged out, open a destination page and scroll to **Traveler Reviews** | Section visible with empty state or reviews; a **Log in** link to write one; no form | Not run | | |
-| 5.6 | As `demo`, pick 4 stars with the keyboard (Tab, arrow keys), write a tip, **Post review** | Review appears without a page reload; average and "1 review" shown; visible focus on stars | Not run | | |
-| 5.7 | **Edit** the review (change stars and text), then **Delete** it (confirm) | Changes saved in place; after delete the empty state returns | Not run | | |
-| 5.8 | As `demo-staff` (InPrivate), view the same page | `demo`'s review shows with **no** Edit/Delete; a form to write their own | Not run | | |
+| 5.1 | As `demo`, open **My Trips → Iceland Ring Road (demo)** | Day 1–3 each with a date; empty Day 3 says "Nothing planned yet"; Unscheduled last | Pass | User | Retest after Ctrl+F5 (2026-12-10): Pass. Earlier report: "Day 3 still appears to be the maximum" (investigation below; no code defect found). |
+| 5.2 | Edit the trip's end date to make it 10 days, save | Days 1–10 listed; existing stops stay on their days | Pass | User | Retest (2026-12-10): Pass, extending and shortening. |
+| 5.3 | Create an undated trip; click **+ Add day** twice, then **Remove last day** | Day 1 and Day 2 appear without a page reload, then Day 2 is removed | Pass | User | Retest (2026-12-10): Pass. |
+| 5.4 | Try a trip longer than 60 days | A friendly error mentioning 60 days; nothing saved | Pass | User | Confirmed by the developer (2026-12-10). |
+| 5.5 | Logged out, open a destination page and scroll to **Traveler Reviews** | Section visible with empty state or reviews; a **Log in** link to write one; no form | Pass | User | Confirmed by the developer (2026-12-10). |
+| 5.6 | As `demo`, pick 4 stars with the keyboard (Tab, arrow keys), write a tip, **Post review** | Review appears without a page reload; average and "1 review" shown; visible focus on stars | Pass | User | Confirmed by the developer (2026-12-10). |
+| 5.7 | **Edit** the review (change stars and text), then **Delete** it (confirm) | Changes saved in place; after delete the empty state returns | Pass | User | Confirmed by the developer (2026-12-10). |
+| 5.8 | As `demo-staff` (InPrivate), view the same page | `demo`'s review shows with **no** Edit/Delete; a form to write their own | Pass | User | Confirmed by the developer (2026-12-10). |
+
+**Investigation of "Day 3 still appears to be the maximum" (Claude, 2026-12-10, no browser):**
+- **Port 8000 runs the Phase 5 code.** The listener (PID 6632) serves the Traveler Reviews markup and the new add-day URL.
+  Two older `runserver` processes (PIDs 17776 and 3332, started 5:05 PM) also exist but aren't listening on 8000.
+- **Your data is correct.** A read-only look at `db.sqlite3` shows "Iceland Ring Road (demo)" with dates Feb 24 to Mar 24,
+  2027, and the undated "someday" trip with 1 planned day.
+- **The current code shows every day.** Rendering the demo trip page from a *copy* of the database lists Day 1 to Day 29, with
+  "Nothing planned yet" on the 27 empty days. The stop day inputs allow up to 29, and the Add-to-trip Day field has no
+  maximum.
+- **No hard-coded three-day limit** exists in `trips/` or the templates. The only day limits are the trip's own length
+  (dated trips, D10) and 60 (D21).
+- **Regression tests added:** `ExtendTripRegressionTests` (6 tests) follows these steps through the real views:
+  - extend a 3-day trip to 10 days, then check Day 10 is listed, the day inputs allow 10, and Add-to-trip accepts Day 10;
+  - check that Day 4 on a 3-day trip gets the clear "outside this 3-day trip" message;
+  - check that the Add-to-trip field has no fixed maximum;
+  - check that an undated trip grows to 5 days and shrinks back.
+
+  All pass, and the full suite passes (299 tests, 1 skipped).
+- **Conclusion:** no code defect reproduced. Likely causes:
+  - the page was viewed **before** the end date was saved (a 3-day trip correctly refuses Day 4); or
+  - a cached page was shown.
+
+  The developer retested 5.1–5.3 after a hard refresh (Ctrl+F5); all passed.

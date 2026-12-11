@@ -214,3 +214,67 @@ class DayViewTests(TestCase):
         )
         self.assertContains(response, "60 days")
         self.assertFalse(Itinerary.objects.filter(title="Huge").exists())
+
+
+class ExtendTripRegressionTests(TestCase):
+    """Phase 5 browser report: "Day 3 still appears to be the maximum." These follow the
+    developer's steps through the real views: a 3-day trip is extended, then used past Day 3."""
+
+    def setUp(self):
+        self.user = make_user()
+        self.client.force_login(self.user)
+        self.trip = make_trip(self.user, title="Ring Road", days=3)
+        self.place = make_destination(name="Dettifoss")
+
+    def extend_to(self, days):
+        end = JUNE_1 + datetime.timedelta(days=days - 1)
+        return self.client.post(
+            reverse("trips:edit", args=[self.trip.pk]),
+            {"title": "Ring Road", "start_date": JUNE_1.isoformat(), "end_date": end.isoformat()},
+        )
+
+    def test_extending_end_date_adds_days_on_trip_page(self):
+        self.assertRedirects(self.extend_to(10), self.trip.get_absolute_url())
+        response = self.client.get(self.trip.get_absolute_url())
+        self.assertContains(response, ">Day 10<")
+        self.assertNotContains(response, ">Day 11<")
+        self.assertContains(response, "Nothing planned yet", count=10)
+
+    def test_day_inputs_allow_the_new_length(self):
+        add_item(self.trip, make_destination(name="Geysir"), day=1)
+        self.extend_to(10)
+        response = self.client.get(self.trip.get_absolute_url())
+        self.assertContains(response, 'max="10"')
+        self.assertNotContains(response, 'max="3"')
+
+    def test_add_to_trip_accepts_day_beyond_three_after_extending(self):
+        self.extend_to(10)
+        self.client.post(
+            reverse("trips:add_stop"),
+            {"itinerary": self.trip.pk, "destination": self.place.pk, "day_number": 10},
+        )
+        self.assertEqual(ItineraryItem.objects.get(destination=self.place).day_number, 10)
+
+    def test_add_to_trip_rejects_day_beyond_dates_with_clear_message(self):
+        response = self.client.post(
+            reverse("trips:add_stop"),
+            {"itinerary": self.trip.pk, "destination": self.place.pk, "day_number": 4},
+            follow=True,
+        )
+        self.assertContains(response, "Day 4 is outside this 3-day trip")
+        self.assertFalse(ItineraryItem.objects.filter(destination=self.place).exists())
+
+    def test_add_to_trip_day_field_has_no_fixed_maximum(self):
+        response = self.client.get(self.place.get_absolute_url())
+        self.assertContains(response, 'id="add-day"')
+        self.assertNotRegex(response.content.decode(), r'id="add-day"[^>]*max=')
+
+    def test_undated_trip_grows_and_shrinks_past_three_days(self):
+        undated = make_trip(self.user, title="Someday")
+        url = reverse("trips:add_day", args=[undated.pk])
+        for _ in range(5):
+            self.client.post(url, HTTP_HX_REQUEST="true")
+        response = self.client.get(undated.get_absolute_url())
+        self.assertContains(response, ">Day 5<")
+        self.client.post(reverse("trips:remove_day", args=[undated.pk]), HTTP_HX_REQUEST="true")
+        self.assertEqual(Itinerary.objects.get(pk=undated.pk).day_count, 4)

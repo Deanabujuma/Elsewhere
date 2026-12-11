@@ -1,15 +1,18 @@
 from urllib.parse import urlencode
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db import IntegrityError, transaction
+from django.db.models import Avg, Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
 
-from .models import Destination, SavedDestination
+from .forms import ReviewForm
+from .models import Destination, Review, SavedDestination
 
 PAGE_SIZE = 12
 SORTS = {
@@ -144,21 +147,115 @@ def explore(request):
     return render(request, "destinations/explore.html", context)
 
 
+def _detail_context(request, destination):
+    return {
+        "destination": destination,
+        "saved_ids": _saved_ids(request.user),
+        "next_url": request.get_full_path(),
+        # Only the user's own trips are offered (D4); trips app owns the add-stop rules.
+        "user_trips": request.user.itineraries.all() if request.user.is_authenticated else [],
+    }
+
+
+def _review_context(request, destination, form=None, editing=False, status="", error=""):
+    """Everything the Traveler Reviews section needs (D22). Anyone can read reviews."""
+    reviews = list(destination.reviews.select_related("user"))
+    stats = destination.reviews.aggregate(avg=Avg("rating"), count=Count("pk"))
+    own = None
+    if request.user.is_authenticated:
+        own = next((r for r in reviews if r.user_id == request.user.pk), None)
+        if form is None and (own is None or editing):
+            form = ReviewForm(instance=own if editing else None)
+    return {
+        "destination": destination,
+        "reviews": reviews,
+        "review_count": stats["count"],
+        "review_avg": stats["avg"],
+        "review_avg_stars": round(stats["avg"]) if stats["avg"] else 0,
+        "own_review": own,
+        "review_form": form,
+        "editing": editing,
+        "review_status": status,
+        "review_error": error,
+    }
+
+
 def detail(request, slug):
     destination = get_object_or_404(Destination, slug=slug)
     if not destination.is_published and not request.user.is_staff:
         raise Http404("No destination found.")
-    return render(
-        request,
-        "destinations/detail.html",
-        {
-            "destination": destination,
-            "saved_ids": _saved_ids(request.user),
-            "next_url": request.get_full_path(),
-            # Only the user's own trips are offered (D4); trips app owns the add-stop rules.
-            "user_trips": request.user.itineraries.all() if request.user.is_authenticated else [],
-        },
+    context = _detail_context(request, destination) | _review_context(request, destination)
+    return render(request, "destinations/detail.html", context)
+
+
+def _reviews_response(request, destination, **review_kwargs):
+    """HTMX → the reviews section only; otherwise the full page (forms) or a redirect (D7)."""
+    context = _review_context(request, destination, **review_kwargs)
+    if request.htmx:
+        return render(request, "destinations/partials/reviews.html", context)
+    if review_kwargs.get("editing") or review_kwargs.get("form") is not None:
+        context = _detail_context(request, destination) | context
+        return render(request, "destinations/detail.html", context)
+    if review_kwargs.get("error"):
+        messages.error(request, review_kwargs["error"])
+    elif review_kwargs.get("status"):
+        messages.success(request, review_kwargs["status"])
+    return redirect(destination.get_absolute_url() + "#reviews")
+
+
+@require_POST
+@login_required
+def review_create(request, slug):
+    """Reviews are written only on published destinations, by the signed-in user (D11, D22)."""
+    destination = get_object_or_404(Destination.objects.published(), slug=slug)
+    if Review.objects.filter(user=request.user, destination=destination).exists():
+        return _reviews_response(
+            request,
+            destination,
+            error="You've already reviewed this place. Edit your review instead.",
+        )
+    form = ReviewForm(request.POST, instance=Review(user=request.user, destination=destination))
+    if not form.is_valid():
+        return _reviews_response(request, destination, form=form)
+    try:
+        with transaction.atomic():
+            form.save()
+    except IntegrityError:  # a double-submit raced past the check above
+        return _reviews_response(
+            request,
+            destination,
+            error="You've already reviewed this place. Edit your review instead.",
+        )
+    return _reviews_response(request, destination, status="Thanks for sharing your review.")
+
+
+@login_required
+def review_edit(request, slug):
+    """Only the author's own review is ever loaded, so another user's review is a 404."""
+    destination = get_object_or_404(Destination.objects.published(), slug=slug)
+    review = get_object_or_404(Review, destination=destination, user=request.user)
+    if request.method == "POST":
+        form = ReviewForm(request.POST, instance=review)
+        if form.is_valid():
+            form.save()
+            return _reviews_response(request, destination, status="Your review was updated.")
+        return _reviews_response(request, destination, form=form, editing=True)
+    return _reviews_response(request, destination, editing=True)
+
+
+@require_POST
+@login_required
+def review_delete(request, slug):
+    """Uses the user's own row, not the published queryset, so deleting always works (D11)."""
+    review = get_object_or_404(
+        Review.objects.select_related("destination"), destination__slug=slug, user=request.user
     )
+    destination = review.destination
+    review.delete()
+    if not destination.is_published and not request.user.is_staff:
+        messages.success(request, "Your review was deleted.")
+        return redirect("destinations:explore")
+    return _reviews_response(request, destination, status="Your review was deleted.")
 
 
 @require_POST

@@ -161,3 +161,26 @@ def remove_stop(request, pk, item_id):
     name = item.destination.name
     item.delete()
     return _stops_response(request, trip, status=f"Removed {name} from this trip.")
+
+
+@require_POST
+@login_required
+def add_day(request, pk):
+    """Undated trips only (D21); dated trips take their days from the dates."""
+    trip = _own_trip(request, pk)
+    try:
+        day = services.add_day(trip)
+    except services.ValidationError as exc:
+        return _stops_response(request, trip, error=" ".join(exc.messages))
+    return _stops_response(request, trip, status=f"Added Day {day}.")
+
+
+@require_POST
+@login_required
+def remove_day(request, pk):
+    trip = _own_trip(request, pk)
+    try:
+        day = services.remove_last_day(trip)
+    except services.ValidationError as exc:
+        return _stops_response(request, trip, error=" ".join(exc.messages))
+    return _stops_response(request, trip, status=f"Removed Day {day}.")

@@ -203,7 +203,9 @@ class TripDetailTests(TestCase):
             ]
         ]
         self.assertEqual(positions, sorted(positions))
-        self.assertNotIn(">Day 2<", html)
+        # D21 (Phase 5): empty days are now shown, between the days that have stops.
+        self.assertLess(html.index(">Day 1<"), html.index(">Day 2<"))
+        self.assertLess(html.index(">Day 2<"), html.index(">Day 3<"))
 
     def test_boundary_buttons_disabled(self):
         html = self.html()

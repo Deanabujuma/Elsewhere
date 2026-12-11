@@ -1,6 +1,11 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator, URLValidator
+from django.core.validators import (
+    MaxLengthValidator,
+    MaxValueValidator,
+    MinValueValidator,
+    URLValidator,
+)
 from django.db import models
 from django.db.models import Q
 from django.urls import reverse
@@ -162,3 +167,48 @@ class SavedDestination(models.Model):
 
     def __str__(self):
         return f"{self.user} saved {self.destination}"
+
+
+REVIEW_MAX_LENGTH = 2000
+
+
+class Review(models.Model):
+    """A traveler's rating and written experience of a destination (D22). One per user."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews"
+    )
+    # PROTECT like saves and stops: destinations are unpublished, never deleted (D11).
+    destination = models.ForeignKey(Destination, on_delete=models.PROTECT, related_name="reviews")
+    rating = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    body = models.TextField(validators=[MaxLengthValidator(REVIEW_MAX_LENGTH)])
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "destination"],
+                name="one_review_per_user_destination",
+                violation_error_message="You've already reviewed this place.",
+            ),
+            models.CheckConstraint(
+                condition=Q(rating__gte=1) & Q(rating__lte=5), name="review_rating_1_to_5"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} on {self.destination} ({self.rating}/5)"
+
+    @property
+    def was_edited(self):
+        return (self.updated_at - self.created_at).total_seconds() > 60
+
+    def clean(self):
+        super().clean()
+        self.body = (self.body or "").strip()
+        if not self.body:
+            raise ValidationError({"body": "Write a few words about your visit."})

@@ -1404,3 +1404,59 @@ creates users.
     constraints are identical before and after `migrate`.
 - **Unchanged:** all rows are still created through the junction models (via services and views), so uniqueness, the day
   rules, the published-only rules, and ownership checks are unchanged. Tests: `trips/tests/test_relationships.py`.
+
+
+## D21 — Flexible itineraries: generated days and a 60-day limit (Phase 5; approved by the developer 2026-12-10)
+**Context.** The developer asked whether trips were limited to three days. They weren't: the demo trip is three days long.
+But the trip page hid empty days, and trips without dates had no notion of how many days they had.
+
+**Decision.**
+- `group_stops` lists **every** day from 1 to `day_count`, including empty days ("Nothing planned yet"). Dated trips show each
+  day's date. Unscheduled still comes last and appears only when it has stops (D9 is otherwise unchanged).
+- `Itinerary.planned_days` (default 0) gives undated trips their days. `day_count` = the dates' length for dated trips;
+  otherwise `max(planned_days, highest day used by a stop)`.
+- **Add day** and **Remove last day** apply to undated trips only. Removing refuses if that day has stops, so no stop is
+  ever lost. Dated trips change length by editing their dates (D10 still moves stops past the end to Unscheduled, atomically).
+- Removing a trip's dates sets `planned_days` to the old length, so no day silently disappears.
+- **`MAX_TRIP_DAYS = 60`**, enforced in `Itinerary.clean()` (trip length), a validator plus `CheckConstraint`
+  (`planned_days`), and a validator on `ItineraryItem.day_number`.
+
+**Alternatives.** No limit (one typo could render thousands of headings); a calendar view (too large for the deadline).
+**Consequences.** Existing trips are unaffected (`planned_days` = 0; dated trips already have a length). Two Phase 2 tests
+that asserted "empty days omitted" were updated to the new rule.
+
+## D22 — Traveler Reviews (Phase 5; approved by the developer 2026-12-10)
+**Decision.**
+- `Review(user, destination, rating 1–5, body ≤ 2000, created_at, updated_at)`.
+  - `UniqueConstraint(user, destination)` gives one review per traveler per place.
+  - A `CheckConstraint` keeps the rating between 1 and 5.
+  - The body is required and stripped in `clean()`.
+  - The destination is `PROTECT`, like saves and stops (D11).
+- **Reading is public**, with no login needed. The section shows the average (one decimal), the count, and each review's
+  username, date ("edited" if changed), star rating (with an `aria-label`), and text (autoescaped).
+- **Writing:** create requires login and a **published** destination (the published queryset, as for saves and stops).
+  - Edit and delete load only `Review(destination, user=request.user)`. URLs are `/destinations/<slug>/reviews/mine/...`, so
+    there is no review id to tamper with, and another user's review is unreachable (404).
+  - Delete uses the user's own row, so it works even if the place is later unpublished (D11).
+- **HTMX (D7):** create, edit, and delete swap only `#reviews`, with an `aria-live` status. Without JavaScript the forms post
+  normally and redirect to `#reviews` (or re-render the full page with errors).
+- **Star input:** five real radio buttons styled as stars (keyboard and no-JS friendly, visible focus).
+  - Gold `#9a6700`: 4.87:1 on white, 4.52:1 on cream.
+  - Sage and sand are used only for backgrounds and borders.
+- **Staff moderation** happens in the Django admin only.
+
+**Not built:** photos, likes, replies, sorting, or pagination of reviews (PRD §11).
+
+### D-impl-7 — Phase 5 notes (2026-12-10)
+- **Branching:** PR #5 was still open when work started, so `phase-5-enhancements` was branched from `phase-4-submission`. It
+  was pushed only after PR #5 was merged.
+- **Incident: the developer's local `db.sqlite3` was destroyed by Claude** while creating the branch.
+  - **How:** `git checkout main` followed by a fast-forward of the stale local `main` (`dd4d082`, from before `db96c3f`
+    stopped tracking the file). Git overwrites ignored files on checkout.
+  - **Not recovered:** no backup or shadow copy existed.
+  - **Recreated with the developer's approval:** seed data, the demo accounts, and the Tungufoss import, with its English
+    description rewritten by Claude. A verified backup is now kept outside the repo.
+  - **Rule from the developer:** never delete, overwrite, or reset the local database without explicit approval. Full account
+    in PROMPTS 62–63.
+- **Test results:** written first; the new modules failed with import errors before the code existed. Final: **293 tests OK,
+  1 skipped**. See PR #6 for coverage and checks.

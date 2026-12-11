@@ -1,93 +1,135 @@
-{% comment %}Traveler Reviews (D22). Anyone can read; signed-in users write, edit, and delete their own.
-Swapped whole by HTMX; without JavaScript the forms post normally and redirect.{% endcomment %}<section id="reviews" class="el-reviews" aria-labelledby="reviews-heading">
-  <div class="el-reviews-head">
-    <div>
-      <p class="el-eyebrow mb-1">From fellow travelers</p>
-      <h2 id="reviews-heading" class="mb-0">Traveler Reviews</h2>
-    </div>
-    {% if review_count %}
-      <div class="el-rating-summary">
-        <span class="el-rating-big">{{ review_avg|floatformat:1 }}</span>
-        <div>
-          {% include "destinations/partials/stars.html" with rating=review_avg_stars size="md" prefix="Average rating" value=review_avg|floatformat:1 %}
-          <p class="el-muted small mb-0">{{ review_count }} review{{ review_count|pluralize }}</p>
-        </div>
-      </div>
-    {% endif %}
-  </div>
+{% comment %}Traveler Experiences (D22, D23). Every number comes from real reviews (rating_distribution).
+Anyone can read; signed-in users write, edit, and delete their own. The whole section is swapped by HTMX, so
+ratings update immediately. The form lives in a <dialog>: elsewhere.js opens it as a modal; without JavaScript,
+?review=new or the Edit link renders it already open.{% endcomment %}<section id="reviews" class="el-xp" aria-labelledby="reviews-heading">
+  <header class="el-xp-head">
+    <p class="el-eyebrow">From the Elsewhere community</p>
+    <h2 id="reviews-heading" class="el-section-title">Traveler Experiences</h2>
+  </header>
 
   <p class="el-trip-status" role="status" aria-live="polite">{{ review_status }}</p>
   {% if review_error %}<div class="alert alert-warning py-2" role="alert">{{ review_error }}</div>{% endif %}
 
-  {% if user.is_authenticated %}
-    {% if review_form %}
-      <form class="el-review-form" method="post"
-            action="{% if editing %}{% url 'destinations:review_edit' destination.slug %}{% else %}{% url 'destinations:review_create' destination.slug %}{% endif %}"
-            hx-post="{% if editing %}{% url 'destinations:review_edit' destination.slug %}{% else %}{% url 'destinations:review_create' destination.slug %}{% endif %}"
-            hx-target="#reviews" hx-swap="outerHTML" novalidate>
-        {% csrf_token %}
-        <h3 class="h5 mb-1">{% if editing %}Edit your review{% else %}Been to {{ destination.name }}?{% endif %}</h3>
-        {% if not editing %}<p class="el-muted small mb-3">Share your experience and help the next traveler plan their visit.</p>{% endif %}
-        <fieldset class="mb-3"{% if review_form.rating.errors %} aria-describedby="rating-errors"{% endif %}>
-          <legend class="form-label small fw-semibold mb-1">Your rating</legend>
-          <div class="el-star-input">
-            {% for n in "12345" %}
-              <input type="radio" id="rating-{{ n }}" name="rating" value="{{ n }}"{% if review_form.rating.value|stringformat:"s" == n %} checked{% endif %}>
-              <label for="rating-{{ n }}" title="{{ n }} star{{ n|pluralize }}"><span aria-hidden="true">★</span><span class="visually-hidden">{{ n }} star{% if n != "1" %}s{% endif %}</span></label>
-            {% endfor %}
-          </div>
-          {% if review_form.rating.errors %}<div class="invalid-feedback d-block" id="rating-errors">{{ review_form.rating.errors|join:" " }}</div>{% endif %}
-        </fieldset>
-        <label class="form-label small fw-semibold" for="{{ review_form.body.id_for_label }}">Your experience</label>
-        {{ review_form.body }}
-        {% if review_form.body.errors %}<div class="invalid-feedback d-block">{{ review_form.body.errors|join:" " }}</div>{% endif %}
-        <p class="form-text">Up to 2,000 characters. Reviews show your username.</p>
-        <div class="d-flex gap-2 align-items-center">
-          <button class="btn btn-primary" type="submit">{% if editing %}Save changes{% else %}Post review{% endif %}</button>
-          {% if editing %}
-            <a class="btn btn-link" href="{{ destination.get_absolute_url }}#reviews"
-               hx-get="{{ destination.get_absolute_url }}" hx-select="#reviews" hx-target="#reviews" hx-swap="outerHTML">Cancel</a>
+  {% if review_count %}
+    <div class="el-xp-summary">
+      <div class="el-xp-score">
+        <div class="el-xp-score-row" aria-hidden="true">{% include "destinations/partials/laurel.html" %}<span class="el-xp-num">{{ review_avg|floatformat:1 }}</span>{% include "destinations/partials/laurel.html" with flip=True %}</div>
+        <p class="el-xp-label" aria-hidden="true">Traveler rating</p>
+        {% include "destinations/partials/stars.html" with rating=review_avg_stars size="md" prefix="Average rating" value=review_avg|floatformat:1 %}
+        <p class="el-xp-count">{{ review_count }} review{{ review_count|pluralize }}</p>
+      </div>
+      <ul class="el-xp-bars" aria-label="Rating distribution">
+        {% for row in rating_rows %}
+          <li>
+            <span class="el-xp-bar-label" aria-hidden="true">{{ row.stars }} <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2.8l2.75 5.9 6.45.75-4.8 4.4 1.3 6.35L12 17l-5.7 3.2 1.3-6.35-4.8-4.4 6.45-.75z"/></svg></span>
+            <span class="el-xp-track" aria-hidden="true"><span class="el-xp-fill el-w-{{ row.percent }}"></span></span>
+            <span class="el-xp-pct" aria-hidden="true">{{ row.percent }}%</span>
+            <span class="visually-hidden">{{ row.stars }} star{{ row.stars|pluralize }}: {{ row.percent }}% of reviews ({{ row.count }})</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="el-xp-actions">
+        {% if user.is_authenticated %}
+          {% if own_review %}
+            <p>You reviewed {{ destination.name }} on {{ own_review.created_at|date:"M j, Y" }}.</p>
+            <a class="btn btn-outline-light" href="{% url 'destinations:review_edit' destination.slug %}"
+               hx-get="{% url 'destinations:review_edit' destination.slug %}" hx-target="#reviews" hx-swap="outerHTML">Edit your review</a>
+          {% else %}
+            <p>Been to {{ destination.name }}? Your experience helps the next traveler.</p>
+            {% include "destinations/partials/write_review_button.html" %}
           {% endif %}
-        </div>
-      </form>
-    {% endif %}
+        {% else %}
+          <p>Every rating comes from a signed-in Elsewhere traveler.</p>
+        {% endif %}
+      </div>
+    </div>
   {% else %}
-    <div class="el-review-invite">
-      <p class="mb-0"><a href="{% url 'accounts:login' %}?next={{ destination.get_absolute_url|urlencode }}">Log in</a> to share your own experience of {{ destination.name }}.</p>
+    <div class="el-xp-empty">
+      <div class="el-xp-empty-mark" aria-hidden="true">{% include "destinations/partials/laurel.html" %}{% include "destinations/partials/stars.html" with rating=0 prefix="No ratings" value=0 %}{% include "destinations/partials/laurel.html" with flip=True %}</div>
+      <h3 class="el-xp-empty-title">No experiences shared yet</h3>
+      <p class="el-muted">Be the first to tell fellow travelers what {{ destination.name }} is really like: the light, the crowds, the moment it took your breath away.</p>
+      {% if user.is_authenticated and destination.is_published %}{% include "destinations/partials/write_review_button.html" %}{% endif %}
     </div>
   {% endif %}
 
+  {% if not user.is_authenticated %}
+    <aside class="el-xp-invite" aria-labelledby="invite-heading">
+      <span class="el-xp-invite-icon" aria-hidden="true">{% include "destinations/partials/heart.html" %}</span>
+      <div>
+        <h3 class="el-xp-invite-title" id="invite-heading">Join the Elsewhere community</h3>
+        <p class="mb-0">Sign in to share your own experience of {{ destination.name }} and rate it for fellow travelers.</p>
+      </div>
+      <div class="el-xp-invite-actions">
+        <a class="btn btn-light" href="{% url 'accounts:login' %}?next={{ destination.get_absolute_url|urlencode }}">Log in</a>
+        <a class="btn btn-outline-light" href="{% url 'accounts:signup' %}">Create account</a>
+      </div>
+    </aside>
+  {% endif %}
+
   {% if reviews %}
-    <ol class="el-review-list">
+    <div class="el-xp-list-head"><h3 class="el-xp-list-title">What travelers say</h3><p class="el-muted mb-0">Newest first</p></div>
+    <ol class="el-xp-list">
       {% for review in reviews %}
         <li class="el-review{% if review.user_id == user.pk %} el-review-own{% endif %}">
           <div class="el-review-top">
-            <span class="el-avatar" aria-hidden="true">{{ review.user.username|first|upper }}</span>
-            <div class="flex-grow-1">
-              <p class="mb-0"><strong>{{ review.user.username }}</strong>{% if review.user_id == user.pk %} <span class="badge el-badge">Your review</span>{% endif %}</p>
-              <p class="el-muted small mb-0"><time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"M j, Y" }}</time>{% if review.was_edited %} · edited{% endif %}</p>
+            <span class="el-avatar" aria-hidden="true">{{ review.user.username|slice:":2"|upper }}</span>
+            <div class="el-review-who">
+              <p class="el-review-name">{{ review.user.username }}{% if review.user_id == user.pk %} <span class="el-you">You</span>{% endif %}</p>
+              <p class="el-review-date"><time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"M j, Y" }}</time></p>
             </div>
-            {% include "destinations/partials/stars.html" with rating=review.rating prefix="Rated" value=review.rating %}
           </div>
+          {% include "destinations/partials/stars.html" with rating=review.rating prefix="Rated" value=review.rating %}
           <p class="el-review-body">{{ review.body|linebreaksbr }}</p>
-          {% if review.user_id == user.pk and not editing %}
-            <div class="el-review-actions">
-              <a class="btn btn-sm btn-outline-primary" href="{% url 'destinations:review_edit' destination.slug %}"
-                 hx-get="{% url 'destinations:review_edit' destination.slug %}" hx-target="#reviews" hx-swap="outerHTML">Edit<span class="visually-hidden"> your review</span></a>
-              <form method="post" action="{% url 'destinations:review_delete' destination.slug %}"
-                    hx-post="{% url 'destinations:review_delete' destination.slug %}" hx-target="#reviews" hx-swap="outerHTML"
-                    hx-confirm="Delete your review of {{ destination.name }}?">
-                {% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">Delete<span class="visually-hidden"> your review</span></button>
-              </form>
+          {% if review.was_edited or review.user_id == user.pk %}
+            <div class="el-review-foot">
+              {% if review.was_edited %}<span class="el-review-edited">Edited</span>{% else %}<span></span>{% endif %}
+              {% if review.user_id == user.pk %}
+                <div class="el-subtle-actions">
+                  <a href="{% url 'destinations:review_edit' destination.slug %}"
+                     hx-get="{% url 'destinations:review_edit' destination.slug %}" hx-target="#reviews" hx-swap="outerHTML">Edit<span class="visually-hidden"> your review</span></a>
+                  <form method="post" action="{% url 'destinations:review_delete' destination.slug %}"
+                        hx-post="{% url 'destinations:review_delete' destination.slug %}" hx-target="#reviews" hx-swap="outerHTML"
+                        hx-confirm="Delete your review of {{ destination.name }}? This can't be undone.">
+                    {% csrf_token %}<button class="el-subtle-danger" type="submit">Delete<span class="visually-hidden"> your review</span></button>
+                  </form>
+                </div>
+              {% endif %}
             </div>
           {% endif %}
         </li>
       {% endfor %}
     </ol>
-  {% else %}
-    <div class="el-review-empty">
-      <p class="el-serif fs-5 mb-1">No reviews yet</p>
-      <p class="el-muted mb-0">Be the first to tell fellow travelers what {{ destination.name }} is really like.</p>
-    </div>
+  {% endif %}
+
+  {% if user.is_authenticated and review_form %}
+    <dialog class="el-modal el-review-modal" id="review-dialog" aria-labelledby="review-dialog-title"{% if review_dialog_open %} open data-open-on-load{% endif %}>
+      <form method="post" novalidate
+            action="{% if editing %}{% url 'destinations:review_edit' destination.slug %}{% else %}{% url 'destinations:review_create' destination.slug %}{% endif %}"
+            hx-post="{% if editing %}{% url 'destinations:review_edit' destination.slug %}{% else %}{% url 'destinations:review_create' destination.slug %}{% endif %}"
+            hx-target="#reviews" hx-swap="outerHTML">
+        {% csrf_token %}
+        <h2 class="el-modal-title" id="review-dialog-title">{% if editing %}Edit your review{% else %}Write a review{% endif %}</h2>
+        <p class="el-muted">Share what made {{ destination.name }} memorable and help the next traveler plan their visit.</p>
+        <fieldset class="mb-3"{% if review_form.rating.errors %} aria-describedby="rating-errors"{% endif %}>
+          <legend class="form-label">Your rating</legend>
+          <div class="el-star-input">
+            {% for n in "12345" %}
+              <input type="radio" id="rating-{{ n }}" name="rating" value="{{ n }}"{% if review_form.rating.value|stringformat:"s" == n %} checked{% endif %}>
+              <label for="rating-{{ n }}" title="{{ n }} star{{ n|pluralize }}"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.9 6.45.75-4.8 4.4 1.3 6.35L12 17l-5.7 3.2 1.3-6.35-4.8-4.4 6.45-.75z"/></svg><span class="visually-hidden">{{ n }} star{% if n != "1" %}s{% endif %}</span></label>
+            {% endfor %}
+          </div>
+          {% if review_form.rating.errors %}<div class="el-field-error" id="rating-errors">{{ review_form.rating.errors|join:" " }}</div>{% endif %}
+        </fieldset>
+        <label class="form-label" for="{{ review_form.body.id_for_label }}">Your experience</label>
+        {{ review_form.body }}
+        <div class="el-field-meta"><span>Reviews show your username.</span><span><span data-count-for="{{ review_form.body.id_for_label }}">{{ review_form.body.value|default:""|length }}</span> / 2,000</span></div>
+        {% if review_form.body.errors %}<div class="el-field-error">{{ review_form.body.errors|join:" " }}</div>{% endif %}
+        <div class="el-modal-actions">
+          <a class="btn btn-outline-light" href="{{ destination.get_absolute_url }}#reviews" data-close-dialog>Cancel</a>
+          <button class="btn btn-primary" type="submit">{% if editing %}Save changes{% else %}Post review{% endif %}</button>
+        </div>
+      </form>
+      <button class="el-modal-close" type="button" data-close-dialog aria-label="Close the review form">{% include "destinations/partials/close.html" %}</button>
+    </dialog>
   {% endif %}
 </section>

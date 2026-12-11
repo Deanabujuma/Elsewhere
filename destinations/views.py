@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Avg, Count, Q
+from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -61,6 +61,9 @@ HERO_SLUGS = [
 ]
 
 
+SAVE_VARIANTS = ("icon", "pill")  # card heart vs. labeled button (D23); both share one partial
+
+
 def _saved_ids(user):
     if not user.is_authenticated:
         return set()
@@ -73,6 +76,9 @@ def _feed_context(request):
     category = request.GET.get("category", "")
     if category not in Destination.Category.values:
         category = ""
+    climate = request.GET.get("climate", "")
+    if climate not in Destination.Climate.values:
+        climate = ""
     sort = request.GET.get("sort", DEFAULT_SORT)
     if sort not in SORTS:
         sort = DEFAULT_SORT
@@ -87,12 +93,14 @@ def _feed_context(request):
         )
     if category:
         qs = qs.filter(category=category)
+    if climate:
+        qs = qs.filter(climate=climate)
     qs = qs.order_by(*SORTS[sort][1])
 
     page_obj = Paginator(qs, PAGE_SIZE).get_page(request.GET.get("page"))
 
     # Query string without "page", reused by Load more, pagination and chips.
-    filters = {k: v for k, v in (("q", q), ("category", category)) if v}
+    filters = {k: v for k, v in (("q", q), ("climate", climate), ("category", category)) if v}
     if sort != DEFAULT_SORT:
         filters["sort"] = sort
     base_query = urlencode(filters)
@@ -102,13 +110,15 @@ def _feed_context(request):
         "page_obj": page_obj,
         "q": q,
         "category": category,
+        "climate": climate,
+        "climates": Destination.Climate.choices,
         "sort": sort,
         "sorts": [(key, label) for key, (label, _) in SORTS.items()],
         "categories": [c for c in Destination.Category.choices if c[0] != "other"],
         "base_query": base_query,
         "page_prefix": f"?{base_query}&page=" if base_query else "?page=",
         "chip_prefix": f"?{chip_query}&" if chip_query else "?",
-        "tools_open": bool(q) or sort != DEFAULT_SORT,
+        "tools_open": bool(q) or bool(climate) or sort != DEFAULT_SORT,
         "saved_ids": _saved_ids(request.user),
         "next_url": request.get_full_path(),
     }
@@ -131,6 +141,7 @@ def home(request):
             "collections": collections,
             "hero_slides": [by_slug[s] for s in HERO_SLUGS if s in by_slug],
             "categories": [c for c in Destination.Category.choices if c[0] != "other"],
+            "climates": Destination.Climate.choices,
             "saved_ids": _saved_ids(request.user),
             "next_url": request.get_full_path(),
         },
@@ -157,10 +168,31 @@ def _detail_context(request, destination):
     }
 
 
-def _review_context(request, destination, form=None, editing=False, status="", error=""):
-    """Everything the Traveler Reviews section needs (D22). Anyone can read reviews."""
+def rating_distribution(destination):
+    """Average, count, and five bars (5 to 1 stars) from the destination's real reviews (D23).
+
+    One grouped query. Each bar's percentage is rounded on its own, half up, so the five can
+    total 99-101%: every bar stays faithful to its own count. No reviews → average None.
+    """
+    counts = dict(
+        destination.reviews.values_list("rating").annotate(n=Count("pk")).values_list("rating", "n")
+    )
+    total = sum(counts.values())
+    rows = []
+    for stars in range(5, 0, -1):
+        n = counts.get(stars, 0)
+        percent = (n * 200 + total) // (2 * total) if total else 0  # integer half-up rounding
+        rows.append({"stars": stars, "count": n, "percent": percent})
+    average = sum(s * n for s, n in counts.items()) / total if total else None
+    return {"count": total, "average": average, "rows": rows}
+
+
+def _review_context(
+    request, destination, form=None, editing=False, status="", error="", compose=False
+):
+    """Everything the Traveler Experiences section needs (D22, D23). Anyone can read reviews."""
     reviews = list(destination.reviews.select_related("user"))
-    stats = destination.reviews.aggregate(avg=Avg("rating"), count=Count("pk"))
+    dist = rating_distribution(destination)
     own = None
     if request.user.is_authenticated:
         own = next((r for r in reviews if r.user_id == request.user.pk), None)
@@ -169,9 +201,13 @@ def _review_context(request, destination, form=None, editing=False, status="", e
     return {
         "destination": destination,
         "reviews": reviews,
-        "review_count": stats["count"],
-        "review_avg": stats["avg"],
-        "review_avg_stars": round(stats["avg"]) if stats["avg"] else 0,
+        "review_count": dist["count"],
+        "review_avg": dist["average"],
+        "review_avg_stars": round(dist["average"]) if dist["average"] else 0,
+        "rating_rows": dist["rows"],
+        # The review modal opens itself when editing, after a validation error, or for
+        # ?review=new (the no-JavaScript route to the form).
+        "review_dialog_open": bool(form is not None and (editing or form.is_bound or compose)),
         "own_review": own,
         "review_form": form,
         "editing": editing,
@@ -184,8 +220,29 @@ def detail(request, slug):
     destination = get_object_or_404(Destination, slug=slug)
     if not destination.is_published and not request.user.is_staff:
         raise Http404("No destination found.")
-    context = _detail_context(request, destination) | _review_context(request, destination)
+    compose = request.GET.get("review") == "new"
+    context = _detail_context(request, destination) | _review_context(
+        request, destination, compose=compose
+    )
     return render(request, "destinations/detail.html", context)
+
+
+def quick_view(request, slug):
+    """Card pop-up (D23): the same visibility rule as the detail page. Without HTMX → full page."""
+    destination = get_object_or_404(Destination, slug=slug)
+    if not destination.is_published and not request.user.is_staff:
+        raise Http404("No destination found.")
+    if not request.htmx:
+        return redirect(destination)
+    return render(
+        request,
+        "destinations/partials/quick_view.html",
+        {
+            "destination": destination,
+            "saved_ids": _saved_ids(request.user),
+            "next_url": destination.get_absolute_url(),
+        },
+    )
 
 
 def _reviews_response(request, destination, **review_kwargs):
@@ -271,6 +328,7 @@ def toggle_save(request, pk):
         SavedDestination.objects.get_or_create(user=request.user, destination=destination)
 
     if request.htmx:
+        variant = request.POST.get("variant")
         return render(
             request,
             "destinations/partials/save_button.html",
@@ -278,6 +336,7 @@ def toggle_save(request, pk):
                 "destination": destination,
                 "saved_ids": _saved_ids(request.user),
                 "next_url": request.POST.get("next", ""),
+                "variant": variant if variant in SAVE_VARIANTS else "icon",
             },
         )
     next_url = request.POST.get("next", "")

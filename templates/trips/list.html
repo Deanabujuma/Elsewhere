@@ -1,24 +1,31 @@
 {% extends "base.html" %}
 {% block title %}My Trips{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-    <h1 class="mb-0">My Trips</h1>
-    <a class="btn btn-primary" href="{% url 'trips:create' %}">New trip</a>
+<header class="el-page-head">
+  <div class="container-xxl d-flex justify-content-between align-items-end flex-wrap gap-3">
+    <div>
+      <p class="el-eyebrow">Trip planner</p>
+      <h1 class="el-page-title">My Trips</h1>
+      <p class="el-page-lead mb-0">Every journey you're sketching, from a weekend to 60 days.</p>
+    </div>
+    <a class="btn btn-primary el-btn-arrow" href="{% url 'trips:create' %}">New trip <span aria-hidden="true">+</span></a>
   </div>
+</header>
+<div class="container-xxl pb-5">
   {% if trips %}
     <div class="el-grid">
       {% for trip in trips %}
         <article class="el-panel el-trip-card">
-          <h2 class="h5"><a class="stretched-link" href="{{ trip.get_absolute_url }}">{{ trip.title }}</a></h2>
+          <p class="el-eyebrow mb-2">Trip</p>
+          <h2 class="el-trip-card-title"><a class="stretched-link" href="{{ trip.get_absolute_url }}">{{ trip.title }}</a></h2>
           <p class="el-muted mb-1">{% include "trips/partials/dates.html" %}</p>
           <p class="mb-0 small">{{ trip.stop_count }} stop{{ trip.stop_count|pluralize }}</p>
         </article>
       {% endfor %}
     </div>
   {% else %}
-    <div class="el-panel text-center">
-      <p class="fw-semibold mb-1">No trips yet.</p>
+    <div class="el-empty">
+      <p class="el-empty-title">No trips yet.</p>
       <p class="mb-0"><a href="{% url 'trips:create' %}">Start a trip</a>, then add stops from any destination page.</p>
     </div>
   {% endif %}

@@ -11,5 +11,6 @@ urlpatterns = [
     path("<slug:slug>/reviews/new/", views.review_create, name="review_create"),
     path("<slug:slug>/reviews/mine/edit/", views.review_edit, name="review_edit"),
     path("<slug:slug>/reviews/mine/delete/", views.review_delete, name="review_delete"),
+    path("<slug:slug>/quick/", views.quick_view, name="quick_view"),
     path("<slug:slug>/", views.detail, name="detail"),
 ]

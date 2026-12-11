@@ -1,15 +1,19 @@
-{% comment %}Landscape card (D19): photo, name, country, Save. Whole card opens detail via stretched-link.{% endcomment %}<article class="el-pin{% if not destination.is_published %} el-unavailable{% endif %}">
-  <div class="el-img-box">{% include "destinations/partials/destination_image.html" %}</div>
-  <div class="el-pin-body">
-    <div class="flex-grow-1 min-w-0">
-      {% if destination.is_published %}
-        <h3 class="el-pin-title"><a class="stretched-link" href="{{ destination.get_absolute_url }}">{{ destination.name }}</a></h3>
-      {% else %}
-        <h3 class="el-pin-title">{{ destination.name }}</h3>
-        <span class="badge text-bg-warning">No longer available</span>
-      {% endif %}
-      <p class="el-pin-meta">{{ destination.country }}</p>
-    </div>
-    <div class="el-pin-action">{% include "destinations/partials/save_button.html" %}</div>
+{% comment %}Destination card (D19, D23): rounded, full-bleed photo with the text inside it. The title link goes to
+the full page; with HTMX it opens the quick view instead (hx-get). stretched-link makes the whole card clickable;
+the heart sits above it.{% endcomment %}<article class="el-card{% if not destination.is_published %} el-unavailable{% endif %}">
+  <div class="el-card-media">{% include "destinations/partials/destination_image.html" %}</div>
+  <span class="el-card-tag">{{ destination.get_category_display }}</span>
+  <div class="el-card-save">{% include "destinations/partials/save_button.html" with variant="icon" %}</div>
+  <div class="el-card-body">
+    {% if destination.is_published %}
+      <h3 class="el-card-title"><a class="stretched-link" href="{{ destination.get_absolute_url }}"
+        hx-get="{% url 'destinations:quick_view' destination.slug %}" hx-target="#quick-view-content" hx-swap="innerHTML"
+        aria-haspopup="dialog">{{ destination.name }}</a></h3>
+    {% else %}
+      <h3 class="el-card-title">{{ destination.name }}</h3>
+      <span class="el-badge el-badge-warn">No longer available</span>
+    {% endif %}
+    <p class="el-card-place">{% include "destinations/partials/pin.html" %}{{ destination.country }}</p>
+    {% if destination.is_published %}<span class="el-card-more" aria-hidden="true">Quick view</span>{% endif %}
   </div>
 </article>

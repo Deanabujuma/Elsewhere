@@ -1,8 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Import from OpenTripMap{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <h1>Import from OpenTripMap</h1>
+<header class="el-page-head">
+  <div class="container-xxl">
+    <p class="el-eyebrow">Staff tools</p>
+    <h1 class="el-page-title">Import from OpenTripMap</h1>
+  </div>
+</header>
+<div class="container-xxl pb-5">
   <p class="el-muted">Staff only. Imports arrive as <strong>unpublished drafts</strong>: review the name, description, category, region, image, and credit in the admin, then publish.</p>
   <form class="el-panel row g-3 align-items-end" method="get" action="{% url 'importer:search' %}"
         hx-get="{% url 'importer:search' %}" hx-target="#import-results" hx-push-url="true" hx-indicator="#import-loading">

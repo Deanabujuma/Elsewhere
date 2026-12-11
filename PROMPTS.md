@@ -1418,3 +1418,190 @@ merge.
 - **60-day maximum:** confirmed for dated and undated trips, as already enforced.
 - **Committed and pushed to `phase-5-enhancements` (PR #6):** the regression tests, the browser log, and this log. The
   prototypes stay uncommitted for Phase 6.
+
+### Prompt 74 — Traveler Experiences standalone prototype
+> *(Condensed.)* Create `docs/prototypes/traveler-experiences.html` in the Luxury Editorial Refined style, following the
+> approved Airbnb-inspired design:
+> - A centered average rating with gold laurels, gold stars, and the total count.
+> - Five forest-green distribution bars with percentages.
+> - Cream background, rounded white containers, refined type, and subtle shadows.
+> - Reviewer cards with initials avatars, names, dates, ratings, and text.
+> - A rounded "Write a review" button that opens a modal with interactive stars and a text field.
+> - Polished empty and logged-out states; responsive.
+> - Previews of the populated, empty, and logged-out states, with clearly labeled fictional data in the prototype only.
+>
+> No changes to Django or the database; keep the earlier prototypes. "Submission will be the final step after Phase 6
+> implementation, verification, and reflection."
+
+**Summary (Claude):**
+- **Built:** a standalone prototype on the real Skógafoss header photo, with its credit.
+- **Preview toolbar:** Populated, Empty, and Logged out. The reviews are 7 fictional reviewers, labeled as fictional.
+- **Ratings:** the average, counts, and percentages are computed from the reviews shown; empty shows no numbers at all.
+- **Modal:** a native `<dialog>`, focus-trapped. Esc, ×, Cancel, or a backdrop click closes it, and focus returns to the
+  button that opened it.
+- **Star picker:** radio buttons in natural order, so the arrow keys match what you see.
+- **Validation:** the app's messages ("Choose a rating from 1 to 5 stars." and a required body).
+- **Your own review:** pinned first and gold-outlined. Edit and Delete are subtle text buttons, and Delete asks for an inline
+  confirmation.
+- **Logged out:** a forest-green sign-in invitation. Each bar has a screen-reader sentence, and reduced motion is supported.
+- **Checks:** rendered in headless Edge in every state, at desktop and phone widths, plus the modal with a validation error
+  and the own-review delete confirmation.
+- **Untouched:** the earlier prototypes (SHA-1 match), Django, and the database. Nothing committed.
+- **Rounding:** percentages are rounded per bar, so they can total 99–101% (for example 50/38/13 with 8 reviews).
+
+### Prompt 75 — Phase 6 approved: Cinematic Dark redesign
+> *(The developer's message, condensed. It approved Phase 6.)*
+>
+> **Visual direction.** "The final visual direction is Cinematic Dark, combined with the clean, contemporary layout of Modern
+> Digital Editorial. This supersedes the original cream, forest-green, and champagne-gold aesthetic."
+> - **Palette:** midnight navy `#0B1019`, slate surfaces `#141E2D`, electric blue actions `#4379ED`, glacier-blue accents
+>   `#91B9FF`, and crisp white text.
+> - **Style:** expressive type, subtle glass, refined shadows, rounded corners, and smooth animation.
+> - **Contrast:** verify it, and adjust shades where needed. "Should feel like an established, contemporary travel technology
+>   platform."
+>
+> **What to keep.** The approved Luxury Editorial Refined layout and behavior: the rotating hero, transparent nav, working search
+> and filters, horizontal collections, rounded full-bleed cards, hover effects, quick-view modals, and Save.
+>
+> **Destination pages.**
+> - The quick view's Explore Destination opens the full detail page.
+> - The detail page has cinematic photography, information, and Save. It has a prominent trip-planning panel (trip selection,
+>   an optional day, Add to trip, and Create a new trip). Traveler Experiences sits below. Two columns on desktop, stacked on
+>   mobile, and no booking.
+>
+> **Traveler Experiences.** Fully approved as prototyped (independently rounded percentages), adapted to the dark palette with
+> subtle gold stars and laurels. Production numbers come from real records.
+>
+> **Scope.** Apply the look to every page: home, Explore, Saved, Trips, itinerary, trip forms, detail, auth, importer, error
+> pages, nav, and footer.
+>
+> **Rules.**
+> - Keep all business rules, auth, permissions, validation, the API, HTMX, accessibility, and the 60-day maximum.
+> - No unnecessary migrations or unrelated features. Keep every prototype.
+> - Follow the worktree plan (tag plus port 8001, worktree on port 8002, port 8000 untouched, verified backups, no database
+>   overwrite). Confirm PR #6 is merged first.
+>
+> **Finish.** Run tests, Ruff, format, check, and migrations. Verify layouts, the keyboard, reduced motion, modals, and
+> workflows. Update the PRD, decisions, plan, PROMPTS, and the verification log. Open PR #7 and don't merge it. Don't claim
+> the developer's browser checks. "Submission is the last step. Do not submit anything."
+
+**Summary (Claude):**
+- **PR #6:** confirmed merged (`a0d4e50`).
+- **Tag:** `v1-original-design` (annotated, on `a0d4e50`) pushed to GitHub.
+- **Worktrees:** `Elsewhere-original` (detached at the tag) runs on **8001**. `Elsewhere-phase6` (branch `phase-6-design` from
+  `origin/main`) runs on **8002**. Port 8000 is untouched.
+- **Database:** backed up with the SQLite backup API from a read-only connection. The backup is
+  `C:\Users\deana\elsewhere-db-backups\db-before-phase6-20261210-183902.sqlite3`, plus independent copies in both worktrees.
+  Each has `integrity_check = ok` and identical row counts. The original file's SHA-1 was unchanged.
+- **Prototypes:** all four copied into this branch.
+
+### Prompt 76 — Phase 6 implementation (Claude's report; no new developer prompt)
+Continuing Prompt 75's approval ("You have my approval to proceed with Phase 6").
+
+**Summary (Claude):**
+- **Tests first:** `destinations/tests/test_phase6.py` (31 tests) failed before the code existed, then passed. One Phase 5
+  test changed only its expected heading and empty-state text.
+- **Built:**
+  - Vendored fonts (OFL).
+  - The Cinematic Dark theme on Bootstrap's dark mode, with measured contrast. Buttons use `#3567D6` because white on
+    `#4379ED` is only 4.04:1.
+  - The cinematic home hero with a Destination, Experience, and Climate search, plus a new Explore climate filter.
+  - Rounded photo cards with an HTMX quick view in a native `<dialog>`, and Save synced across repeated cards.
+  - The two-column detail page with **Plan your visit**.
+  - Traveler Experiences with laurels, an independently rounded distribution from real reviews, and a review modal.
+  - Every other page restyled.
+- **Unchanged:** no models, migrations, business rules, permissions, or API code.
+- **Checks:** 330 tests OK (1 skipped), coverage 97%, Ruff check and format clean, `manage.py check` clean,
+  `makemigrations --check` reports no changes.
+- **Claude's own visual check:** headless Edge screenshots at desktop and phone widths. These are **not** the developer's
+  browser checks. Rows 6.1–6.12 in `docs/browser-verification.md` are **Not run** until the developer performs them.
+- **Docs:** D23 and D-impl-8, the PRD scope table, Phase 6 in the implementation plan, README features, and the browser log.
+- PR #7 opened for review; **not merged**. Nothing submitted.
+
+### Prompt 77 — Refine the filter dropdown menus
+> I absolutely love the Phase 6 redesign. Preserve the overall website exactly as it is. My only aesthetic concern is the
+> search filters and dropdown menus. Their sharp, square appearance feels inconsistent with the rest of the modern design.
+> [...] Avoid the generic native dropdown appearance where practical, while preserving keyboard accessibility, mobile
+> usability, filtering functionality, and progressive enhancement. [...] This is a targeted visual refinement, not another
+> redesign.
+
+Clarification sent while Claude was working:
+> I love the existing search bar, its dimensions, rounded corners, glass effect, positioning, and typography. Do not change
+> those. My issue is specifically the native dropdown menu that appears when clicking Experience or Climate. Replace the
+> expanded native dropdown with a custom, accessible floating selection menu featuring rounded corners, a dark frosted-glass
+> background, generous spacing, subtle icons, smooth animations, and a checkmark beside the selected option. [...] Retain
+> native select controls as a fallback when JavaScript is disabled. Ensure the floating menu is not clipped by the hero
+> container and works on mobile. Apply the same treatment to the Explore filters. Keep everything else exactly as it is.
+
+**Summary (Claude):**
+- **Scope:** the closed controls, the search bar, and the Explore panel are unchanged. Only the opened menu is new: hero
+  Experience and Climate, and Explore Climate and Sort.
+- **How:** the four selects opt in with `data-el-select`. JavaScript turns each into an ARIA select-only combobox, while the
+  hidden native select keeps the value and fires `change`. There is full keyboard support, type-ahead, and touch.
+- **Fixes during checks:**
+  - Menus no longer close on window resize, which phones fire while scrolling.
+  - The open filter bar is raised so the scroll cue, chips, and cards don't paint over the menu.
+  - Menus prefer opening downward, with a height fitted to the space.
+- **Tests first:** `FloatingSelectMenuTests` failed before the attribute existed. Final: 332 tests OK (1 skipped), Ruff
+  clean, no migrations.
+- **Claude's own checks:** headless Edge at 1440 and 500 px, including a scripted keyboard run on the real page. These are
+  **not** the developer's browser checks; rows 6.13–6.16 are Not run.
+
+### Prompt 78 — Design approved; finalize Phase 6
+> I approve the final Cinematic Dark design, including the updated custom dropdown menus. I have also reviewed the mobile
+> layout and am satisfied with its appearance. Do not make any further aesthetic changes. Please finalize Phase 6 and
+> prepare a concise report of the remaining functional verification requirements. Record only the browser checks I have
+> actually completed, and leave any unverified checks accurately marked. [...] Do not merge or submit anything on my behalf.
+
+**Summary (Claude):**
+- **Browser log:** row 6.11 is recorded as **Pass (appearance)** by the developer; tapping the menu button wasn't separately
+  reported. The design approval is noted. Rows 6.1–6.10 and 6.12–6.16 remain **Not run**.
+- **Preserved:** all four prototypes, tag `v1-original-design`, the `Elsewhere-original` folder, and the three database
+  backups in `C:\Users\deana\elsewhere-db-backups\`.
+- **No further aesthetic changes.** PR #7 is not merged; nothing has been submitted.
+
+### Prompt 79 — Manual checks reported passed; Phase 6 approved
+> I have completed the 22 manual verification checks listed above, and all passed. I approve the final Phase 6
+> implementation, both aesthetically and functionally. Please update docs/browser-verification.md, PROMPTS.md, and the
+> submission audit with my reported results. Do not mark additional observations as passed unless I explicitly verified
+> them. [...] Do not make any further application or design changes. [...] Do not merge or submit anything on my behalf.
+
+**Summary (Claude):**
+- **Browser log:** rows 6.1–6.10 and 6.12–6.16 are recorded as **Pass (User)** from this report.
+  - The report said 22 checks, but the list had 15 rows, so only those 15 are recorded, and the log notes the difference.
+  - Row 6.11 stays **Pass (appearance)**; the phone menu button is not separately confirmed.
+- **Submission audit:** Phase 5 rows updated to Pass (developer), as already recorded in the log. Added a Phase 6 section.
+- **No application or design changes.** Prototypes, worktrees, and database backups were left untouched. PR #7 is not
+  merged; nothing has been submitted.
+
+### Prompt 80 — Clarify the 22 checks and row 6.11
+> To clarify, the 22 checks were individual observations derived from your grouped verification rows. They were not seven
+> additional tests. I also explicitly confirmed that mobile navigation opens and closes under section 5 of my verification
+> results. Please update row 6.11 accordingly. Correct the discrepancy note [...] Afterward, guide me through the remaining
+> fresh-clone verification for rows 4.1 and 4.2. Use a separate directory without modifying any existing worktrees,
+> databases, backups, or running servers. Do not merge or submit anything on my behalf.
+
+**Summary (Claude):**
+- **Row 6.11:** now **Pass (User)**, covering the mobile layout and the navigation opening and closing.
+- **Discrepancy note:** replaced. The 22 observations came from rows 6.1–6.10 and 6.12–6.16.
+- **Submission audit:** all Phase 6 rows are Pass (developer).
+- **Fresh clone:** step-by-step instructions given for rows 4.1 and 4.2, using a new folder and port 8003; existing folders,
+  databases, backups, and servers are untouched. Results will be recorded only as the developer reports them.
+
+### Prompt 81 — Fresh-clone results; finalize Phase 6
+> Fresh-clone verification row 4.1 passed successfully. Dependencies installed, all migrations applied, 25 destinations
+> seeded, both demo accounts created, 332 tests executed with 331 passing and one skipped, and the website launched
+> successfully on port 8003. Explore and Load More were also verified. I am not repeating the remaining manual workflows that
+> were previously verified during development. Record row 4.2 as partially verified and accurately distinguish previous
+> verification from fresh-clone verification. [...] Do not make further application changes or introduce additional
+> verification requirements. Do not merge or submit on my behalf.
+
+**Summary (Claude):**
+- **Row 4.1:** **Pass (User)** with the reported details. Claude's earlier automated run is kept in the note, labelled as
+  Claude's.
+- **Row 4.2:** **Partial (User)**.
+  - Re-verified on the fresh clone: 1.2 and 1.4.
+  - Earlier development-time passes: 1.12, 1.15, 2.9, 2.12, 3.4, and 3.5.
+  - 3.9 is covered by automated tests only.
+- **Submission audit:** updated to match.
+- Documentation only; no application changes. PR #7 is not merged; nothing has been submitted.

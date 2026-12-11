@@ -1,0 +1,23 @@
+{% comment %}Quick view pop-up content (D23). Loaded by HTMX into #quick-view; the dialog itself lives in base.html.{% endcomment %}<div class="el-quick-grid">
+  <div class="el-quick-media">
+    {% include "destinations/partials/destination_image.html" %}
+    {% if destination.image_credit %}<p class="el-quick-credit">{{ destination.image_credit }}</p>{% endif %}
+  </div>
+  <div class="el-quick-body">
+    <p class="el-eyebrow">{{ destination.get_category_display }}</p>
+    <h2 class="el-quick-title" id="quick-view-title">{{ destination.name }}</h2>
+    <dl class="el-facts">
+      {% if destination.region %}<dt>Region</dt><dd>{{ destination.region }}</dd>{% endif %}
+      <dt>Country</dt><dd>{{ destination.country }}</dd>
+      <dt>Category</dt><dd>{{ destination.get_category_display }}</dd>
+      {% if destination.climate %}<dt>Climate</dt><dd>{{ destination.get_climate_display }}</dd>{% endif %}
+      <dt>Coordinates</dt><dd>{{ destination.latitude|floatformat:3 }}, {{ destination.longitude|floatformat:3 }}</dd>
+    </dl>
+    <p class="el-quick-desc">{{ destination.description|truncatewords:60 }}</p>
+    <div class="el-quick-actions">
+      {% include "destinations/partials/save_button.html" with variant="pill" %}
+      <a class="btn btn-primary el-btn-arrow" href="{{ destination.get_absolute_url }}">Explore destination<span class="visually-hidden">: {{ destination.name }}</span> <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <button class="el-modal-close" type="button" data-close-dialog aria-label="Close {{ destination.name }} details">{% include "destinations/partials/close.html" %}</button>
+</div>

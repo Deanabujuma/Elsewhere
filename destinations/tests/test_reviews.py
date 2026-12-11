@@ -52,8 +52,8 @@ class ReviewDisplayTests(TestCase):
 
     def test_visitor_sees_empty_state_and_login_prompt(self):
         response = self.client.get(self.url)
-        self.assertContains(response, "Traveler Reviews")
-        self.assertContains(response, "No reviews yet")
+        self.assertContains(response, "Traveler Experiences")  # renamed in Phase 6 (D23)
+        self.assertContains(response, "No experiences shared yet")
         self.assertContains(response, f"{reverse('accounts:login')}?next={self.url}")
         self.assertNotContains(response, 'name="rating"')
 

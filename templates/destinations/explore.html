@@ -1,30 +1,41 @@
 {% extends "base.html" %}
 {% block title %}Explore{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <div class="d-flex align-items-baseline justify-content-between flex-wrap gap-2">
-    <h1 class="mb-0">Explore</h1>
-    <span id="feed-loading" class="htmx-indicator el-muted small" role="status">Loading…</span>
+<header class="el-page-head">
+  <div class="container-xxl">
+    <p class="el-eyebrow">Discover</p>
+    <div class="d-flex align-items-end justify-content-between flex-wrap gap-3">
+      <h1 class="el-page-title mb-0">Explore</h1>
+      <span id="feed-loading" class="htmx-indicator el-muted small" role="status">Loading…</span>
+    </div>
+    <p class="el-page-lead">Wander through places worth the detour. Filter by experience, climate, or a word that matters to you.</p>
   </div>
-  <p class="el-muted">Wander through places worth the detour.</p>
-
+</header>
+<div class="container-xxl pb-5">
   <details class="el-tools"{% if tools_open %} open{% endif %}>
-    <summary>Search &amp; sort</summary>
-    <form class="row g-3 mt-1" role="search" method="get" action="{% url 'destinations:explore' %}"
+    <summary>Search, climate &amp; sort</summary>
+    <form class="el-tools-form" role="search" method="get" action="{% url 'destinations:explore' %}"
           hx-get="{% url 'destinations:explore' %}" hx-target="#feed" hx-push-url="true" hx-indicator="#feed-loading"
-          hx-trigger="input changed delay:300ms from:#explore-q, change from:#explore-sort, submit">
+          hx-trigger="input changed delay:300ms from:#explore-q, change from:#explore-sort, change from:#explore-climate, submit">
       <input type="hidden" name="category" id="filter-category" value="{{ category }}">
-      <div class="col-md-8">
-        <label class="form-label fw-semibold" for="explore-q">Search</label>
+      <div class="el-tools-q">
+        <label class="form-label" for="explore-q">Search</label>
         <input class="form-control" type="search" id="explore-q" name="q" value="{{ q }}" placeholder="Name, region, country…">
       </div>
-      <div class="col-md-4">
-        <label class="form-label fw-semibold" for="explore-sort">Sort</label>
-        <select class="form-select" id="explore-sort" name="sort">
+      <div>
+        <label class="form-label" for="explore-climate">Climate</label>
+        <select class="form-select" id="explore-climate" name="climate" data-el-select>
+          <option value="">Any climate</option>
+          {% for value, label in climates %}<option value="{{ value }}"{% if value == climate %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="explore-sort">Sort</label>
+        <select class="form-select" id="explore-sort" name="sort" data-el-select>
           {% for value, label in sorts %}<option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
         </select>
       </div>
-      <div class="col-12"><button class="btn btn-primary btn-sm" type="submit">Apply</button></div>
+      <div class="el-tools-submit"><button class="btn btn-primary" type="submit">Apply</button></div>
     </form>
   </details>
 

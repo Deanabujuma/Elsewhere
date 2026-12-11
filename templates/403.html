@@ -3,7 +3,8 @@
 {% block content %}
 <div class="container py-5 el-narrow">
   <div class="el-panel">
-    <h1 class="h2">Access denied (403)</h1>
+    <p class="el-eyebrow">Error 403</p>
+    <h1 class="el-panel-title">Access denied (403)</h1>
     {% if user.is_authenticated %}
       <p>You're signed in as <strong>{{ user.username }}</strong>, and this page is for staff accounts only.</p>
       <p class="mb-3">To use it, log out and log in with a staff account.</p>

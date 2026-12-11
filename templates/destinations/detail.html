@@ -1,52 +1,73 @@
 {% extends "base.html" %}
 {% block title %}{{ destination.name }}{% endblock %}
+{% block body_class %}el-page el-detail-page{% endblock %}
 {% block content %}
-<div class="container py-4">
-  {% if not destination.is_published %}
-    <div class="alert alert-warning" role="status">Draft: not visible to the public. Review and publish it in the admin.</div>
-  {% endif %}
-  <div class="el-detail-image">{% include "destinations/partials/destination_image.html" %}</div>
+<section class="el-detail-hero" aria-labelledby="destination-title">
+  <div class="el-detail-hero-media">{% include "destinations/partials/destination_image.html" %}</div>
+  <div class="container-xxl el-detail-hero-inner">
+    {% if not destination.is_published %}
+      <div class="alert alert-warning" role="status">Draft: not visible to the public. Review and publish it in the admin.</div>
+    {% endif %}
+    <p class="el-eyebrow"><span class="el-badge">{{ destination.get_category_display }}</span></p>
+    <h1 class="el-detail-title" id="destination-title">{{ destination.name }}</h1>
+    <p class="el-detail-place">{% include "destinations/partials/pin.html" %}{% if destination.region %}{{ destination.region }}, {% endif %}{{ destination.country }}</p>
+    <div class="el-detail-hero-actions">{% include "destinations/partials/save_button.html" with variant="pill" %}</div>
+  </div>
   {% if destination.image_credit %}<p class="el-credit">{{ destination.image_credit }}</p>{% endif %}
-  <div class="row g-4 mt-1">
-    <div class="col-lg-8">
-      <span class="badge el-badge">{{ destination.get_category_display }}</span>
-      <h1 class="mt-2">{{ destination.name }}</h1>
-      <p class="el-muted">{% if destination.region %}{{ destination.region }}, {% endif %}{{ destination.country }}</p>
-      <p class="fs-5">{{ destination.description|linebreaksbr }}</p>
-      {% if destination.external_url %}<p><a href="{{ destination.external_url }}" rel="noopener">Learn more<span class="visually-hidden"> about {{ destination.name }}</span> ↗</a></p>{% endif %}
+</section>
+
+<div class="container-xxl el-detail-body">
+  <div class="el-detail-grid">
+    <article class="el-detail-main" aria-labelledby="about-heading">
+      <p class="el-eyebrow">About this place</p>
+      <h2 class="el-section-title" id="about-heading">Why {{ destination.name }} is worth the detour</h2>
+      <p class="el-detail-desc">{{ destination.description|linebreaksbr }}</p>
+      <dl class="el-facts el-facts-grid">
+        {% if destination.region %}<div><dt>Region</dt><dd>{{ destination.region }}</dd></div>{% endif %}
+        <div><dt>Country</dt><dd>{{ destination.country }}</dd></div>
+        <div><dt>Category</dt><dd>{{ destination.get_category_display }}</dd></div>
+        {% if destination.climate %}<div><dt>Climate</dt><dd>{{ destination.get_climate_display }}</dd></div>{% endif %}
+        <div><dt>Coordinates</dt><dd>{{ destination.latitude }}, {{ destination.longitude }}</dd></div>
+      </dl>
+      {% if destination.external_url %}<p><a class="el-link-arrow" href="{{ destination.external_url }}" rel="noopener">Learn more<span class="visually-hidden"> about {{ destination.name }}</span> ↗</a></p>{% endif %}
       {% if destination.is_imported %}
         <p class="small el-muted">Place data from OpenTripMap · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL).</p>
       {% endif %}
-    </div>
-    <aside class="col-lg-4" aria-label="Actions">
-      <div class="el-panel">
-        <h2 class="h5">Keep it for later</h2>
-        {% include "destinations/partials/save_button.html" %}
-        {% if destination.is_published %}
-          <hr>
-          {% if not user.is_authenticated %}
-            <a class="btn btn-outline-primary btn-sm" href="{% url 'accounts:login' %}?next={{ next_url|urlencode }}">Log in to plan a trip</a>
-          {% elif user_trips %}
-            <form method="post" action="{% url 'trips:add_stop' %}">
-              {% csrf_token %}
-              <input type="hidden" name="destination" value="{{ destination.pk }}">
-              <h3 class="h6">Add to trip</h3>
-              <label class="form-label small mb-1" for="add-trip">Trip</label>
-              <select class="form-select form-select-sm mb-2" id="add-trip" name="itinerary">
-                {% for trip in user_trips %}<option value="{{ trip.pk }}">{{ trip.title }}</option>{% endfor %}
-              </select>
-              <label class="form-label small mb-1" for="add-day">Day <span class="el-muted">(optional)</span></label>
-              <input class="form-control form-control-sm mb-2" type="number" min="1" id="add-day" name="day_number">
-              <button class="btn btn-primary btn-sm" type="submit">Add {{ destination.name }}<span class="visually-hidden"> to the selected trip</span></button>
-            </form>
-          {% else %}
-            <p class="small mb-0">Planning a trip? <a href="{% url 'trips:create' %}">Create a trip</a> first, then come back to add this place.</p>
-          {% endif %}
+    </article>
+
+    <aside class="el-plan" aria-labelledby="plan-heading">
+      <div class="el-plan-card">
+        <p class="el-eyebrow">Trip planner</p>
+        <h2 class="el-plan-title" id="plan-heading">Plan your visit</h2>
+        {% if not destination.is_published %}
+          <p class="el-muted mb-0">Drafts can't be added to trips until they're published.</p>
+        {% elif not user.is_authenticated %}
+          <p class="el-muted">Sign in to add {{ destination.name }} to one of your trips and place it on a day.</p>
+          <a class="btn btn-primary w-100" href="{% url 'accounts:login' %}?next={{ next_url|urlencode }}">Log in to plan a trip</a>
+          <p class="small el-muted mt-3 mb-0">New to Elsewhere? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+        {% elif user_trips %}
+          <form method="post" action="{% url 'trips:add_stop' %}" class="el-plan-form">
+            {% csrf_token %}
+            <input type="hidden" name="destination" value="{{ destination.pk }}">
+            <label class="form-label" for="add-trip">Trip</label>
+            <select class="form-select" id="add-trip" name="itinerary">
+              {% for trip in user_trips %}<option value="{{ trip.pk }}">{{ trip.title }}</option>{% endfor %}
+            </select>
+            <label class="form-label" for="add-day">Day <span class="el-muted fw-normal">(optional)</span></label>
+            <input class="form-control" type="number" min="1" id="add-day" name="day_number" inputmode="numeric" aria-describedby="add-day-help">
+            <p class="form-text" id="add-day-help">Leave blank to add it as Unscheduled. Dated trips accept days within their dates; trips can be up to 60 days.</p>
+            <button class="btn btn-primary w-100" type="submit">Add to trip<span class="visually-hidden">: {{ destination.name }}</span></button>
+          </form>
+          <p class="el-plan-alt"><a href="{% url 'trips:create' %}">+ Create a new trip</a></p>
+        {% else %}
+          <p class="el-muted">You don't have a trip yet. Start one, then come back to add {{ destination.name }}.</p>
+          <a class="btn btn-primary w-100" href="{% url 'trips:create' %}">Create a new trip</a>
         {% endif %}
-        <p class="small el-muted mt-3 mb-0">{{ destination.latitude }}, {{ destination.longitude }}</p>
+        <p class="el-plan-note">Planning only: Elsewhere never takes bookings.</p>
       </div>
     </aside>
   </div>
+
   {% include "destinations/partials/reviews.html" %}
 </div>
 {% endblock %}

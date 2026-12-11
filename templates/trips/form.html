@@ -3,7 +3,9 @@
 {% block content %}
 <div class="container py-5 el-narrow">
   <div class="el-panel">
-    <h1 class="h2">{% if is_new %}Plan a new trip{% else %}Edit trip{% endif %}</h1>
+    <p class="el-eyebrow">Trip planner</p>
+    <h1 class="el-panel-title">{% if is_new %}Plan a new trip{% else %}Edit trip{% endif %}</h1>
+    <p class="el-muted">{% if is_new %}Give it a name and, if you know them, dates. Trips can be up to 60 days.{% else %}Changes to the dates update the days on your itinerary.{% endif %}</p>
     <form method="post" novalidate>
       {% csrf_token %}
       {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}

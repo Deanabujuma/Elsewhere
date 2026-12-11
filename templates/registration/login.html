@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Log in{% endblock %}
 {% block content %}
-<div class="container py-5 el-narrow">
+<div class="container py-5 el-narrow el-auth">
   <div class="el-panel">
-    <h1 class="h2">Log in</h1>
+    <p class="el-eyebrow">Welcome back</p>
+    <h1 class="el-panel-title">Log in</h1>
+    <p class="el-muted">Pick up your saved places and trips where you left them.</p>
     <form method="post" novalidate>
       {% csrf_token %}
       {% include "registration/_form_fields.html" %}

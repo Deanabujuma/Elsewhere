@@ -1460,3 +1460,100 @@ that asserted "empty days omitted" were updated to the new rule.
     in PROMPTS 62–63.
 - **Test results:** written first; the new modules failed with import errors before the code existed. Final: **293 tests OK,
   1 skipped**. See PR #6 for coverage and checks.
+
+## D23 — Cinematic Dark redesign (Phase 6; approved by the developer 2026-12-10)
+**Decision.** Restyle every page in **Cinematic Dark** (colors) on the **Luxury Editorial Refined** layout (structure and
+behavior). Templates, CSS, and JavaScript only, plus two read-only views. **No model or migration changes.**
+
+**How the design got here (developer feedback, in order; PROMPTS 64–75):**
+1. *Luxury Editorial* prototype (cream, forest, gold serif) and *Cinematic Discovery* prototype (full-bleed photo cards).
+   Both live in `docs/prototypes/`.
+2. The developer chose a third, **Luxury Editorial Refined** prototype: an editorial layout with Cinematic cards and a
+   quick-view pop-up.
+3. A standalone **Traveler Experiences** prototype (laurels, rating distribution, review modal) was approved as designed.
+4. Final direction: keep the Refined layout and behavior, but use the **Cinematic Dark** palette. Keep all four prototypes
+   unchanged as history; the original site is preserved as tag `v1-original-design`.
+
+**Palette and contrast (WCAG 2.2, measured):**
+
+| Token | Hex | Used for | Contrast |
+|---|---|---|---|
+| Midnight navy | `#0B1019` | page background | white text 19.05:1 |
+| Slate | `#141E2D` | panels, cards, modals | white 16.76:1 |
+| Muted text | `#A9B4C6` | secondary text | 9.10:1 on navy, 8.00:1 on slate |
+| Glacier | `#91B9FF` | links, eyebrows, accents | 9.60:1 on navy, 8.45:1 on slate |
+| Electric blue | `#4379ED` | focus rings, bars, glows | white on it is only **4.04:1**, so never behind small text |
+| Button blue | `#3567D6` | primary buttons | white 5.17:1 (adjusted shade of electric blue) |
+| Gold | `#D8B46A` | stars and laurels (graphics) | 9.67:1 on navy |
+| Error | `#FF9B9B` | form errors | 8.31:1 on slate |
+
+**What changed:**
+- **Fonts:** Cormorant Garamond (display) and Manrope (text) are vendored under `static/vendor/fonts/` with their OFL
+  licenses. No CDN (D6).
+- **Theme:** Bootstrap 5.3's dark mode (`data-bs-theme="dark"`) with CSS-variable overrides in `static/css/elsewhere.css`.
+- **Navigation:** a glass bar. On home and detail it sits transparent over the photo until the page scrolls.
+- **Home:** a full-height rotating hero (crossfade, slow drift, progress ticks, pause/play) with a frosted search:
+  **Destination, Experience, Climate.**
+- **Climate filter:** Explore gained a tested `?climate=` filter, so all three hero fields work. Invalid values are ignored,
+  and the climate is kept in pagination and chip links.
+- **Cards:** rounded and full-bleed, with the text inside the photo. Hover lifts the card, deepens its shadow, and zooms the
+  photo.
+- **Quick view:** clicking a card title opens a quick view, `GET <slug>/quick/`. It is a published-only, read-only HTMX
+  partial in a native `<dialog>`.
+  - The browser provides the focus trap and Esc.
+  - Focus returns to the card on close.
+  - Without JavaScript or HTMX, the link opens the full page.
+  - **Explore destination** opens the full page.
+- **Save sync:** Save controls for the same place (cards, rows, quick view, detail page) stay in step. Each form carries
+  `data-save-for`, and JavaScript updates `aria-pressed`, `aria-label`, and the label text after an HTMX swap.
+  - A polite toast confirms the change.
+  - The server still decides the state (D11).
+- **Detail page:**
+  - A cinematic hero with the name, place, category, Save, and the photo credit.
+  - Two columns: **About this place** and a prominent **Plan your visit** panel (trip, optional day, Add to trip, Create a
+    new trip). The columns stack on mobile.
+  - Planning only, with no booking or payment (PRD non-goal).
+- **Traveler Experiences (amends D22's display only):**
+  - Average rating with laurels, gold stars, and the count.
+  - A five-row distribution. Each percentage is rounded **independently**, half-up in integer math:
+    `(n*200 + total) // (2*total)`. The rows may not sum to exactly 100, and that is intended.
+  - Reviewer cards with initials avatars.
+  - A review modal with a live character counter.
+  - Empty and logged-out states.
+  - All numbers come from real `Review` rows in one grouped query.
+  - The modal also opens without JavaScript via `?review=new`. Validation errors reopen it.
+  - Permissions, validation, and HTMX routes are unchanged.
+- **Every page** uses the same page head, panels, buttons, forms, and footer: Saved, Trips, itinerary, trip forms, auth,
+  importer, 403, and placeholder.
+- **Reduced motion:** turns off drift, lifts, zooms, and entrance animations. The hero starts paused, with Play still
+  available.
+- **Floating filter menus (refinement requested after the first review, 2026-12-10):** the hero's Experience and Climate
+  selects and Explore's Climate and Sort selects open a custom menu instead of the native list. The menu has rounded
+  frosted glass, glacier icons per option, and a checkmark on the selected option.
+  - The closed controls look exactly as before: the trigger button reuses the select's own classes. The search bar and
+    the Explore panel are unchanged.
+  - Pattern: the ARIA select-only combobox (`role="combobox"` button, `role="listbox"` menu, `aria-activedescendant`).
+    Keyboard: arrows, Home/End, Page Up/Down, Enter or Space, Esc, Tab, and type-ahead.
+  - The real `<select>` stays in the form, hidden, and holds the value; choosing an option fires its `change` event, so
+    form values and htmx triggers are unchanged. Without JavaScript the native select is shown.
+  - Opt-in with `data-el-select`; the trip and importer selects are untouched.
+  - Not clipped: the hero clips only its photo layer now, and the open filter bar is raised above later content. The menu
+    prefers to open downward, opens upward when cramped, and caps its height to the space available, so it works on
+    phones.
+
+**Not changed:** business rules, auth and permissions, the 60-day maximum (D21), the OpenTripMap integration, URLs (one new
+read-only URL), and data.
+
+### D-impl-8 — Phase 6 notes (2026-12-10)
+- **Worktrees:** `Elsewhere-original` (tag `v1-original-design`, port 8001) and `Elsewhere-phase6` (branch `phase-6-design`,
+  port 8002). Both use independent, verified copies of the database. The developer's folder and port 8000 were not touched.
+- **Tests first:** `destinations/tests/test_phase6.py` (31 tests) failed with an import error before the code existed.
+  - It covers: the climate filter, the hero search, the distribution (zero, one, mixed, thirds, after edit, after delete,
+    other destinations excluded), Traveler Experiences states, the quick view (partial, redirect without HTMX, drafts 404,
+    saved state), Save variants, and the planning panel (own trips only, no booking words).
+  - One Phase 5 test changed its expected text only: "Traveler Reviews" → "Traveler Experiences" and "No reviews yet" →
+    "No experiences shared yet".
+- **Results:** 330 tests OK (1 skipped, the live API test), coverage 97%, Ruff clean, `check` clean, no migrations.
+- **Claude's own checks:** headless Edge screenshots at 1440 px and 500 px. Claude did not perform the developer's browser
+  checks; those are rows 6.1–6.12 in `docs/browser-verification.md`.
+- **Cut:** none of the requested items.

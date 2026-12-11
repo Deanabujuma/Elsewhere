@@ -1,19 +1,24 @@
 {% extends "base.html" %}
 {% block title %}{{ trip.title }}{% endblock %}
 {% block content %}
-<div class="container py-4">
-  <p class="mb-2"><a href="{% url 'trips:list' %}">← My Trips</a></p>
-  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-    <div>
-      <h1 class="mb-1">{{ trip.title }}</h1>
-      <p class="el-muted mb-2">{% include "trips/partials/dates.html" %}</p>
-    </div>
-    <div class="d-flex gap-2">
-      <a class="btn btn-outline-primary" href="{% url 'trips:edit' trip.pk %}">Edit trip</a>
-      <a class="btn btn-outline-danger" href="{% url 'trips:delete' trip.pk %}">Delete</a>
+<header class="el-page-head">
+  <div class="container-xxl">
+    <p class="mb-3"><a class="el-back" href="{% url 'trips:list' %}">← My Trips</a></p>
+    <div class="d-flex justify-content-between align-items-end flex-wrap gap-3">
+      <div>
+        <p class="el-eyebrow">Itinerary</p>
+        <h1 class="el-page-title">{{ trip.title }}</h1>
+        <p class="el-page-lead mb-0">{% include "trips/partials/dates.html" %}</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light" href="{% url 'trips:edit' trip.pk %}">Edit trip</a>
+        <a class="btn btn-outline-danger" href="{% url 'trips:delete' trip.pk %}">Delete</a>
+      </div>
     </div>
   </div>
-  {% if trip.notes %}<p class="el-panel">{{ trip.notes|linebreaksbr }}</p>{% endif %}
+</header>
+<div class="container-xxl pb-5">
+  {% if trip.notes %}<p class="el-panel el-trip-notes">{{ trip.notes|linebreaksbr }}</p>{% endif %}
   {% include "trips/partials/item_list.html" %}
   <p class="mt-4 el-muted">Add more stops from any destination page using <strong>Add to trip</strong>. <a href="{% url 'destinations:explore' %}">Explore destinations</a></p>
 </div>

@@ -1,6 +1,9 @@
-{% comment %}Save toggle (D4, D11, D18). Signed in: HTMX form swapping itself. Signed out: login link.{% endcomment %}{% if user.is_authenticated %}<form class="el-save-form" method="post" action="{% url 'destinations:toggle_save' destination.pk %}"
-      hx-post="{% url 'destinations:toggle_save' destination.pk %}" hx-target="this" hx-swap="outerHTML">
-  {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}">
-  {% if destination.pk in saved_ids %}<button type="submit" class="btn btn-sm btn-primary el-save" aria-pressed="true" aria-label="Remove {{ destination.name }} from saved"><span aria-hidden="true">♥</span> Saved</button>
-  {% else %}<button type="submit" class="btn btn-sm btn-outline-primary el-save" aria-pressed="false" aria-label="Save {{ destination.name }}"><span aria-hidden="true">♡</span> Save</button>{% endif %}
-</form>{% else %}<a class="btn btn-sm btn-outline-primary el-save" href="{% url 'accounts:login' %}?next={{ next_url|urlencode }}" aria-label="Log in to save {{ destination.name }}"><span aria-hidden="true">♡</span> Save</a>{% endif %}
+{% comment %}Save toggle (D4, D11, D18, D23). variant "icon" = translucent heart on cards; "pill" = labeled button.
+Signed in: an HTMX form that swaps itself; elsewhere.js then syncs every other control for the same
+destination (data-save-for). Signed out: a login link.{% endcomment %}{% with v=variant|default:"icon" %}{% if user.is_authenticated %}<form class="el-save-form" method="post" action="{% url 'destinations:toggle_save' destination.pk %}"
+      hx-post="{% url 'destinations:toggle_save' destination.pk %}" hx-target="this" hx-swap="outerHTML"
+      data-save-for="{{ destination.pk }}" data-name="{{ destination.name }}">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ next_url }}"><input type="hidden" name="variant" value="{{ v }}">
+  {% if destination.pk in saved_ids %}<button type="submit" class="el-save el-save-{{ v }}" aria-pressed="true" aria-label="Remove {{ destination.name }} from saved">{% include "destinations/partials/heart.html" %}{% if v == "pill" %}<span class="el-save-text">Saved</span>{% endif %}</button>
+  {% else %}<button type="submit" class="el-save el-save-{{ v }}" aria-pressed="false" aria-label="Save {{ destination.name }}">{% include "destinations/partials/heart.html" %}{% if v == "pill" %}<span class="el-save-text">Save</span>{% endif %}</button>{% endif %}
+</form>{% else %}<a class="el-save el-save-{{ v }}" href="{% url 'accounts:login' %}?next={{ next_url|urlencode }}" aria-label="Log in to save {{ destination.name }}">{% include "destinations/partials/heart.html" %}{% if v == "pill" %}<span class="el-save-text">Save</span>{% endif %}</a>{% endif %}{% endwith %}

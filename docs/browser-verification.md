@@ -118,8 +118,8 @@ them and didn't perform them. Where the report covered only part of a step, the 
 
 | # | Steps | Expected | Result | By | Notes |
 |---|---|---|---|---|---|
-| 4.1 | Fresh clone → follow the README exactly | App runs; seed loads 20–30 destinations | Not run | Claude | **Not a browser check; the developer's fresh-clone run is still pending.** 2026-12-10, Claude's automated run: `git clone` of `phase-4-submission` into a temp folder (no `.env`, `db.sqlite3`, `.coverage`, or `__pycache__` tracked) → `uv sync` → copy `.env.example`, generate `DJANGO_SECRET_KEY` → `migrate` → `seed_destinations` (Created 25) → `create_demo_accounts` (both created) → `manage.py test` **243 OK, 1 skipped** → `runserver` on a temp port: Home, Explore, login, and `/static/vendor/htmx.min.js` returned 200; `demo` logged in and My Trips listed "Iceland Ring Road (demo)". `createsuperuser` was skipped (interactive). Temp folder deleted afterwards |
-| 4.2 | Repeat the key flows: 1.2, 1.4, 1.12, 1.15, 2.9, 2.12, 3.4, 3.5, 3.9 | As above | Not run | | |
+| 4.1 | Fresh clone → follow the README exactly | App runs; seed loads 20–30 destinations | **Pass** | User | **Developer's fresh clone, 2026-12-10:** `git clone --branch phase-6-design` into a separate folder (`Elsewhere-freshclone`), own `.env` and database; dependencies installed (`uv sync`), all migrations applied, **25 destinations seeded**, both demo accounts created, `manage.py test` ran **332 tests (331 passed, 1 skipped)**, and the site launched on port 8003. Earlier, separate automated run by Claude (not a developer check): 2026-12-10, Claude's automated run: `git clone` of `phase-4-submission` into a temp folder (no `.env`, `db.sqlite3`, `.coverage`, or `__pycache__` tracked) → `uv sync` → copy `.env.example`, generate `DJANGO_SECRET_KEY` → `migrate` → `seed_destinations` (Created 25) → `create_demo_accounts` (both created) → `manage.py test` **243 OK, 1 skipped** → `runserver` on a temp port: Home, Explore, login, and `/static/vendor/htmx.min.js` returned 200; `demo` logged in and My Trips listed "Iceland Ring Road (demo)". `createsuperuser` was skipped (interactive). Temp folder deleted afterwards |
+| 4.2 | Repeat the key flows: 1.2, 1.4, 1.12, 1.15, 2.9, 2.12, 3.4, 3.5, 3.9 | As above | **Partial** | User | **Fresh-clone verification (developer, 2026-12-10, port 8003):** 1.2 (Explore) and 1.4 (Load more) passed. **Not repeated on the fresh clone** (the developer's decision): 1.12, 1.15, 2.9, 2.12, 3.4, and 3.5 were verified earlier during development on port 8000 (Pass, User; see those rows). 3.9 was not run in either setting; it is covered by automated tests only. |
 | 4.3 | Log in with the README demo accounts (`demo`, `demo-staff`) | Both log in | **Pass** (authentication only) | User | 2026-12-10. "I successfully logged in using both the demo and demo-staff accounts." The server wasn't stated. **Staff access is NOT verified:** on port 8002 `demo-staff` is a regular account created through sign-up; the staff demo account exists only on port 8000 |
 
 
@@ -158,3 +158,36 @@ them and didn't perform them. Where the report covered only part of a step, the 
   - a cached page was shown.
 
   The developer retested 5.1–5.3 after a hard refresh (Ctrl+F5); all passed.
+
+## Phase 6 — Cinematic Dark redesign (D23)
+
+Run on **http://127.0.0.1:8002/** (the `Elsewhere-phase6` worktree with its own copy of the database). The original design is at http://127.0.0.1:8001/ for comparison. Claude's headless screenshots are **not** recorded as results here.
+
+| # | Steps | Expected | Result | By | Notes |
+|---|---|---|---|---|---|
+| 6.1 | Open **http://127.0.0.1:8002/** at desktop width | Full-height photo hero; transparent nav turns to glass on scroll; photos crossfade with progress ticks; credit updates; pause/play works | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.2 | Hero search: type `ice`, pick **Waterfall** and **Cold**, **Search** | Explore opens filtered by all three; the climate select shows Cold; chips and Load more keep the filters | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.3 | On Explore, press **Tab** to a card title and **Enter** | Quick view opens with photo, facts, and description; focus is inside; Tab stays in the dialog; **Esc** closes it and focus returns to the card | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.4 | In the quick view (as `demo`), click **Save**, then close | The pill shows Saved, a toast appears, and the card's heart is filled too, without reloading | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.5 | In the quick view, click **Explore destination** | The full destination page opens | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.6 | Destination page as `demo`: use **Plan your visit** to add the place to a trip on a day | Added; the trip shows it on that day; **Create a new trip** opens the trip form | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.7 | Scroll to **Traveler Experiences** on a place with reviews | Average with laurels and gold stars; count; five bars whose percentages match the reviews | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.8 | As `demo` on a place you haven't reviewed: **Write a review**, submit with no stars, then with stars and text | The modal opens; the error shows inside the modal; then the review appears without a reload and the numbers update; the counter counts characters | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.9 | **Edit** then **Delete** your review | Edit opens the modal with your values; changes save; after delete the empty state returns | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.10 | Logged out, open a destination page | **Join the Elsewhere community** invite with Log in and Create account; no review form; Plan panel says to log in | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.11 | Resize to phone width (about 400 px): home, Explore, detail, My Trips, login | Menu button works; search fields stack; detail columns stack; nothing overflows sideways | Pass | User | 2026-12-10: the developer reviewed the mobile layout and is satisfied with its appearance, and confirmed that the mobile navigation menu opens and closes (section 5 of their verification results). |
+| 6.12 | Turn on Windows **Settings → Accessibility → Visual effects → Animation effects: Off**, reload home and Explore | No drift, zoom, or lift animations; the hero starts paused and Play still works | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.13 | On home, click **Experience**, then **Climate**; pick an option in each and **Search** | A rounded frosted menu opens below the field (not cut off), with icons and a checkmark on the current choice; it fades and closes smoothly; Explore opens with both filters | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.14 | Keyboard: Tab to Explore **Climate**, press ↓ to open, arrows to move, **Enter** to choose; reopen and press **Esc**; type `c` while closed | The highlighted option moves; Enter selects and the feed updates; Esc closes without changing; typing picks Cold; focus stays on the control | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.15 | Phone width: open the hero **Climate** menu and Explore **Sort** menu, tap an option | The menu fits the screen with large touch targets and the choice applies | Pass | User | Reported passed by the developer (2026-12-10). |
+| 6.16 | Disable JavaScript (Edge: Settings → Cookies and site permissions → JavaScript), reload home and Explore | The original native dropdowns appear and filtering still works | Pass | User | Reported passed by the developer (2026-12-10). |
+
+**Design approval (2026-12-10):** the developer approved the final Cinematic Dark design, including the custom dropdown
+menus, and asked for no further aesthetic changes. This approves the look; it does not mark the functional rows above as
+passed. Rows still **Not run**: 6.1–6.10 and 6.12–6.16.
+
+**Functional verification (2026-12-10):** the developer reported completing the remaining manual checks, all passing, and
+approved Phase 6 aesthetically and functionally. Their "22 manual verification checks" are individual observations drawn
+from rows 6.1–6.10 and 6.12–6.16, not extra tests; those 15 rows are recorded as **Pass**. Row 6.11 is **Pass**: the
+developer confirmed the mobile layout and that the mobile navigation opens and closes. Claude recorded no observations
+of its own as results.

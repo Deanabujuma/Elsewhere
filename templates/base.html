@@ -1,26 +1,28 @@
 {% load static %}<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0B1019">
   <title>{% block title %}Elsewhere{% endblock %} · Elsewhere</title>
+  <link rel="stylesheet" href="{% static 'vendor/fonts/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
   <link rel="stylesheet" href="{% static 'css/elsewhere.css' %}">
   <link rel="icon" href="{% static 'img/placeholder.svg' %}">
 </head>
-<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body class="{% block body_class %}el-page{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a class="el-skip-link" href="#main">Skip to main content</a>
 
-  <header>
-    <nav class="navbar navbar-expand-lg navbar-dark el-navbar" aria-label="Main">
-      <div class="container">
-        <a class="navbar-brand" href="{% url 'home' %}">Elsewhere</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
+  <header class="el-header">
+    <nav class="navbar navbar-expand-lg el-navbar" aria-label="Main">
+      <div class="container-xxl">
+        <a class="navbar-brand el-brand" href="{% url 'home' %}"><span class="el-brand-mark" aria-hidden="true"></span>Elsewhere</a>
+        <button class="navbar-toggler el-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav"
                 aria-controls="main-nav" aria-expanded="false" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
+          <span aria-hidden="true"></span><span aria-hidden="true"></span>
         </button>
         <div class="collapse navbar-collapse" id="main-nav">
-          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
             <li class="nav-item"><a class="nav-link" href="{% url 'destinations:explore' %}">Explore</a></li>
             {% if user.is_authenticated %}
               <li class="nav-item"><a class="nav-link" href="{% url 'destinations:saved' %}">My Saved</a></li>
@@ -31,12 +33,12 @@
               <li class="nav-item">
                 <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
                   {% csrf_token %}
-                  <button type="submit" class="el-link-button">Log out ({{ user.username }})</button>
+                  <button type="submit" class="el-link-button nav-link">Log out ({{ user.username }})</button>
                 </form>
               </li>
             {% else %}
               <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Log in</a></li>
-              <li class="nav-item"><a class="btn btn-light btn-sm px-3" href="{% url 'accounts:signup' %}">Sign up</a></li>
+              <li class="nav-item ms-lg-2"><a class="btn btn-primary btn-sm px-3" href="{% url 'accounts:signup' %}">Sign up</a></li>
             {% endif %}
           </ul>
         </div>
@@ -46,7 +48,7 @@
 
   <main id="main" tabindex="-1">
     {% if messages %}
-      <div class="container mt-3" aria-live="polite">
+      <div class="container-xxl el-messages" aria-live="polite">
         {% for message in messages %}
           <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="status">
             {{ message }}
@@ -58,16 +60,34 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="el-footer mt-5 py-4">
-    <div class="container small">
-      <p class="mb-1"><span class="el-serif fs-5 text-white">Elsewhere</span>, a CIDM 3312 project.</p>
-      <p class="mb-0">
-        Place data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL),
-        via <a href="https://dev.opentripmap.org">OpenTripMap</a>.
+  <footer class="el-footer">
+    <div class="container-xxl">
+      <div class="el-footer-grid">
+        <div>
+          <p class="el-brand el-footer-brand"><span class="el-brand-mark" aria-hidden="true"></span>Elsewhere</p>
+          <p class="el-footer-tag">Find the places worth the detour, then plan the trip around them.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul class="el-footer-links">
+            <li><a href="{% url 'destinations:explore' %}">Explore</a></li>
+            {% if user.is_authenticated %}<li><a href="{% url 'destinations:saved' %}">My Saved</a></li><li><a href="{% url 'trips:list' %}">My Trips</a></li>{% else %}<li><a href="{% url 'accounts:signup' %}">Create an account</a></li>{% endif %}
+          </ul>
+        </nav>
+      </div>
+      <p class="el-footer-credit">
+        Elsewhere, a CIDM 3312 project. Place data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL),
+        via <a href="https://dev.opentripmap.org">OpenTripMap</a>. Photos credited on each destination.
         {% block footer_credits %}{% endblock %}
       </p>
     </div>
   </footer>
+
+  {% comment %}Destination quick view (D23). Cards fill it through HTMX; elsewhere.js opens it as a modal
+  (native focus trap, Esc closes, focus returns to the card). Without JS, cards are plain links.{% endcomment %}
+  <dialog class="el-modal el-quick" id="quick-view" aria-labelledby="quick-view-title">
+    <div id="quick-view-content"></div>
+  </dialog>
+  <div class="el-toast" id="el-toast" role="status" aria-live="polite"></div>
 
   <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'vendor/htmx.min.js' %}"></script>

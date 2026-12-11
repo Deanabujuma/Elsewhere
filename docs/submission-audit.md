@@ -64,7 +64,7 @@ default), Ruff clean, `makemigrations --check` clean, coverage 97%.
 | E2 | Full test suite plus formatting and lint | 230 OK / 1 skipped; `ruff check` and `ruff format --check` clean | ✅ local. 🟡 CI must pass on each phase PR |
 | E3 | Browser-verify core workflows, validation, and access rules; record results and corrections | `docs/browser-verification.md` | ❌/🟡 **Mostly Not run.** Highest-priority remaining task |
 | E4 | Document scope changes and known limitations | `docs/deployment.md` ("Known limitations"), `decisions.md` D-impl notes | ✅ (plus F3 for the PRD) |
-| E5 | README setup instructions and **sample data** | `README.md` (setup for Windows/macOS/Linux, env, migrate, seed, run, tests); sample data `destinations/seed/destinations.json` via `seed_destinations` | ✅ written. 🟡 fresh-clone run (row 4.1) Not run |
+| E5 | README setup instructions and **sample data** | `README.md` (setup for Windows/macOS/Linux, env, migrate, seed, run, tests); sample data `destinations/seed/destinations.json` via `seed_destinations` | ✅ written. ✅ developer's fresh-clone run (row 4.1) **Pass** on 2026-12-10 |
 | E6 | **Demonstration account access** in the README | `README.md` "Demonstration accounts"; `accounts/management/commands/create_demo_accounts.py`; tests `accounts/tests/test_demo_accounts.py`; D20 | ✅ implemented and tested. 🟡 login in the browser not yet verified |
 | E7 | README identifies **where each artifact is stored** | `README.md` "Project documents" lists some docs | ⚠️ **Partly.** Prototype, CLAUDE.md, REFLECTION.md, the verification notes, and sample data aren't all mapped. See fix F5 |
 | E8 | Example env file; no real credentials | `.env.example` (placeholders); `.gitignore` covers `.env`, `db.sqlite3` | ✅ |
@@ -94,11 +94,33 @@ default), Ruff clean, `makemigrations --check` clean, coverage 97%.
 ## Final checks (2026-12-10, `phase-4-submission`)
 - `manage.py test`: **243 OK, 1 skipped** (live test; it **passed** separately with `OPENTRIPMAP_LIVE_TESTS=1`).
 - Coverage **97%**; Ruff check and format clean; `makemigrations --check` and `manage.py check` clean.
-- Fresh-clone setup following the README: automated run by Claude passed (see browser-verification row 4.1). The developer's own fresh-clone run is still pending.
+- Fresh-clone setup following the README: automated run by Claude passed (see browser-verification row 4.1). **Update 2026-12-10:** the developer's own fresh clone of `phase-6-design` passed (row 4.1: 25 seeded, 332 tests run, 331
+  passed and 1 skipped, site on port 8003). Row 4.2 is **Partial**: Explore and Load more were re-checked on the fresh clone;
+  the other key flows rely on the earlier development-time verification, and 3.9 on automated tests only.
 
 ## Phase 5 additions (2026-12-10, `phase-5-enhancements`, PR #6)
 - **Flexible itineraries (D21)** and **Traveler Reviews (D22)**: an extra one-to-many relationship (Destination → Review),
   another user-owned resource with full CRUD, ownership 404s, and DB constraints (`one_review_per_user_destination`,
   `review_rating_1_to_5`, `itinerary_planned_days_max`).
-- Tests: `trips/tests/test_flexible_days.py`, `destinations/tests/test_reviews.py`. Browser rows 5.1–5.8 are pending the
-  developer.
+- Tests: `trips/tests/test_flexible_days.py`, `destinations/tests/test_reviews.py`. Browser rows 5.1–5.8: **Pass
+  (developer)**, recorded in `docs/browser-verification.md`.
+
+## Phase 6 additions (2026-12-10, `phase-6-design`, PR #7)
+- **Cinematic Dark redesign (D23):**
+  - Every page restyled, with vendored fonts and measured contrast.
+  - Card quick view in an accessible modal, with Save synced across cards.
+  - Climate filter on Explore and the hero search.
+  - Two-column detail page with **Plan your visit**.
+  - Traveler Experiences with a rating distribution computed from real reviews.
+  - Accessible floating menus for the hero and Explore dropdowns.
+  - No model or migration changes; the original design is preserved as tag `v1-original-design`.
+- **Tests:** `destinations/tests/test_phase6.py` (33 tests, written first). Full suite **332 OK, 1 skipped**; Ruff check and
+  format clean; `makemigrations --check` and `manage.py check` clean; CI passes on PR #7.
+- **Browser verification:** the developer approved the design and reported the remaining manual checks as passed. All rows
+  6.1–6.16 are **Pass (developer)**. The developer's 22 observations came from these rows.
+- **Preserved:** all four design prototypes (`docs/prototypes/`), the `Elsewhere-original` worktree, and the database
+  backups in `C:\Users\deana\elsewhere-db-backups\` (local only, never committed).
+- **Not done by Claude:** merging PR #7, the personal reflection, and submission. These are the developer's.
+- **Fresh clone (rows 4.1 and 4.2):** 4.1 **Pass** (developer, `phase-6-design`, port 8003). 4.2 **Partial**: 1.2 and 1.4
+  were re-verified on the fresh clone. 1.12, 1.15, 2.9, 2.12, 3.4, and 3.5 rely on the earlier verification during
+  development, and 3.9 on automated tests.

@@ -1587,3 +1587,21 @@ Clarification sent while Claude was working:
 - **Submission audit:** all Phase 6 rows are Pass (developer).
 - **Fresh clone:** step-by-step instructions given for rows 4.1 and 4.2, using a new folder and port 8003; existing folders,
   databases, backups, and servers are untouched. Results will be recorded only as the developer reports them.
+
+### Prompt 81 — Fresh-clone results; finalize Phase 6
+> Fresh-clone verification row 4.1 passed successfully. Dependencies installed, all migrations applied, 25 destinations
+> seeded, both demo accounts created, 332 tests executed with 331 passing and one skipped, and the website launched
+> successfully on port 8003. Explore and Load More were also verified. I am not repeating the remaining manual workflows that
+> were previously verified during development. Record row 4.2 as partially verified and accurately distinguish previous
+> verification from fresh-clone verification. [...] Do not make further application changes or introduce additional
+> verification requirements. Do not merge or submit on my behalf.
+
+**Summary (Claude):**
+- **Row 4.1:** **Pass (User)** with the reported details. Claude's earlier automated run is kept in the note, labelled as
+  Claude's.
+- **Row 4.2:** **Partial (User)**.
+  - Re-verified on the fresh clone: 1.2 and 1.4.
+  - Earlier development-time passes: 1.12, 1.15, 2.9, 2.12, 3.4, and 3.5.
+  - 3.9 is covered by automated tests only.
+- **Submission audit:** updated to match.
+- Documentation only; no application changes. PR #7 is not merged; nothing has been submitted.

@@ -1527,6 +1527,19 @@ behavior). Templates, CSS, and JavaScript only, plus two read-only views. **No m
   importer, 403, and placeholder.
 - **Reduced motion:** turns off drift, lifts, zooms, and entrance animations. The hero starts paused, with Play still
   available.
+- **Floating filter menus (refinement requested after the first review, 2026-12-10):** the hero's Experience and Climate
+  selects and Explore's Climate and Sort selects open a custom menu instead of the native list. The menu has rounded
+  frosted glass, glacier icons per option, and a checkmark on the selected option.
+  - The closed controls look exactly as before: the trigger button reuses the select's own classes. The search bar and
+    the Explore panel are unchanged.
+  - Pattern: the ARIA select-only combobox (`role="combobox"` button, `role="listbox"` menu, `aria-activedescendant`).
+    Keyboard: arrows, Home/End, Page Up/Down, Enter or Space, Esc, Tab, and type-ahead.
+  - The real `<select>` stays in the form, hidden, and holds the value; choosing an option fires its `change` event, so
+    form values and htmx triggers are unchanged. Without JavaScript the native select is shown.
+  - Opt-in with `data-el-select`; the trip and importer selects are untouched.
+  - Not clipped: the hero clips only its photo layer now, and the open filter bar is raised above later content. The menu
+    prefers to open downward, opens upward when cramped, and caps its height to the space available, so it works on
+    phones.
 
 **Not changed:** business rules, auth and permissions, the 60-day maximum (D21), the OpenTripMap integration, URLs (one new
 read-only URL), and data.

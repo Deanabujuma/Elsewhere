@@ -609,3 +609,50 @@ main:focus { outline: none; }
 .el-w-98 { width: 98%; }
 .el-w-99 { width: 99%; }
 .el-w-100 { width: 100%; }
+
+/* ---- Floating filter menus (D23 refinement; static/js/elsewhere.js "Floating filter menus").
+   The closed control keeps its original look (the button reuses the select's classes); only the
+   opened menu is custom. Without JavaScript the native <select> is shown unchanged. ---- */
+.el-hero { overflow: visible; }           /* let an open menu extend past the hero... */
+.el-hero-media { overflow: hidden; }      /* ...while the drifting photos stay clipped here */
+.el-hero:has(.el-select.is-open) { z-index: 5; }   /* above the collections' cards while open */
+/* The frosted bar (backdrop-filter) and the Explore panel are their own stacking layers, so lift
+   them while a menu is open; otherwise the scroll cue, chips, and cards would paint over the menu. */
+.el-hero-search:has(.el-select.is-open), .el-tools:has(.el-select.is-open) { position: relative; z-index: 30; }
+.el-select { position: relative; }
+.el-select-native { display: none !important; }
+.el-select-btn { display: block; text-align: left; cursor: pointer; }
+.el-select-value { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.el-select.is-open .form-select { border-color: var(--el-blue); box-shadow: 0 0 0 0.25rem rgba(67, 121, 237, 0.3); }
+.el-select-menu { position: absolute; z-index: 1060; top: calc(100% + 0.6rem); left: 0; min-width: 100%; width: max-content;
+  max-width: min(20rem, calc(100vw - 2rem)); max-height: 22rem; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0; padding: 0.5rem; list-style: none; border-radius: 1.25rem; background: rgba(20, 30, 45, 0.94);
+  border: 1px solid rgba(145, 185, 255, 0.2); box-shadow: 0 28px 60px -20px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(22px) saturate(150%); -webkit-backdrop-filter: blur(22px) saturate(150%);
+  scrollbar-width: thin; scrollbar-color: rgba(145, 185, 255, 0.3) transparent;
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.97); transform-origin: top left;
+  transition: opacity 0.2s var(--el-ease), transform 0.28s var(--el-ease), visibility 0s linear 0.28s; }
+.el-select.is-open .el-select-menu { opacity: 1; visibility: visible; transform: none;
+  transition: opacity 0.22s var(--el-ease), transform 0.32s var(--el-ease), visibility 0s; }
+.el-select.opens-up .el-select-menu { top: auto; bottom: calc(100% + 0.6rem); transform-origin: bottom left; transform: translateY(8px) scale(0.97); }
+.el-select.opens-up.is-open .el-select-menu { transform: none; }
+/* In the hero bar, line the menu up with the field's rounded edge and clear the bar itself. */
+.el-select-glass .el-select-menu { left: -1.1rem; top: calc(100% + 1.05rem); min-width: calc(100% + 2.2rem); }
+.el-select-glass.opens-up .el-select-menu { top: auto; bottom: calc(100% + 1.05rem); }
+.el-select-option { display: flex; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; border-radius: 0.9rem;
+  color: #E4EBF7; font-size: 0.93rem; font-weight: 500; line-height: 1.2; cursor: pointer; transition: background 0.18s, color 0.18s, box-shadow 0.18s; }
+.el-select-option + .el-select-option { margin-top: 0.15rem; }
+.el-select-option.is-active { background: rgba(145, 185, 255, 0.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(145, 185, 255, 0.4); }
+.el-select-option[aria-selected="true"] { background: rgba(67, 121, 237, 0.22); color: #fff; font-weight: 700; }
+.el-select-option[aria-selected="true"].is-active { background: rgba(67, 121, 237, 0.32); }
+.el-select-text { flex: 1; white-space: nowrap; }
+.el-select-icon, .el-select-check { width: 1.05rem; height: 1.05rem; flex: none; fill: none; stroke: var(--el-glacier);
+  stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.el-select-icon { opacity: 0.75; }
+.el-select-option[aria-selected="true"] .el-select-icon, .el-select-option.is-active .el-select-icon { opacity: 1; }
+.el-select-check { stroke-width: 2; opacity: 0; transform: scale(0.5); transition: opacity 0.2s, transform 0.3s var(--el-ease); }
+.el-select-option[aria-selected="true"] .el-select-check { opacity: 1; transform: none; }
+@media (pointer: coarse) { .el-select-option { padding: 0.85rem 0.95rem; } }   /* larger touch targets */
+@media (max-width: 575.98px) {
+  .el-select-glass .el-select-menu { left: -1.1rem; right: -1.1rem; width: auto; max-width: none; }
+}

@@ -243,6 +243,198 @@
     if (reviews) openOnLoad(reviews); // validation errors and Edit re-open the review modal
   });
 
+  /* ---- Floating filter menus (D23 refinement): selects marked data-el-select become an ARIA
+     select-only combobox (button + listbox). The native <select> stays in the form, hidden, and
+     holds the value, so submission, htmx triggers, and the no-JavaScript fallback are unchanged. ---- */
+  const SELECT_ICONS = {
+    "": '<circle cx="8" cy="8" r="5.8"/><path d="M10.4 5.6 9.1 9.1 5.6 10.4 6.9 6.9z"/>',
+    national_park: '<path d="M8 1.8 3.6 8.6h2.6L3.8 12.4h8.4L9.8 8.6h2.6zM8 12.4v2"/>',
+    beach: '<path d="M4.5 9.5a3.5 3.5 0 0 1 7 0M1.8 12.6c1.5 0 1.5 1 3.1 1s1.5-1 3.1-1 1.5 1 3.1 1 1.5-1 3.1-1"/>',
+    waterfall: '<path d="M8 2.2c2.6 3 4 5.1 4 7.1a4 4 0 0 1-8 0c0-2 1.4-4.1 4-7.1z"/>',
+    hot_spring: '<path d="M5 2.6c-1 1.2 1 2 0 3.4M8 2.2c-1 1.2 1 2 0 3.4M11 2.6c-1 1.2 1 2 0 3.4M2.4 9.8c0 2.2 2.5 3.8 5.6 3.8s5.6-1.6 5.6-3.8z"/>',
+    mountain: '<path d="M1.4 13.4 6 5.2l2.5 4.4 2-2.8 4.1 6.6z"/>',
+    lake: '<path d="M1.8 6.4c1.5 0 1.5 1 3.1 1s1.5-1 3.1-1 1.5 1 3.1 1 1.5-1 3.1-1M1.8 10.4c1.5 0 1.5 1 3.1 1s1.5-1 3.1-1 1.5 1 3.1 1 1.5-1 3.1-1"/>',
+    cave: '<path d="M1.8 13.6V9a6.2 6.2 0 0 1 12.4 0v4.6M6 13.6V11a2 2 0 0 1 4 0v2.6"/>',
+    landmark: '<path d="M8 14.2s4.6-4.3 4.6-7.6a4.6 4.6 0 0 0-9.2 0c0 3.3 4.6 7.6 4.6 7.6z"/><circle cx="8" cy="6.6" r="1.6"/>',
+    other: '<path d="M8 2v3.2M8 10.8V14M2 8h3.2M10.8 8H14"/>',
+    warm: '<circle cx="8" cy="8" r="2.9"/><path d="M8 1.4v1.7M8 12.9v1.7M1.4 8h1.7M12.9 8h1.7M3.3 3.3l1.2 1.2M11.5 11.5l1.2 1.2M3.3 12.7l1.2-1.2M11.5 4.5l1.2-1.2"/>',
+    cold: '<path d="M8 1.6v12.8M2.5 4.8l11 6.4M2.5 11.2l11-6.4M6.4 2.9 8 4.4l1.6-1.5M6.4 13.1 8 11.6l1.6 1.5"/>',
+    mild: '<path d="M3 13c0-6 4-10 10-10 0 6-4 10-10 10zM3 13l5.5-5.5"/>',
+    newest: '<circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.5"/>',
+    name: '<path d="M5 2.8v10.4M2.6 10.8 5 13.2l2.4-2.4M9.5 4h4M9.5 8h3M9.5 12h2"/>',
+    "-name": '<path d="M5 13.2V2.8M2.6 5.2 5 2.8l2.4 2.4M9.5 4h2M9.5 8h3M9.5 12h4"/>',
+  };
+  const svg = (paths, cls) => `<svg class="${cls}" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${paths}</svg>`;
+  const closeOpenSelects = (except) => {
+    document.querySelectorAll(".el-select.is-open").forEach((wrap) => { if (wrap !== except) wrap.elClose(false); });
+  };
+  const enhanceSelect = (select) => {
+    const previous = select.closest(".el-select");
+    if (previous) previous.replaceWith(select); // an htmx history snapshot: rebuild from the plain select
+    select.classList.remove("el-select-native");
+    if (!select.id || !select.options.length) return;
+    const label = document.querySelector(`label[for="${select.id}"]`);
+    if (label && !label.id) label.id = `${select.id}-label`;
+
+    const wrap = document.createElement("div");
+    wrap.className = "el-select" + (select.classList.contains("el-glass-select") ? " el-select-glass" : "");
+    select.before(wrap);
+    // The button reuses the select's own classes, so the closed control looks exactly as before.
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = `${select.id}-button`;
+    button.className = `${select.className} el-select-btn`;
+    button.setAttribute("role", "combobox");
+    button.setAttribute("aria-haspopup", "listbox");
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", `${select.id}-listbox`);
+    if (label) button.setAttribute("aria-labelledby", label.id);
+    const valueText = document.createElement("span");
+    valueText.className = "el-select-value";
+    button.append(valueText);
+
+    const menu = document.createElement("ul");
+    menu.id = `${select.id}-listbox`;
+    menu.className = "el-select-menu";
+    menu.setAttribute("role", "listbox");
+    menu.tabIndex = -1;
+    if (label) menu.setAttribute("aria-labelledby", label.id);
+    const items = Array.from(select.options).map((option, k) => {
+      const item = document.createElement("li");
+      item.id = `${select.id}-option-${k}`;
+      item.className = "el-select-option";
+      item.setAttribute("role", "option");
+      item.innerHTML = svg(SELECT_ICONS[option.value] || SELECT_ICONS.other, "el-select-icon") +
+        '<span class="el-select-text"></span>' + svg('<path d="M3.4 8.6l3 3 6.2-7"/>', "el-select-check");
+      item.querySelector(".el-select-text").textContent = option.text;
+      item.addEventListener("click", () => { choose(k); close(true); });
+      item.addEventListener("pointermove", () => setActive(k, false));
+      menu.append(item);
+      return item;
+    });
+    menu.addEventListener("mousedown", (event) => event.preventDefault()); // keep focus on the button
+    wrap.append(select, button, menu);
+    select.classList.add("el-select-native");
+
+    let active = Math.max(0, select.selectedIndex);
+    const sync = () => {
+      const k = select.selectedIndex;
+      valueText.textContent = k >= 0 ? select.options[k].text : "";
+      items.forEach((item, j) => item.setAttribute("aria-selected", String(j === k)));
+    };
+    const setActive = (k, scroll = true) => {
+      active = Math.max(0, Math.min(items.length - 1, k));
+      items.forEach((item, j) => item.classList.toggle("is-active", j === active));
+      button.setAttribute("aria-activedescendant", items[active].id);
+      if (!scroll) return;
+      const item = items[active];
+      if (item.offsetTop < menu.scrollTop) menu.scrollTop = item.offsetTop - 8;
+      else if (item.offsetTop + item.offsetHeight > menu.scrollTop + menu.clientHeight) {
+        menu.scrollTop = item.offsetTop + item.offsetHeight - menu.clientHeight + 8;
+      }
+    };
+    const choose = (k) => {
+      if (k === select.selectedIndex) return;
+      select.selectedIndex = k;
+      // defaultSelected keeps the choice in htmx's history snapshot of the page
+      Array.from(select.options).forEach((option, j) => { option.defaultSelected = j === k; });
+      sync();
+      select.dispatchEvent(new Event("change", { bubbles: true })); // htmx: change from:#explore-…
+    };
+    const isOpen = () => wrap.classList.contains("is-open");
+    const open = () => {
+      if (isOpen()) return;
+      closeOpenSelects(wrap);
+      // Prefer opening downward; open upward only when below is cramped and above has more room.
+      // The menu's height is capped to the space it opens into, so it never runs off-screen.
+      const rect = button.getBoundingClientRect();
+      const header = document.querySelector(".el-header");
+      const top = header ? header.getBoundingClientRect().bottom : 0;
+      const below = window.innerHeight - rect.bottom - 28;
+      const above = rect.top - top - 28;
+      const up = below < Math.min(menu.scrollHeight, 220) && above > below;
+      wrap.classList.toggle("opens-up", up);
+      menu.style.maxHeight = `${Math.max(150, Math.min(352, up ? above : below))}px`;
+      void menu.offsetWidth; // flush styles so the opening transition always starts from the closed state
+      wrap.classList.add("is-open");
+      button.setAttribute("aria-expanded", "true");
+      setActive(Math.max(0, select.selectedIndex));
+    };
+    const close = (refocus) => {
+      if (!isOpen()) return;
+      wrap.classList.remove("is-open");
+      button.setAttribute("aria-expanded", "false");
+      button.removeAttribute("aria-activedescendant");
+      items.forEach((item) => item.classList.remove("is-active"));
+      if (refocus) button.focus();
+    };
+    wrap.elClose = close;
+
+    let typed = "";
+    let typedTimer = null;
+    const findTyped = (character) => {
+      typed += character.toLowerCase();
+      clearTimeout(typedTimer);
+      typedTimer = setTimeout(() => { typed = ""; }, 600);
+      const start = isOpen() ? active : Math.max(0, select.selectedIndex);
+      const offset = typed.length === 1 ? 1 : 0; // a single letter cycles to the next match
+      for (let n = 0; n < items.length; n += 1) {
+        const k = (start + offset + n) % items.length;
+        if (select.options[k].text.toLowerCase().startsWith(typed)) return k;
+      }
+      return -1;
+    };
+
+    button.addEventListener("click", (event) => {
+      if (event.detail === 0) return; // keyboard-generated clicks are handled in keydown
+      if (isOpen()) close(false);
+      else open();
+    });
+    button.addEventListener("keydown", (event) => {
+      const { key, altKey } = event;
+      const last = items.length - 1;
+      if (!isOpen()) {
+        if (["ArrowDown", "ArrowUp", "Enter", " "].includes(key)) {
+          event.preventDefault();
+          open();
+        } else if (key === "Home" || key === "End") {
+          event.preventDefault();
+          open();
+          setActive(key === "Home" ? 0 : last);
+        } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !altKey) {
+          const k = findTyped(key); // like a native select: typing changes the value while closed
+          if (k >= 0) choose(k);
+        }
+        return;
+      }
+      if (key === "ArrowDown") { event.preventDefault(); setActive(active + 1); }
+      else if (key === "ArrowUp" && altKey) { event.preventDefault(); choose(active); close(false); }
+      else if (key === "ArrowUp") { event.preventDefault(); setActive(active - 1); }
+      else if (key === "Home") { event.preventDefault(); setActive(0); }
+      else if (key === "End") { event.preventDefault(); setActive(last); }
+      else if (key === "PageDown") { event.preventDefault(); setActive(active + 10); }
+      else if (key === "PageUp") { event.preventDefault(); setActive(active - 10); }
+      else if (key === "Enter" || key === " ") { event.preventDefault(); choose(active); close(false); }
+      else if (key === "Escape") { event.preventDefault(); event.stopPropagation(); close(false); }
+      else if (key === "Tab") { choose(active); close(false); }
+      else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !altKey) {
+        const k = findTyped(key);
+        if (k >= 0) setActive(k);
+      }
+    });
+    button.addEventListener("blur", () => close(false));
+    if (label) label.addEventListener("click", (event) => { event.preventDefault(); button.focus(); });
+    select.addEventListener("change", sync); // e.g. a form reset or another script
+    sync();
+  };
+  const enhanceSelects = () => document.querySelectorAll("select[data-el-select]").forEach(enhanceSelect);
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest(".el-select")) closeOpenSelects(null);
+  });
+  document.body.addEventListener("htmx:beforeHistorySave", () => closeOpenSelects(null));
+  document.body.addEventListener("htmx:historyRestore", enhanceSelects);
+
   wireReviewForm(document);
   openOnLoad(document);
+  enhanceSelects();
 })();

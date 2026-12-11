@@ -1517,3 +1517,32 @@ Continuing Prompt 75's approval ("You have my approval to proceed with Phase 6")
   browser checks. Rows 6.1–6.12 in `docs/browser-verification.md` are **Not run** until the developer performs them.
 - **Docs:** D23 and D-impl-8, the PRD scope table, Phase 6 in the implementation plan, README features, and the browser log.
 - PR #7 opened for review; **not merged**. Nothing submitted.
+
+### Prompt 77 — Refine the filter dropdown menus
+> I absolutely love the Phase 6 redesign. Preserve the overall website exactly as it is. My only aesthetic concern is the
+> search filters and dropdown menus. Their sharp, square appearance feels inconsistent with the rest of the modern design.
+> [...] Avoid the generic native dropdown appearance where practical, while preserving keyboard accessibility, mobile
+> usability, filtering functionality, and progressive enhancement. [...] This is a targeted visual refinement, not another
+> redesign.
+
+Clarification sent while Claude was working:
+> I love the existing search bar, its dimensions, rounded corners, glass effect, positioning, and typography. Do not change
+> those. My issue is specifically the native dropdown menu that appears when clicking Experience or Climate. Replace the
+> expanded native dropdown with a custom, accessible floating selection menu featuring rounded corners, a dark frosted-glass
+> background, generous spacing, subtle icons, smooth animations, and a checkmark beside the selected option. [...] Retain
+> native select controls as a fallback when JavaScript is disabled. Ensure the floating menu is not clipped by the hero
+> container and works on mobile. Apply the same treatment to the Explore filters. Keep everything else exactly as it is.
+
+**Summary (Claude):**
+- **Scope:** the closed controls, the search bar, and the Explore panel are unchanged. Only the opened menu is new: hero
+  Experience and Climate, and Explore Climate and Sort.
+- **How:** the four selects opt in with `data-el-select`. JavaScript turns each into an ARIA select-only combobox, while the
+  hidden native select keeps the value and fires `change`. There is full keyboard support, type-ahead, and touch.
+- **Fixes during checks:**
+  - Menus no longer close on window resize, which phones fire while scrolling.
+  - The open filter bar is raised so the scroll cue, chips, and cards don't paint over the menu.
+  - Menus prefer opening downward, with a height fitted to the space.
+- **Tests first:** `FloatingSelectMenuTests` failed before the attribute existed. Final: 332 tests OK (1 skipped), Ruff
+  clean, no migrations.
+- **Claude's own checks:** headless Edge at 1440 and 500 px, including a scripted keyboard run on the real page. These are
+  **not** the developer's browser checks; rows 6.13–6.16 are Not run.

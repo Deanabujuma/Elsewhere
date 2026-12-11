@@ -279,3 +279,28 @@ class TripPlanningPanelTests(TestCase):
         html = self.client.get(self.url).content.decode().lower()
         for word in ("book now", "reserve", "checkout", "payment"):
             self.assertNotIn(word, html)
+
+
+class FloatingSelectMenuTests(TestCase):
+    """The hero and Explore filters opt in to the floating menu; the native <select> stays as the
+    no-JavaScript fallback with the same names and options. Other forms keep plain selects."""
+
+    def test_hero_and_explore_filters_opt_in_and_keep_native_selects(self):
+        make_destination(name="Ice Lake", category="lake", climate="cold")
+        home = self.client.get(reverse("home")).content.decode()
+        explore = self.client.get(reverse("destinations:explore")).content.decode()
+        self.assertIn('id="hero-category" name="category" data-el-select', home)
+        self.assertIn('id="hero-climate" name="climate" data-el-select', home)
+        self.assertIn('id="explore-climate" name="climate" data-el-select', explore)
+        self.assertIn('id="explore-sort" name="sort" data-el-select', explore)
+        self.assertIn('<option value="lake">Lake</option>', home)
+        self.assertIn('<option value="cold">Cold</option>', explore)
+
+    def test_trip_and_importer_selects_are_unchanged(self):
+        place = make_destination(slug="ice-lake", name="Ice Lake")
+        user = make_user()
+        make_trip(user)
+        self.client.force_login(user)
+        html = self.client.get(place.get_absolute_url()).content.decode()
+        self.assertIn('id="add-trip"', html)
+        self.assertNotIn("data-el-select", html)

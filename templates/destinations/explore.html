@@ -24,14 +24,14 @@
       </div>
       <div>
         <label class="form-label" for="explore-climate">Climate</label>
-        <select class="form-select" id="explore-climate" name="climate">
+        <select class="form-select" id="explore-climate" name="climate" data-el-select>
           <option value="">Any climate</option>
           {% for value, label in climates %}<option value="{{ value }}"{% if value == climate %} selected{% endif %}>{{ label }}</option>{% endfor %}
         </select>
       </div>
       <div>
         <label class="form-label" for="explore-sort">Sort</label>
-        <select class="form-select" id="explore-sort" name="sort">
+        <select class="form-select" id="explore-sort" name="sort" data-el-select>
           {% for value, label in sorts %}<option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
         </select>
       </div>

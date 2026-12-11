@@ -20,14 +20,14 @@
       </div>
       <div class="el-hero-field">
         <label for="hero-category">Experience</label>
-        <select class="el-glass-select" id="hero-category" name="category">
+        <select class="el-glass-select" id="hero-category" name="category" data-el-select>
           <option value="">Any experience</option>
           {% for value, label in categories %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
         </select>
       </div>
       <div class="el-hero-field">
         <label for="hero-climate">Climate</label>
-        <select class="el-glass-select" id="hero-climate" name="climate">
+        <select class="el-glass-select" id="hero-climate" name="climate" data-el-select>
           <option value="">Any climate</option>
           {% for value, label in climates %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
         </select>
